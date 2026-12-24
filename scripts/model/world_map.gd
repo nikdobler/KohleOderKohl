@@ -124,14 +124,18 @@ func get_biome(cell: Vector2i) -> StringName:
 
 ## Ressourcen-Merkmal einer Zelle (&"" = keines) — ueberall definiert.
 func get_feature(cell: Vector2i) -> StringName:
-	return _roll_feature(cell.x, cell.y, get_biome(cell))
+	return _roll_feature(cell.x, cell.y, _growth_biome(cell))
 
 ## Rein dekoratives Gruenzeug einer Zelle (&"" = keines). Hat KEINE
 ## Spielwirkung; nur auf merkmalfreien Zellen (belebt kahle Flaechen).
 func get_decor(cell: Vector2i) -> StringName:
 	if get_feature(cell) != &"":
 		return &""
-	return _roll_decor(cell.x, cell.y, get_biome(cell))
+	return _roll_decor(cell.x, cell.y, _growth_biome(cell))
+
+## Biom, das den Bewuchs bestimmt: Fluesse und Seen wie offenes Wasser.
+func _growth_biome(cell: Vector2i) -> StringName:
+	return &"water" if is_river(cell) else get_biome(cell)
 
 ## Hoehe einer Zelle aus dem mehrschichtigen Feld (M-Landschaft): Kontinent-Basis
 ## + Huegel + Grat (nur auf der Hochzone via weicher Maske) + Kuestendetail.

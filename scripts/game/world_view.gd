@@ -20,8 +20,8 @@ const MOUNTAIN_DENSITY: float = 0.25
 const MOUNTAIN_BLOCK: int = 4
 ## Wanderung der Wildtiere: gemaechliches Tempo, Radius um die Startzelle und
 ## Wahrscheinlichkeit je Frame, spontan die Richtung zu wechseln.
-const AMBIENT_SPEED: float = 8.0
-const AMBIENT_WANDER_RADIUS: float = 24.0
+const AMBIENT_SPEED: float = 14.0
+const AMBIENT_WANDER_RADIUS: float = 60.0
 const AMBIENT_TURN_CHANCE: float = 0.01
 ## Chunk-Streaming (M-Unendlich): Chunk-Kantenlaenge in Zellen, Sichtrand-
 ## Reserve, Pruefintervall und wie viele Chunks Abstand ein gerenderter Chunk
@@ -30,8 +30,14 @@ const CHUNK: int = 24
 const STREAM_MARGIN_CELLS: int = 12
 const STREAM_INTERVAL: float = 0.2
 const CHUNK_DROP_GRACE: int = 2
+## Zellen, die im Bild direkt vor einem Gebaeude liegen.
+const _FRONT_CELLS: Array[Vector2i] = [Vector2i(1, 0), Vector2i(0, 1), Vector2i(1, 1), Vector2i(2, 1), Vector2i(1, 2)]
+## Moegliche Standorte der Kleindeko innerhalb einer Zelle (px).
+const DECOR_SPOTS: Array[Vector2i] = [Vector2i(0, 0), Vector2i(38, 8), Vector2i(-36, -6), Vector2i(8, -22), Vector2i(-14, 20)]
+## Gebaeude, deren Bild sich nach gleichartigen Nachbarn richtet.
+const _FORT_IDS: Array[StringName] = [&"wall", &"tower", &"gate"]
 ## Kampf-Einheiten gleiten zwischen den Zellen (statt pro Tick zu springen), px/s.
-const COMBAT_GLIDE_SPEED: float = 80.0
+const COMBAT_GLIDE_SPEED: float = 200.0
 ## Benannte Animations-Zustaende (je Sheet <id>_<state>.png; sonst prozedural).
 const ANIM_IDLE: StringName = &"idle"
 const ANIM_WALK: StringName = &"walk"
@@ -103,6 +109,8 @@ var _enemy_keep_sprite: Sprite2D
 var _enemy_campfire: Sprite2D  # Lagerfeuer neben dem gegnerischen Bergfried (§8.6)
 var _path_cells: Array[Vector2i] = []  # Zellen mit Erdweg
 var _plot_tiles: Dictionary = {}  # Zelle -> Untergrund unter Gebaeuden (Acker/Erde)
+var _prop_cells: Dictionary = {}  # Zellen mit Requisite oder Wegweiser (dort kein Fels/Baum)
+var _feature_sprites: Dictionary = {}  # Zelle -> Sprite2D (Baum/Fels/Wasserfall)
 var _rendered_chunks: Dictionary = {}  # Chunk-Koordinate -> Sprite-Container (Streaming)
 var _stream_accum: float = 0.0
 var _biome_mountains: Dictionary = {}  # Biom -> Kulissen-Varianten (aus biomes.json)
@@ -448,8 +456,10 @@ func _on_world_changed(map: WorldMap) -> void:
 	for chunk in _rendered_chunks:
 		_rendered_chunks[chunk].queue_free()
 	_rendered_chunks.clear()
+	_feature_sprites.clear()
 	for child in _features_root.get_children():
 		child.queue_free()
+	_prop_cells.clear()
 	_plot_tiles.clear()  # Bauplatz-Einfaerbungen verwerfen (kommen mit buildings_changed neu)
 	_biome_mountains.clear()
 	for biome_id in Database.biomes:
@@ -511,29 +521,67 @@ func _render_chunk(chunk: Vector2i) -> void:
 ## Dekor und ggf. Bergkulisse — identisch fuer Start- und Ferngebiet.
 func _render_cell(cell: Vector2i, container: Node2D) -> void:
 	_soil.set_ground(cell, _plot_tiles.get(cell, _ground_id(cell)))
-	var feature := _map.get_feature(cell)
-	var feat_id := ""
-	if _map.is_waterfall(cell):
-		feat_id = "feature_waterfall"  # steile Flussstufe (§8.3)
-	elif feature != &"":
-		# Gameplay bleibt "feature" (z. B. rock); nur die Optik variiert.
-		feat_id = "feature_%s" % FeatureVariants.pick(feature, cell, Database.feature_variants, _map.seed_value)
-	if feat_id != "":
-		_add_sprite(container, StringName(feat_id), cell)
-	elif _map.is_bank(cell) and absi(hash("wet:%d:%d:%d" % [_map.seed_value, cell.x, cell.y])) % 3 == 0:
-		_add_sprite(container, &"feature_rock_wet", cell)  # nasse Ufersteine
+	_draw_feature(cell, container)
 	_draw_decor(cell)
 	var mountain := _mountain_variant(cell)
 	if mountain != &"":
 		_add_sprite(container, StringName("feature_%s" % mountain), cell)
 
+## Merkmal einer Zelle (Baum, Fels, Wasserfall) zeichnen bzw. auffrischen. Unter
+## Gebaeuden entfaellt es; direkt davor stehen nur junge Baeume, damit grosse
+## Kronen die Siedlung nicht verdecken (rein optisch).
+func _draw_feature(cell: Vector2i, container: Node2D) -> void:
+	if _feature_sprites.has(cell):
+		_feature_sprites[cell].queue_free()
+		_feature_sprites.erase(cell)
+	if _plot_tiles.has(cell) or _prop_cells.has(cell):
+		return
+	var feature := _map.get_feature(cell)
+	var id := ""
+	if _map.is_waterfall(cell):
+		id = "feature_waterfall"  # steile Flussstufe (§8.3)
+	elif feature == &"tree" and _is_in_front_of_building(cell):
+		id = "feature_tree_young"
+	elif feature != &"":
+		# Gameplay bleibt "feature" (z. B. rock); nur die Optik variiert.
+		id = "feature_%s" % FeatureVariants.pick(feature, cell, Database.feature_variants, _map.seed_value)
+	elif _map.is_bank(cell) and absi(hash("wet:%d:%d:%d" % [_map.seed_value, cell.x, cell.y])) % 3 == 0:
+		id = "feature_rock_wet"  # nasse Ufersteine
+	if id == "":
+		return
+	var sprite := _add_sprite(container, StringName(id), cell)
+	if id != "feature_waterfall":
+		sprite.position += _scatter(cell)
+	_feature_sprites[cell] = sprite
+
+func _is_in_front_of_building(cell: Vector2i) -> bool:
+	for offset in _FRONT_CELLS:
+		if _plot_tiles.has(cell - offset):
+			return true
+	return false
+
+## Fester kleiner Versatz je Zelle, damit Pflanzen und Steine nicht im Raster stehen.
+func _scatter(cell: Vector2i) -> Vector2:
+	var roll := absi(hash("scatter:%d:%d:%d" % [_map.seed_value, cell.x, cell.y]))
+	return Vector2(roll % 61 - 30, (roll / 61) % 31 - 15)
+
+## Zeichnet Merkmal und Deko rund um geaenderte Bauplaetze neu.
+func _refresh_around(plots: Array) -> void:
+	for plot: Vector2i in plots:
+		for offset: Vector2i in [Vector2i.ZERO] + _FRONT_CELLS:
+			var cell := plot + offset
+			var chunk := Vector2i(floori(cell.x / float(CHUNK)), floori(cell.y / float(CHUNK)))
+			if _rendered_chunks.has(chunk):
+				_draw_feature(cell, _rendered_chunks[chunk])
+				_draw_decor(cell)
+
 ## Kleindeko einer Zelle; auf Bauplaetzen ist sie gerodet.
 func _draw_decor(cell: Vector2i) -> void:
 	var decor := _map.get_decor(cell)
-	if decor == &"" or _plot_tiles.has(cell):
+	if decor == &"" or _plot_tiles.has(cell) or _prop_cells.has(cell):
 		_decor.erase_cell(cell)
 	else:
-		_set_tile(_decor, cell, "feature_%s" % decor, true)
+		_set_tile(_decor, cell, "feature_%s" % decor, true, absi(hash(cell)) % DECOR_SPOTS.size())
 
 ## Chunk verwerfen: Kacheln loeschen, Sprite-Container freigeben.
 func _drop_chunk(chunk: Vector2i) -> void:
@@ -541,6 +589,7 @@ func _drop_chunk(chunk: Vector2i) -> void:
 	for y in CHUNK:
 		for x in CHUNK:
 			_decor.erase_cell(origin + Vector2i(x, y))
+			_feature_sprites.erase(origin + Vector2i(x, y))
 	_rendered_chunks[chunk].queue_free()
 	_rendered_chunks.erase(chunk)
 
@@ -558,6 +607,10 @@ func _mountain_variant(cell: Vector2i) -> StringName:
 	var chosen := block * MOUNTAIN_BLOCK + Vector2i((roll / 100) % MOUNTAIN_BLOCK, (roll / 1000) % MOUNTAIN_BLOCK)
 	if cell != chosen:
 		return &""
+	for y in range(-2, 3):
+		for x in range(-2, 3):
+			if _map.is_river(cell + Vector2i(x, y)) or _map.get_biome(cell + Vector2i(x, y)) == &"water":
+				return &""  # Bergfuss stuende im Wasser
 	return StringName(variants[(roll / 10000) % variants.size()])
 
 ## Streut wilde Ambient-Tiere in ihre Habitate (deterministisch aus dem Seed).
@@ -599,21 +652,23 @@ func _on_buildings_changed(building_list: Array) -> void:
 	# (_plot_tiles ist ein Dictionary, damit der Chunk-Renderer beim erneuten
 	# Zeichnen einer Gegend die Einfaerbung unter Gebaeuden erhaelt.)
 	var old_plots := _plot_tiles.keys()
+	var old_props := _prop_cells.keys()
 	_plot_tiles.clear()
+	_prop_cells.clear()
 	for cell in old_plots:
 		_soil.set_ground(cell, _ground_id(cell))
-		_draw_decor(cell)
 	for entry in building_list:
 		# Weizenfeld = Acker, jedes andere Gebaeude = gerodete Erde (unter dem Sprite).
 		var plot := &"farmland" if String(entry["def_id"]) == "wheat_farm" else &"dirt"
 		_soil.set_ground(entry["cell"], plot)
 		_plot_tiles[entry["cell"]] = plot
-		_draw_decor(entry["cell"])
 		# Stilvariante je Gebaeude aus dem Siedlungstyp (M-Gebaeudevarianten):
 		# rein kosmetisch, seedstabil ueber die Instanz-ID; faellt auf das
 		# Basis-Sprite zurueck, solange kein Varianten-Asset existiert.
 		var variant := BuildingVariants.pick(entry["def_id"], int(entry["id"]),
 			_settlement_type, Database.settlement_types, _map.seed_value)
+		if entry["def_id"] in _FORT_IDS:
+			variant = _fort_variant(entry, building_list)
 		var asset_id := AssetRegistry.building_asset_id(entry["def_id"], variant)
 		_add_sprite(_buildings_root, asset_id, entry["cell"])
 	var building_cells: Array = []
@@ -622,6 +677,22 @@ func _on_buildings_changed(building_list: Array) -> void:
 	_spawn_paths(building_cells)
 	_spawn_props(building_list)
 	_spawn_livestock(building_list)
+	_refresh_around(old_plots + old_props + _plot_tiles.keys() + _prop_cells.keys())
+
+## Mauern schliessen an benachbarte Festungswerke an (building_wall_<maske>),
+## Tore drehen sich in den Mauerverlauf (building_gate_x / _y).
+func _fort_variant(entry: Dictionary, building_list: Array) -> StringName:
+	var mask := 0
+	for other in building_list:
+		if other["def_id"] in _FORT_IDS:
+			match other["cell"] - entry["cell"]:
+				Vector2i(0, -1): mask |= 1
+				Vector2i(1, 0): mask |= 2
+				Vector2i(0, 1): mask |= 4
+				Vector2i(-1, 0): mask |= 8
+	if entry["def_id"] == &"gate":
+		return &"y" if mask & 5 and not mask & 10 else &"x"
+	return StringName(str(mask))
 
 ## Verbindet die Gebaeude zu einem Wegenetz und rendert es maskengetrieben
 ## (`tile_path_<maske>`), Wegweiser an Kreuzungen (§8.4/§8.6).
@@ -646,7 +717,7 @@ func _spawn_paths(building_cells: Array) -> void:
 				mask |= 1 << i
 		# Netz-Zelle auf einem Fluss = Bruecke (Planken), sonst Erd-Weg im Boden.
 		if _map.is_river(cell):
-			_set_tile(_paths, cell, "tile_bridge_%d" % mask)
+			_set_tile(_paths, cell, "tile_bridge_%d" % mask, true)
 		else:
 			_soil.set_path(cell, mask)
 			_path_cells.append(cell)
@@ -654,21 +725,28 @@ func _spawn_paths(building_cells: Array) -> void:
 		if building_set.has(junction):
 			continue
 		_add_sprite(_signs_root, &"feature_signpost", junction)
+		_prop_cells[junction] = true
 
 ## Zeichnet Kleindeko (Brunnen/Heuhaufen/Zaun) neben Gebaeuden (§8.6).
 func _spawn_props(building_list: Array) -> void:
 	for child in _props_root.get_children():
 		child.queue_free()
 	for prop in SettlementProps.props_for(building_list, Database.buildings):
+		if not _map.is_walkable(prop["cell"]):
+			continue  # nicht ins Wasser stellen
 		_add_sprite(_props_root, StringName("feature_%s" % prop["type"]), prop["cell"])
+		_prop_cells[prop["cell"]] = true
 
 ## Zeichnet Nutztiere auf den Nachbarzellen passender Gebaeude (§8.5).
 func _spawn_livestock(building_list: Array) -> void:
 	for child in _livestock_root.get_children():
 		child.queue_free()
 	for spawn in AmbientLife.livestock_points(building_list, Database.animals):
+		if not _map.is_walkable(spawn["cell"]):
+			continue
 		var sprite := _add_sprite(_livestock_root, StringName("animal_%s" % spawn["type"]), spawn["cell"])
 		sprite.set_meta("phase", randf() * TAU)
+		sprite.position += Vector2(-46, 24)  # neben, nicht in Zaun und Heuhaufen
 
 ## Belegschaft hat sich geaendert (M16): Modell abgleichen, Sprites
 ## verschwundener Bewohner entfernen.
@@ -911,18 +989,20 @@ func _animate(sprite: Sprite2D, state: StringName, v: Vector2) -> void:
 		sprite.offset = lift + SpriteAnim.offset_of(walking, t)
 		sprite.scale = SpriteAnim.scale_of(walking, t)
 
-## [param standing] = Kleindeko: beliebige Bildgroesse, am Fusspunkt verankert.
-func _set_tile(layer: TileMapLayer, cell: Vector2i, asset_id: String, standing: bool = false) -> void:
-	if not _tile_sources.has(asset_id):
+## [param standing] = beliebige Bildgroesse, am Fusspunkt verankert;
+## [param spot] waehlt den Standort innerhalb der Zelle (DECOR_SPOTS).
+func _set_tile(layer: TileMapLayer, cell: Vector2i, asset_id: String, standing: bool = false, spot: int = 0) -> void:
+	var key := "%s#%d" % [asset_id, spot]
+	if not _tile_sources.has(key):
 		var source := TileSetAtlasSource.new()
 		source.texture = AssetRegistry.get_texture(StringName(asset_id))
 		source.texture_region_size = Vector2i(source.texture.get_size()) if standing else AssetRegistry.TILE_SIZE
 		source.create_tile(Vector2i.ZERO)
 		if standing:
 			source.get_tile_data(Vector2i.ZERO, 0).texture_origin = \
-				-Vector2i(AssetRegistry.foot_offset(StringName(asset_id), source.texture))
-		_tile_sources[asset_id] = layer.tile_set.add_source(source)
-	layer.set_cell(cell, _tile_sources[asset_id], Vector2i.ZERO)
+				-Vector2i(AssetRegistry.foot_offset(StringName(asset_id), source.texture)) - DECOR_SPOTS[spot]
+		_tile_sources[key] = layer.tile_set.add_source(source)
+	layer.set_cell(cell, _tile_sources[key], Vector2i.ZERO)
 
 ## Ermittelt die Pixelgrenzen der Karte und meldet sie der Kamera.
 func _update_bounds() -> void:

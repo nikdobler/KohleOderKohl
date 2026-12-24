@@ -12,11 +12,10 @@ Auswahl erfolgt datengetrieben über `data/settlement_types.json`
 
 ## Siedlungstyp „heartland" (Kernland)
 
+Die drei Wohnhaus-Varianten (fachwerk, strohdach, stein) sind umgesetzt (`tools/art/buildings.py`).
+
 | Dateiname | Gebäude | Beschreibung |
 |---|---|---|
-| `building_house_fachwerk.png` | Wohnhaus | Fachwerkhaus: dunkle Holzbalken über hellem Lehmputz, steiles Satteldach mit rötlichen Ziegeln, kleiner Rauchfang. |
-| `building_house_strohdach.png` | Wohnhaus | Kate mit dicht gebundenem, goldbraunem Strohdach, niedrige Lehmwände, schlicht — ärmlicher wirkend. |
-| `building_house_stein.png` | Wohnhaus | Steinhaus aus grauem Bruchstein, wenige kleine Fenster, flacheres Schieferdach — wohlhabender wirkend. |
 | `building_woodcutter_blockhaus.png` | Holzfällerhütte | Blockhütte aus liegenden Rundstämmen, Axt im Hauklotz davor, Holzstapel an der Wand. |
 | `building_woodcutter_schindeldach.png` | Holzfällerhütte | Bretterhütte mit Holzschindeldach, offener Sägebock, gestapelte Bretter. |
 | `building_wheat_farm_scheune.png` | Weizenfeld | Kleine Feldscheune am Ackerrand: großes Tor, Fachwerk, Heu-Andeutung im Giebel. |

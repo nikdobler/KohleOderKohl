@@ -29,8 +29,8 @@ vec2 fetch(vec2 cell) {
 }
 
 vec2 wobble(vec2 p) {
-	vec2 a = texture(warp, p / 420.0).rg - 0.5;
-	vec2 b = texture(warp, p / 97.0).gr - 0.5;
+	vec2 a = texture(warp, p / (tile_size.x * 3.3)).rg - 0.5;
+	vec2 b = texture(warp, p / (tile_size.x * 0.76)).gr - 0.5;
 	return a * 1.0 + b * 0.42;
 }
 
@@ -72,8 +72,8 @@ void fragment() {
 		for (int i = 0; i < 8; i++) {
 			float a = float(i) * 0.7854;
 			vec2 dir = vec2(cos(a), sin(a) * 0.5);
-			near += is_water(p + dir * (6.0 + wave)) ? 0.0 : 1.0;
-			mid += is_water(p + dir * 26.0) ? 0.0 : 1.0;
+			near += is_water(p + dir * (8.0 + wave)) ? 0.0 : 1.0;
+			mid += is_water(p + dir * 40.0) ? 0.0 : 1.0;
 		}
 		col = mix(col, vec3(0.36, 0.66, 0.72), min(mid * 0.11, 0.55));
 		if (near > 0.0) col = mix(col, vec3(0.86, 0.94, 0.93), 0.8);
@@ -83,8 +83,8 @@ void fragment() {
 	} else {
 		col = ground_color(layer, p);
 		// Uferboeschung: Land direkt ueber dem Wasser bekommt eine dunkle Kante
-		if (is_water(p + vec2(0.0, 5.0))) col *= 0.72;
-		else if (is_water(p + vec2(0.0, 9.0))) col = mix(col, ground_color(dirt_layer, p), 0.6);
+		if (is_water(p + vec2(0.0, 6.0))) col *= 0.72;
+		else if (is_water(p + vec2(0.0, 13.0))) col = mix(col, ground_color(dirt_layer, p), 0.6);
 		// Hoehere Grasnarbe wirft an Untergrundwechseln einen schmalen Schatten
 		else if (int(fetch(to_cell(p - vec2(0.0, 3.0)) + bend).r) != layer) col *= 0.88;
 		float d = path_distance(to_cell(p) + bend * 0.32);

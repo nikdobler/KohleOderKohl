@@ -1,7 +1,7 @@
 """Blender-Baukasten fuer die Spielgrafik: Geometrie-Helfer, Licht, Kamera, Rendern.
 
 Massstab: 1 Blender-Einheit = 1 Spielzelle. Zelle +x = Welt +X, Zelle +y = Welt -Y.
-Kamera: orthografisch, 30 Grad Neigung -> 2:1-Raute von 128x64 px je Zelle.
+Kamera: orthografisch, 30 Grad Neigung -> 2:1-Raute von 192x96 px je Zelle.
 """
 import math
 import random
@@ -9,7 +9,8 @@ import random
 import bpy
 from mathutils import Matrix, Vector, noise
 
-PX = 128 / math.sqrt(2)  # Pixel je Einheit in der Bodenebene (quer zur Kamera)
+SCALE = 1.5              # Spielpixel je Entwurfspixel (Kachel 192x96 statt 128x64)
+PX = 128 * SCALE / math.sqrt(2)  # Pixel je Einheit in der Bodenebene (quer zur Kamera)
 SS = 4                   # Ueberabtastung; pixelate.py rechnet herunter
 ELEV = math.radians(30)
 
@@ -139,7 +140,7 @@ class Kit:
             pos += w
 
     def stone_wall(self, w, d, h, z=0.0, col="stone", row=0.085, loc=(0, 0)):
-        """Gemauerter Quader mit einzeln sichtbaren Steinen (Kameraseiten +x und -y)."""
+        """Gemauerter Quader mit einzeln sichtbaren Steinen ."""
         x, y = loc
         self.box((x, y, z + h / 2), (w - .03, d - .03, h), "stone_dark", jitter=0)
         rows = max(1, round(h / row))
@@ -147,6 +148,8 @@ class Kit:
             zz = z + i * h / rows
             self.stone_row((x - w / 2, y - d / 2), (x + w / 2, y - d / 2), h / rows, zz, col)
             self.stone_row((x + w / 2, y - d / 2), (x + w / 2, y + d / 2), h / rows, zz, col)
+            self.stone_row((x - w / 2, y + d / 2), (x + w / 2, y + d / 2), h / rows, zz, col)
+            self.stone_row((x - w / 2, y - d / 2), (x - w / 2, y + d / 2), h / rows, zz, col)
 
     def frame_walls(self, w, d, h, z, fill="plaster", loc=(0, 0), braces=True, t=0.035):
         """Fachwerk-Quader: Putz mit Staendern, Riegeln und Streben."""
@@ -255,6 +258,66 @@ class Kit:
             for i in range(m):
                 a = 2 * math.pi * i / m
                 self.box((c[0] + (r + .01) * math.cos(a), c[1] + (r + .01) * math.sin(a), z + h + .1), (.05, .085, .1), "stone_light", (0, 0, a), .12)
+
+    # -- Kleine Details -----------------------------------------------------
+    def ivy(self, x, y, z, w, h, side="y", n=130):
+        """Efeu an einer Wand: unten dicht, oben auslaufend."""
+        for _ in range(n):
+            u, v = self.rng.uniform(-w / 2, w / 2), self.rng.random() ** 1.5 * h
+            if abs(u) > w / 2 * (1.1 - v / h * .8):
+                continue
+            p = (x + u, y - .02, z + v) if side == "y" else (x + .02, y + u, z + v)
+            self.ball(p, (.02, .016, .02), self.rng.choice(["leaf", "leaf_dark", "leaf_light"]), seg=5, jitter=.2)
+
+    def lantern(self, x, y, z, side="y"):
+        d = (0, -.06) if side == "y" else (.06, 0)
+        self.beam((x, y, z + .05), (x + d[0], y + d[1], z + .05), .012, "iron")
+        self.box((x + d[0], y + d[1], z), (.034, .034, .045), "glow", glow=True)
+        self.box((x + d[0], y + d[1], z + .03), (.045, .045, .012), "iron")
+        self.box((x + d[0], y + d[1], z - .026), (.04, .04, .01), "iron")
+
+    def sign(self, x, y, z, col, side="y"):
+        """Haengendes Zunftschild; col = Farbe des Zeichens."""
+        d = (0, -1) if side == "y" else (1, 0)
+        at = lambda t, zz: (x + d[0] * t, y + d[1] * t, z + zz)
+        self.beam(at(0, .09), at(.17, .09), .014, "iron")
+        size = (.02, .11, .1) if side == "y" else (.11, .02, .1)
+        self.box(at(.11, .02), size, "wood_light")
+        self.ball(at(.11, .02), (.03, .03, .03), col, seg=8)
+
+    def crate(self, x, y, s=.1, z=0.0, fill=None, rot=.2):
+        self.box((x, y, z + s / 2), (s, s, s), "wood", (0, 0, rot))
+        for zz in (.12, .88):
+            self.box((x, y, z + s * zz), (s * 1.06, s * 1.06, s * .16), "wood_light", (0, 0, rot))
+        if fill:
+            for _ in range(9):
+                self.ball((x + self.rng.uniform(-.3, .3) * s, y + self.rng.uniform(-.3, .3) * s, z + s * 1.05), s * .19, fill, seg=6, jitter=.2)
+
+    def sack(self, x, y, s=.1, col="cloth_sand"):
+        self.ball((x, y, s * .5), (s * .5, s * .45, s * .62), col, .15, seg=9, jitter=.05)
+        self.cyl((x, y, s * 1.02), (x, y, s * 1.25), s * .1, s * .2, col, 7)
+
+    def pole_fence(self, pts, h=.13):
+        for a, b in zip(pts, pts[1:]):
+            n = max(1, round(math.dist(a, b) / .13))
+            for i in range(n + 1):
+                x, y = a[0] + (b[0] - a[0]) * i / n, a[1] + (b[1] - a[1]) * i / n
+                self.box((x, y, h / 2), (.026, .026, h * self.rng.uniform(.92, 1.1)), "wood_light", taper=.7)
+            for z in (.4, .8):
+                self.beam((*a, h * z), (*b, h * z), .016, "wood")
+
+    def yard(self, cols=("soil", "soil", "stone_dark"), n=60, r=.5):
+        """Trittspuren und Kiesel auf dem Hof."""
+        for _ in range(n):
+            s = self.rng.uniform(.006, .018)
+            self.ball((self.rng.uniform(-r, r), self.rng.uniform(-r, r), s * .2), (s, s, s * .5), self.rng.choice(cols), seg=5, jitter=.2)
+
+    def moss_roof(self, w, d, h, z, n=60):
+        """Moospolster auf der sichtbaren Dachflaeche (First entlang x)."""
+        for _ in range(n):
+            t = self.rng.random() ** .5
+            s = self.rng.uniform(.012, .028)
+            self.ball((self.rng.uniform(-w / 2, w / 2), -d / 2 * t, z + h * (1 - t) + .045), (s * 1.6, s, s * .5), "moss", seg=6, jitter=.2)
 
     def door(self, x, y, z, w=.13, h=.23, side="y"):
         """Holztuer auf der linken (side=y) oder rechten (side=x) Kameraseite."""

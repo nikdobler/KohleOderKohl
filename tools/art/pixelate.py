@@ -11,6 +11,7 @@ import numpy as np
 from PIL import Image
 
 SS = 4
+SHADOW_ROOM = 72
 OUTLINE = np.array([44, 30, 36])
 SHADOW = np.array([34, 32, 58, 92])
 
@@ -91,10 +92,10 @@ if __name__ == "__main__":
         else:
             img, foot = pixelate(Image.open(os.path.join(raw, name + ".png")), m["outline"]), m["foot"]
             if m["fixed"]:
-                img = img[:, 48:-48]  # Schattenreserve aus render.py entfernen
+                img = img[:, SHADOW_ROOM:-SHADOW_ROOM]  # Schattenreserve aus render.py entfernen
             else:
                 img, foot = trim(img, foot)
-        if m["fixed"]:
+        if m["fixed"] and m["blob"]:
             add_blob_shadow(img, m["foot"])
         Image.fromarray(img).save(os.path.join(dst, name + ".png"))
         feet[meta[name]["base"]] = foot

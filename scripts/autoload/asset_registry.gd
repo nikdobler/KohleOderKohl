@@ -11,9 +11,8 @@ extends Node
 ## "animal_<typ>" (Ambient-Tiere). Die Platzhalterform richtet sich nach dem Praefix.
 
 ## Groesse einer Iso-Bodenkachel (Diamant) in Pixeln.
-## Hochaufloesende Welt (2x): 128x64 statt 64x32 — feinere Pixel/mehr Detail,
-## passend zur Referenz-Bildqualitaet. Kamera-Start-Zoom 0.5 haelt den Ausschnitt.
-const TILE_SIZE: Vector2i = Vector2i(128, 64)
+## Muss zum Massstab der Grafik-Pipeline passen (tools/art/kit.py: SCALE).
+const TILE_SIZE: Vector2i = Vector2i(192, 96)
 
 ## Naturfarbene Platzhalterfarben fuer bekannte IDs; unbekannte IDs bekommen
 ## eine deterministische Farbe aus ihrem Namens-Hash.
@@ -70,9 +69,6 @@ const _PLACEHOLDER_COLORS: Dictionary = {
 	&"tile_sand": Color("#cdb37a"),
 	&"tile_dirt": Color("#7a5f42"),
 	&"feature_rock_wet": Color("#6a6d68"),
-	&"tile_water_deep": Color("#2f6b8f"),
-	&"tile_water_shallow": Color("#4f97b8"),
-	&"tile_river": Color("#3f80a8"),
 	&"feature_lilypad": Color("#5c9a4a"),
 	&"ui_demolish": Color("#c23b3b"),
 	&"animal_deer": Color("#a5764b"),
@@ -151,12 +147,6 @@ func foot_offset(id: StringName, texture: Texture2D) -> Vector2:
 ## Erzeugt den Platzhalter passend zum ID-Praefix.
 func _make_placeholder(id: StringName) -> Texture2D:
 	var text := String(id)
-	if text.begins_with("tile_water_") or text.begins_with("tile_river_"):
-		# Autotile: Farbe nach Art/Maske, Uferkanten mit Schaumrand (§8.3).
-		return _make_water_tile(text)
-	if text.begins_with("tile_path_") or text.begins_with("tile_bridge_"):
-		# Weg/Bruecke: Streifen von der Mitte zu jeder verbundenen Nachbarkante (§8.4/§8.3).
-		return _make_path_tile(text)
 	if text.begins_with("tile_"):
 		# Explizite Kachel-Farbe (z. B. Acker, kein Biom) geht vor der Biom-Farbe.
 		if _PLACEHOLDER_COLORS.has(id):
@@ -205,70 +195,6 @@ func _make_diamond(color: Color) -> Texture2D:
 				image.set_pixel(x, y, color.darkened(0.25) if edge else color)
 	return ImageTexture.create_from_image(image)
 
-## Autotile-Wasserkachel aus der ID "tile_water_<maske>" / "tile_river_<maske>":
-## Farbe nach Art (Fluss / Tiefwasser bei Maske 15 / sonst Flachwasser), Uferkanten
-## per Maske mit Schaumrand. Echte Kantenpixelart ersetzt spaeter tile_water_<n>.png.
-func _make_water_tile(text: String) -> Texture2D:
-	var is_river := text.begins_with("tile_river_")
-	var parts := text.split("_")
-	var mask := int(parts[parts.size() - 1])
-	var color: Color
-	if is_river:
-		color = Color("#3f80a8")
-	elif mask == 15:
-		color = Color("#2f6b8f")  # ringsum Wasser -> tief
-	else:
-		color = Color("#4f97b8")  # Uferzelle -> flach
-	return _make_edge_diamond(color, mask)
-
-## Diamant mit Schaumrand auf den Kanten, deren Nachbar KEIN Wasser ist (Maske-Bit
-## geloescht). Innenkanten (Bit gesetzt) bleiben nahtlos.
-func _make_edge_diamond(color: Color, mask: int) -> Texture2D:
-	var image := Image.create(TILE_SIZE.x, TILE_SIZE.y, false, Image.FORMAT_RGBA8)
-	var half_h := TILE_SIZE.y / 2.0
-	var foam := color.lightened(0.28)
-	for y in TILE_SIZE.y:
-		var dy := y - half_h + 0.5
-		var row_ratio := 1.0 - absf(dy) / half_h
-		var half_width := row_ratio * TILE_SIZE.x / 2.0
-		for x in TILE_SIZE.x:
-			var dx := x - TILE_SIZE.x / 2.0 + 0.5
-			var dist := absf(dx)
-			if dist > half_width:
-				continue
-			var land := (mask & _quadrant_bit(dx, dy)) == 0
-			var near_edge := half_width - dist < 3.0 or row_ratio < 0.16
-			image.set_pixel(x, y, foam if (land and near_edge) else color)
-	return ImageTexture.create_from_image(image)
-
-## Weg-Kachel aus "tile_path_<maske>": Erd-Streifen von der Mitte zu jeder Kante,
-## deren Bit gesetzt ist (verbundener Nachbar); Rest transparent -> Biom scheint durch.
-func _make_path_tile(text: String) -> Texture2D:
-	var parts := text.split("_")
-	var mask := int(parts[parts.size() - 1])
-	var image := Image.create(TILE_SIZE.x, TILE_SIZE.y, false, Image.FORMAT_RGBA8)
-	var center := Vector2(TILE_SIZE.x / 2.0, TILE_SIZE.y / 2.0)
-	var half_h := TILE_SIZE.y / 2.0
-	# Bruecke = helleres Plankenholz, Weg = Erdbraun.
-	var dirt := Color("#b58a4f") if text.begins_with("tile_bridge_") else Color("#9c7a4a")
-	var edge := {
-		1: center + Vector2(16, -8), 2: center + Vector2(16, 8),
-		4: center + Vector2(-16, 8), 8: center + Vector2(-16, -8),
-	}
-	for y in TILE_SIZE.y:
-		for x in TILE_SIZE.x:
-			var p := Vector2(x + 0.5, y + 0.5)
-			if absf(p.x - center.x) / (TILE_SIZE.x / 2.0) + absf(p.y - center.y) / half_h > 1.0:
-				continue
-			var on := p.distance_to(center) < 4.0  # zentraler Knoten
-			for bit in edge:
-				if (mask & bit) != 0 and p.distance_to(Geometry2D.get_closest_point_to_segment(p, center, edge[bit])) < 3.5:
-					on = true
-					break
-			if on:
-				image.set_pixel(x, y, dirt)
-	return ImageTexture.create_from_image(image)
-
 ## Wasserfall: heller, leicht texturierter senkrechter Sturz in der Kachelmitte.
 func _make_waterfall() -> Texture2D:
 	var image := Image.create(TILE_SIZE.x, TILE_SIZE.y, false, Image.FORMAT_RGBA8)
@@ -279,16 +205,6 @@ func _make_waterfall() -> Texture2D:
 			if absf(x - cx + 0.5) < 4.0:
 				image.set_pixel(x, y, foam if int(x + y) % 3 != 0 else foam.darkened(0.18))
 	return ImageTexture.create_from_image(image)
-
-## Diamant-Quadrant eines Pixels -> Masken-Bit der zugehoerigen Iso-Kante.
-func _quadrant_bit(dx: float, dy: float) -> int:
-	if dx >= 0.0 and dy < 0.0:
-		return 1   # oben-rechts  (Nachbar 0,-1)
-	if dx >= 0.0 and dy >= 0.0:
-		return 2   # unten-rechts (Nachbar 1,0)
-	if dx < 0.0 and dy >= 0.0:
-		return 4   # unten-links  (Nachbar 0,1)
-	return 8       # oben-links   (Nachbar -1,0)
 
 ## Gefuellter Kreis (Merkmale wie Baum/Fels), zentriert auf Kachelgroesse.
 func _make_dot(color: Color, radius: int) -> Texture2D:

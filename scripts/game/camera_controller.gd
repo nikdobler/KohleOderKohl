@@ -6,10 +6,10 @@ extends Camera2D
 ## Welt-Darstellung streamt die Umgebung der Kamera nach. Die gemeldeten
 ## "Grenzen" dienen nur noch dem Startblick auf die Siedlung.
 
-const ZOOM_MIN: float = 0.3
-const ZOOM_MAX: float = 6.0
+const ZOOM_MIN: float = 0.35
+const ZOOM_MAX: float = 4.0
 const ZOOM_STEP: float = 1.05
-const PAN_SPEED: float = 700.0
+const PAN_SPEED: float = 1000.0
 ## Trackpad-Wischen (Pan-Geste) liefert kleine Deltas -> verstaerken.
 const PAN_GESTURE_SPEED: float = 24.0
 ## Pinch-Gesten daempfen: nur dieser Anteil des rohen Faktors wirkt,

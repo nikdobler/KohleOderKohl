@@ -201,11 +201,16 @@ objects (e.g. a real `WorldMap.generate()`) and assert against them rather than 
 
 All world graphics are built from code, so they share one camera, light and scale:
 - `kit.py` (geometry helpers, light, orthographic 2:1 camera), `assets.py` (one build function per asset ID),
+  `buildings.py` (all further buildings, wall pieces per neighbour mask, house variants),
   `render.py` (Blender in background, 4x oversampled), `pixelate.py` (downscale, tone steps, outline, trim; writes
   `data/sprite_feet.json`), `ground.py` (seamless ground textures, needs numpy).
 - Render: `/Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup -P tools/art/render.py -- <raw_dir> [id ...]`,
   then `python tools/art/pixelate.py <raw_dir> assets data/sprite_feet.json` (needs pillow + numpy; the system Python's
   pillow is broken, use a venv), then `--import`. The very first GPU run compiles kernels for about 3 minutes.
+- Scale: `kit.SCALE` = 1.5 game pixels per design pixel; one cell is 192x96 px and must match
+  `AssetRegistry.TILE_SIZE`.
+- Portraits (`npc_<id>.png`, 192x192) come from an image generator and pass through `portraits.py`; nothing else does.
+- `tests/test_assets.gd` fails when any ID used in the data has no image file.
 - Animation sheets: `<id>_<state>_<down|up>.png`, square frames side by side; looking right, mirrored for left.
 - The ground is drawn by one shader (`shaders/ground.gdshader`, `GroundView`), not by tiles: a new biome needs a
   `ground_<biome>.png`, an entry in `GroundView.LAYERS` and in `GROUNDS` in `ground.py` (same order).

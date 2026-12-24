@@ -26,6 +26,7 @@ func run() -> Array:
 	_test_decor(failures)
 	_test_water(failures)
 	_test_river(failures)
+	_test_water_has_no_land_features(failures)
 	_test_water_edge_mask(failures)
 	_test_waterfall(failures)
 	_test_bank(failures)
@@ -131,7 +132,7 @@ func _test_decor(failures: Array) -> void:
 			if a.get_feature(cell) != &"":
 				failures.append("Dekor: %s liegt auf Merkmalszelle %s" % [decor, cell])
 				return
-			var biome := String(a.get_biome(cell))
+			var biome := "water" if a.is_river(cell) else String(a.get_biome(cell))
 			var allowed: Dictionary = Database.biomes.get(biome, {}).get("decor", {})
 			if not allowed.has(String(decor)):
 				failures.append("Dekor: %s nicht im Biom '%s' erlaubt" % [decor, biome])
@@ -163,6 +164,17 @@ func _test_water(failures: Array) -> void:
 				return
 	if water == 0:
 		failures.append("Wasser: kein Wasserbiom im Fenster (erwartet > 0)")
+
+## In Fluessen und Seen waechst nur, was auch im Biom Wasser vorkommt (keine Baeume/Felsen).
+func _test_water_has_no_land_features(failures: Array) -> void:
+	var map := _make_map(_SEED)
+	var half := _SAMPLE / 2
+	for y in range(-half, half):
+		for x in range(-half, half):
+			var cell := Vector2i(x, y)
+			if map.is_river(cell) and map.get_feature(cell) in [&"tree", &"rock", &"bush", &"cliff"]:
+				failures.append("Fluss/See %s: Landmerkmal %s im Wasser" % [cell, map.get_feature(cell)])
+				return
 
 ## Fluesse: kommen vor, unbegehbar, muenden mindestens einmal in einen See/das Meer.
 func _test_river(failures: Array) -> void:
