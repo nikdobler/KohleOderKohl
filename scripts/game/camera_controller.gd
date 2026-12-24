@@ -26,6 +26,7 @@ func _process(delta: float) -> void:
 	# Ueber Input-Actions (project.godot) — damit spaeter umbelegbar (M12).
 	var direction := Input.get_vector("camera_left", "camera_right", "camera_up", "camera_down")
 	if direction != Vector2.ZERO:
+		EventBus.tutorial_action.emit(&"camera")
 		# Bei starkem Zoom langsamer schwenken, damit es kontrollierbar bleibt.
 		position += direction.normalized() * PAN_SPEED * delta / zoom.x
 
@@ -39,8 +40,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		# Trackpad-Pinch (macOS), gedaempft fuer feinfuehliges Zoomen.
 		_zoom_at_mouse(1.0 + (event.factor - 1.0) * MAGNIFY_DAMPING)
 	elif event is InputEventPanGesture:
+		EventBus.tutorial_action.emit(&"camera")
 		position += event.delta * PAN_GESTURE_SPEED / zoom.x  # Zwei-Finger-Wischen
 	elif event is InputEventMouseMotion and _is_drag(event):
+		EventBus.tutorial_action.emit(&"camera")
 		position -= event.relative / zoom.x
 	elif event is InputEventKey and event.pressed:
 		if event.keycode == KEY_PLUS or event.keycode == KEY_EQUAL:

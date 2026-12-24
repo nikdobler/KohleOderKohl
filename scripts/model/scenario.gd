@@ -24,6 +24,10 @@ func display_name() -> String:
 func goal_description() -> String:
 	return _def.get("goal", {}).get("description", "")
 
+## Zaehlbarer Fortschritt des Ziels ({"current", "target"} oder {}).
+func goal_progress(state: Dictionary) -> Dictionary:
+	return TriggerEval.progress(_def.get("goal", {}).get("trigger", {}), state)
+
 ## Start-Bestand (StringName -> int).
 func start_stock() -> Dictionary:
 	var stock: Dictionary = {}

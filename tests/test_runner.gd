@@ -33,6 +33,8 @@ const _SUITES: Array[String] = [
 	"res://tests/test_building_variants.gd",
 	"res://tests/test_world_view.gd",
 	"res://tests/test_assets.gd",
+	"res://tests/test_tutorial.gd",
+	"res://tests/test_hud.gd",
 ]
 
 var _done: bool = false

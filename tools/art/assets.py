@@ -1147,3 +1147,81 @@ def icon_demolish(k):
 
 
 C.update(grape_icon=(.28, .1, .42))
+
+
+# ------------------------------------------------- Symbole der Oberflaeche
+@icon("ui_build", .78)
+def icon_build(k):
+    icon_demolish(k)
+
+
+@icon("ui_research", .8, .1)
+def icon_research(k):
+    k.push(rot=(.5, 0, math.pi / 4))
+    for s in (-1, 1):
+        k.box((s * .15, 0, .02), (.3, .36, .03), "cloth_red", (0, s * -.12, 0), .03)
+        for i in range(3):
+            k.box((s * .14, 0, .045 + i * .014), (.27 - i * .01, .32, .012), "white", (0, s * -.12, 0), .03)
+        for j in range(5):
+            k.box((s * .14, .11 - j * .055, .092), (.18, .014, .004), "wood_dark", (0, s * -.12, 0), 0)
+    k.box((.06, -.19, .09), (.03, .12, .008), "gold")
+    k.pop()
+
+
+@icon("ui_workers", 1.9, -.5)
+def icon_workers(k):
+    person(k, 0, "idle", "down", VILLAGER)
+
+
+@icon("ui_mood", .85, .24)
+def icon_mood(k):
+    k.push(rot=(0, 0, math.pi / 4))
+    n = 26
+    pts = []
+    for i in range(n):
+        a = 2 * math.pi * i / n
+        pts.append((.0165 * 16 * math.sin(a) ** 3, .0165 * (13 * math.cos(a) - 5 * math.cos(2 * a) - 2 * math.cos(3 * a) - math.cos(4 * a))))
+    k.add([(0, -.1, .03)] + [(x, 0, z) for x, z in pts], [(0, (i + 1) % n + 1, i + 1) for i in range(n)], "cloth_red", .05)
+    k.ball((-.11, -.05, .1), (.035, .02, .045), "pink", seg=8)
+    k.pop()
+
+
+@icon("ui_policy", .85, .05)
+def icon_policy(k):
+    k.cyl((0, 0, 0), (0, 0, .1), .2, .21, "gold", 20, .05)
+    k.cyl((0, 0, .02), (0, 0, .045), .215, .215, "jewel", 20, .05)
+    for i in range(8):
+        a = i * math.pi / 4 + .2
+        x, y = .2 * math.cos(a), .2 * math.sin(a)
+        k.cyl((x, y, .09), (x * 1.12, y * 1.12, .28), .06, .012, "gold", 6, .05)
+        k.ball((x * 1.13, y * 1.13, .3), .032, "jewel" if i % 2 else "white", seg=8)
+
+
+@icon("ui_log", .85, .06)
+def icon_log(k):
+    k.push(rot=(0, 0, math.pi / 4))
+    k.box((0, 0, .2), (.32, .03, .36), "cloth_sand", jitter=.02)
+    for z in (.01, .39):
+        k.cyl((-.21, 0, z), (.21, 0, z), .045, .045, "white", 12, .03)
+        for s in (-1, 1):
+            k.ball((s * .22, 0, z), .035, "wood", seg=8)
+    for i in range(5):
+        k.box((-.02 if i % 2 else 0, -.02, .32 - i * .055), (.22 - (i % 2) * .05, .006, .014), "wood_dark", jitter=0)
+    k.pop()
+
+
+@icon("ui_home", .5, .02)
+def icon_home(k):
+    k.box((0, 0, .15), (.56, .5, .3), "plaster", jitter=.02)
+    k.gable_roof(.6, .54, .36, .3, "shingle", .05, fill="plaster")
+    k.door(0, -.26, 0, .16, .24)
+
+
+@icon("ui_menu", .85, .08)
+def icon_menu(k):
+    k.push(rot=(0, 0, math.pi / 4))
+    for i in range(3):
+        k.beam((-.2, 0, .05 + i * .13), (.2, 0, .05 + i * .13), .07, "wood_light")
+        for s in (-1, 1):
+            k.ball((s * .2, -.02, .05 + i * .13), .035, "iron", seg=8)
+    k.pop()

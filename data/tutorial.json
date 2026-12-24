@@ -1,0 +1,60 @@
+{
+	"chapter": "kap_01",
+	"npc": "baumeister",
+	"steps": [
+		{
+			"text": "Balduin mein Name, Baumeister. Schaut Euch erst einmal um, Euer Gnaden: Mit W A S D, den Pfeiltasten oder zwei Fingern verschiebt Ihr die Karte. Mausrad oder Fingerspreizen bringt Euch näher heran.",
+			"task": "Bewegt die Karte.",
+			"action": "camera"
+		},
+		{
+			"text": "Vier Leute arbeiten schon: einer schlägt Holz, zwei pflügen, einer bäckt. Doch wer mehr Hände will, braucht mehr Betten. Unten liegt meine Bauleiste.",
+			"task": "Öffnet «Bauen».",
+			"action": "open_build",
+			"highlight": "TabBuild"
+		},
+		{
+			"text": "Ein Wohnhaus kostet fünf Holz und beherbergt vier Leute. Wählt es an und sucht ein freies Stück Wiese. Grün heisst ja, Rot heisst Sumpf, Fels oder Baum.",
+			"task": "Baut ein drittes Wohnhaus. Rechtsklick beendet das Bauen.",
+			"trigger": {
+				"type": "building_at_least",
+				"building": "house",
+				"amount": 3
+			},
+			"highlight": "Card_house"
+		},
+		{
+			"text": "Prächtig. Steht fast gerade. Neue Bewohner arbeiten aber nicht von allein, das ist ihnen angeboren.",
+			"task": "Öffnet «Arbeiter».",
+			"action": "open_workers",
+			"highlight": "TabWorkers"
+		},
+		{
+			"text": "Das Weizenfeld liefert genug für zwei Bäcker, doch nur einer steht am Ofen. Mit dem Pluszeichen stellt Ihr einen zweiten ein.",
+			"task": "Besetzt die Bäckerei mit zwei Leuten.",
+			"trigger": {
+				"type": "workers_at_least",
+				"building": "bakery",
+				"amount": 2
+			},
+			"highlight": "Plus_bakery"
+		},
+		{
+			"text": "So wird aus Weizen Brot und aus Brot Zufriedenheit. Dauert es Euch zu lange? Oben lässt sich die Zeit beschleunigen oder mit der Leertaste anhalten. Bauen könnt Ihr auch bei angehaltener Zeit.",
+			"task": "Ändert das Tempo.",
+			"action": "speed",
+			"highlight": "SpeedBox"
+		},
+		{
+			"text": "Wenn Holz übrig ist, steckt es in kluge Köpfe: Die Forschung schaltet neue Gebäude, Waren und Truppen frei.",
+			"task": "Öffnet «Forschung».",
+			"action": "open_research",
+			"highlight": "TabResearch"
+		},
+		{
+			"text": "Mehr müsst Ihr vorerst nicht wissen. Links oben steht, was die Krone verlangt: vierzig Brote. Fahrt mit der Maus über alles, was Ihr nicht versteht, dann erklärt es sich. Meistens.",
+			"task": "",
+			"action": "done"
+		}
+	]
+}

@@ -88,6 +88,22 @@ signal daytime_changed(tod: float, phase: StringName, display: String)
 ## UI -> Controller: Zeit-Regler geaendert (skaliert den Haupt-Tick, M-Tageszeit).
 signal game_speed_change_requested(speed: float)
 
+## UI -> Controller: Spiel anhalten bzw. weiterlaufen lassen; Controller -> UI: Ist-Zustand.
+signal pause_toggle_requested()
+signal pause_changed(paused: bool)
+
+## Welt-Darstellung -> UI: Bau- oder Abriss-Modus aktiv? (blendet die Bedienhilfe ein).
+signal build_mode_changed(active: bool)
+
+## UI/Kamera -> Controller: Spieler hat etwas ausprobiert (Einfuehrung, z. B. &"open_build").
+signal tutorial_action(action: StringName)
+
+## UI -> Controller: Einfuehrung ueberspringen.
+signal tutorial_skip_requested()
+
+## Controller -> UI: aktueller Einfuehrungsschritt ({} = keine Einfuehrung).
+signal tutorial_step_changed(step: Dictionary)
+
 ## Controller -> UI: aktuelle Spielgeschwindigkeit (Init/Load, damit der
 ## Regler den geladenen Wert anzeigt).
 signal game_speed_changed(speed: float)

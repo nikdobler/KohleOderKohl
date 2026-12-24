@@ -1,591 +1,567 @@
 extends Control
-## HUD — Spieloberflaeche (M2–M12): Lager, Arbeiter, Bauen, Forschung,
-## Militaer, Politik, Dialoge und Szenario-Menue. Zeilen entstehen dynamisch
-## aus den EventBus-Signalen — das HUD kennt weder Controller noch Modelle.
+## HUD — Spieloberflaeche: Kopfleiste, Auftragstafel, Meldungen, Chronik, Dialoge,
+## Geschichte und Einfuehrung. Bauleiste siehe [Drawer], Menues siehe [GameMenu].
+## Das HUD kennt weder Controller noch Modelle, alles laeuft ueber den EventBus.
 
-const _RATION_NAMES: Array = ["halb", "normal", "doppelt"]
-const _WORK_NAMES: Array = ["kurz", "normal", "lang"]
-const _TAX_NAMES: Array = ["keine", "moderat", "hoch"]
-## Handels-Losgroesse am Marktplatz (M13).
-const _TRADE_LOT: int = 5
-## Maximale Eintraege der Chronik (aelteste fliegen raus, M15).
+const _SPEEDS: Array = [1.0, 2.0, 4.0, 8.0]
+## Maximale Eintraege der Chronik (aelteste fliegen raus).
 const _LOG_MAX: int = 80
-## Zeit-Regler-Stufen (M-Tageszeit): Slider-Index -> Geschwindigkeitsfaktor.
-const _SPEED_STEPS: Array = [0.25, 0.5, 1.0, 2.0, 4.0, 8.0]
-const _SPEED_LABELS: Array = ["0.25", "0.5", "1", "2", "4", "8"]
-## Chronik-Farben je Kategorie.
-const _LOG_COLORS: Dictionary = {
-	"Kampf": Color(1.0, 0.75, 0.7),
-	"Ereignis": Color(1.0, 0.9, 0.6),
-	"Hinweis": Color(0.75, 0.75, 0.75),
-	"System": Color(0.7, 0.85, 1.0),
-}
+const _TOAST_SECONDS: float = 6.0
+const _LOG_COLORS: Dictionary = {"Kampf": UiKit.RED, "Ereignis": UiKit.INK, "Hinweis": UiKit.INK_SOFT, "System": UiKit.GREEN}
 
-@onready var _left_vbox: VBoxContainer = $LeftPanel/Scroll/VBox
-@onready var _scenario_label: Label = $BottomBar/HBox/InfoBox/ScenarioLabel
-@onready var _resources_box: HBoxContainer = $TopBar/HBox/ResourcesBox
-@onready var _buildings_box: VBoxContainer = $LeftPanel/Scroll/VBox/WorkersSection/Content/BuildingsBox
-@onready var _build_box: VBoxContainer = $LeftPanel/Scroll/VBox/BuildSection/Content/BuildBox
-@onready var _research_box: VBoxContainer = $LeftPanel/Scroll/VBox/ResearchSection/Content/ResearchBox
-@onready var _keep_label: Label = $LeftPanel/Scroll/VBox/MilitarySection/Content/KeepLabel
-@onready var _army_label: Label = $LeftPanel/Scroll/VBox/MilitarySection/Content/ArmyLabel
-@onready var _recruit_box: VBoxContainer = $LeftPanel/Scroll/VBox/MilitarySection/Content/RecruitBox
-@onready var _stance_button: Button = $LeftPanel/Scroll/VBox/MilitarySection/Content/MilitaryButtons/StanceButton
-@onready var _policy_content: VBoxContainer = $LeftPanel/Scroll/VBox/PolicySection/Content
-@onready var _ration_label: Label = $LeftPanel/Scroll/VBox/PolicySection/Content/RationRow/RationLabel
-@onready var _work_label: Label = $LeftPanel/Scroll/VBox/PolicySection/Content/WorkRow/WorkLabel
-@onready var _tax_label: Label = $LeftPanel/Scroll/VBox/PolicySection/Content/TaxRow/TaxLabel
-@onready var _productivity_label: Label = $LeftPanel/Scroll/VBox/PolicySection/Content/ProductivityLabel
-@onready var _market_section: VBoxContainer = $LeftPanel/Scroll/VBox/MarketSection
-@onready var _market_box: VBoxContainer = $LeftPanel/Scroll/VBox/MarketSection/Content/MarketBox
-@onready var _game_over_panel: PanelContainer = $GameOverPanel
-@onready var _result_title: Label = $GameOverPanel/VBox/ResultTitle
-@onready var _result_text: Label = $GameOverPanel/VBox/ResultText
-@onready var _housing_label: Label = $TopBar/HBox/HousingLabel
-@onready var _satisfaction_label: Label = $TopBar/HBox/SatisfactionLabel
-@onready var _save_button: Button = $BottomBar/HBox/Buttons/SaveButton
-@onready var _load_button: Button = $BottomBar/HBox/Buttons/LoadButton
-@onready var _menu_button: Button = $BottomBar/HBox/Buttons/MenuButton
-@onready var _status_label: Label = $BottomBar/HBox/InfoBox/StatusLabel
-@onready var _fps_label: Label = $TopBar/HBox/FpsLabel
-@onready var _season_label: Label = $TopBar/HBox/SeasonLabel
-@onready var _weather_label: Label = $TopBar/HBox/WeatherLabel
-@onready var _day_label: Label = $TopBar/HBox/DayLabel
-@onready var _speed_label: Label = $TopBar/HBox/SpeedLabel
-@onready var _speed_slider: HSlider = $TopBar/HBox/SpeedSlider
-@onready var _dialogue_panel: PanelContainer = $DialoguePanel
-@onready var _dialogue_portrait: TextureRect = $DialoguePanel/HBox/Portrait
-@onready var _dialogue_speaker: Label = $DialoguePanel/HBox/VBox/SpeakerLabel
-@onready var _dialogue_text: Label = $DialoguePanel/HBox/VBox/TextLabel
-@onready var _dialogue_choices: VBoxContainer = $DialoguePanel/HBox/VBox/ChoicesBox
-@onready var _scenario_menu: PanelContainer = $ScenarioMenu
-@onready var _campaign_list: VBoxContainer = $ScenarioMenu/VBox/MenuScroll/MenuVBox/CampaignList
-@onready var _scenario_list: VBoxContainer = $ScenarioMenu/VBox/MenuScroll/MenuVBox/ScenarioList
-@onready var _menu_close: Button = $ScenarioMenu/VBox/CloseButton
-@onready var _quest_box: VBoxContainer = $BottomBar/HBox/QuestBox
-@onready var _story_panel: PanelContainer = $StoryPanel
-@onready var _story_title: Label = $StoryPanel/VBox/StoryTitle
-@onready var _story_text: Label = $StoryPanel/VBox/StoryScroll/StoryText
-@onready var _story_button: Button = $StoryPanel/VBox/StoryButton
-@onready var _log_panel: PanelContainer = $LogPanel
-@onready var _log_scroll: ScrollContainer = $LogPanel/VBox/LogScroll
-@onready var _log_list: VBoxContainer = $LogPanel/VBox/LogScroll/LogList
-@onready var _log_toggle: Button = $LogPanel/VBox/Header/LogToggle
-@onready var _title_screen: PanelContainer = $TitleScreen
-@onready var _play_button: Button = $TitleScreen/Center/VBox/PlayButton
-
-var _resource_labels: Dictionary = {}  # StringName -> Label
-var _worker_labels: Dictionary = {}    # StringName -> Label
-var _tech_buttons: Dictionary = {}     # StringName -> Button
+var _menu: GameMenu
+var _drawer: Drawer
+var _bars: Array = []  # erst nach dem Spielstart sichtbar
+var _resources_box: HFlowContainer
+var _resource_labels: Dictionary = {}
+var _housing_label: Label
+var _mood_label: Label
+var _date_label: Label
+var _day_label: Label
+var _weather_label: Label
+var _speed_box: HBoxContainer
+var _pause_button: Button
+var _speed_buttons: Array = []
+var _goal_title: Label
+var _goal_text: Label
+var _goal_bar: ProgressBar
+var _goal_count: Label
+var _quest_box: VBoxContainer
+var _toasts: VBoxContainer
+var _log_panel: PanelContainer
+var _log_scroll: ScrollContainer
+var _log_list: VBoxContainer
+var _build_hint: PanelContainer
+var _dialogue_panel: PanelContainer
+var _dialogue_portrait: TextureRect
+var _dialogue_speaker: Label
+var _dialogue_text: Label
+var _dialogue_choices: VBoxContainer
+var _story: Control
+var _story_title: Label
+var _story_text: Label
+var _story_opens_menu := false
+var _result: Control
+var _result_title: Label
+var _result_text: Label
 var _combat_over := false
-var _story_opens_menu := false  # nach dem Story-Text zur Kapitelwahl? (M14)
-var _game_started := false  # erst nach der ersten Szenariowahl wird das HUD eingeblendet
+var _tutorial_panel: PanelContainer
+var _tutorial_text: Label
+var _tutorial_task: Label
+var _tutorial_count: Label
+var _tutorial_done: Button
+var _tutorial_step: Dictionary = {}
+var _highlight: Panel
 
 func _ready() -> void:
-	_save_button.pressed.connect(func() -> void: EventBus.save_requested.emit())
-	_load_button.pressed.connect(func() -> void: EventBus.load_requested.emit())
-	_stance_button.pressed.connect(func() -> void: EventBus.stance_toggle_requested.emit())
-	_menu_button.pressed.connect(func() -> void: _set_menu_visible(true))
-	_menu_close.pressed.connect(func() -> void: _set_menu_visible(false))
-	_build_scenario_menu()
-	_setup_sections()
-	_connect_policy_buttons()
-	EventBus.combat_state_changed.connect(_on_combat_state_changed)
-	EventBus.combat_event.connect(_flash)
-	EventBus.scenario_event.connect(_flash)
-	EventBus.scenario_state_changed.connect(_on_scenario_state_changed)
-	EventBus.build_options_changed.connect(_on_build_options_changed)
-	EventBus.recruit_options_changed.connect(_on_recruit_options_changed)
-	EventBus.build_failed.connect(_flash)
-	EventBus.policy_changed.connect(_on_policy_changed)
-	EventBus.market_available.connect(_on_market_available)
-	EventBus.campaign_state_changed.connect(_on_campaign_state_changed)
-	EventBus.quest_state_changed.connect(_on_quest_state_changed)
-	EventBus.story_shown.connect(_show_story)
-	_story_button.pressed.connect(_on_story_closed)
-	_connect_log()
-	$GameOverPanel/VBox/ResultButtons/ContinueButton.pressed.connect(
-		func() -> void: _game_over_panel.visible = false)
-	$GameOverPanel/VBox/ResultButtons/ToMenuButton.pressed.connect(func() -> void:
-		_game_over_panel.visible = false
-		_set_menu_visible(true))
+	theme = UiKit.theme()
+	_build_top_bar()
+	_build_goal_card()
+	_drawer = Drawer.new()
+	_drawer.name = "Drawer"
+	_drawer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_drawer.offset_bottom = -10
+	add_child(_drawer)
+	_bars.append(_drawer)
+	_build_log()
+	_build_toasts()
+	_build_tutorial()
+	_build_dialogue()
+	_build_story()
+	_build_result()
+	_menu = GameMenu.new()
+	_menu.name = "Menu"
+	add_child(_menu)
+	for bar: Control in _bars:
+		bar.visible = false
+	_connect_bus()
+
+func _connect_bus() -> void:
+	EventBus.game_loaded.connect(_on_game_loaded)
+	EventBus.game_saved.connect(func() -> void: _announce("System", "Spielstand gespeichert."))
 	EventBus.stock_changed.connect(_on_stock_changed)
-	EventBus.building_state_changed.connect(_on_building_state_changed)
-	EventBus.tech_state_changed.connect(_on_tech_state_changed)
-	EventBus.research_progress.connect(_on_research_progress)
-	EventBus.housing_changed.connect(_on_housing_changed)
-	EventBus.satisfaction_changed.connect(_on_satisfaction_changed)
-	EventBus.season_changed.connect(
-		func(_season: StringName, display: String) -> void: _season_label.text = display)
-	EventBus.weather_changed.connect(
-		func(_weather: StringName, display: String) -> void: _weather_label.text = display)
+	EventBus.housing_changed.connect(func(assigned: int, capacity: int) -> void:
+		_housing_label.text = "%d / %d" % [assigned, capacity]
+		_housing_label.add_theme_color_override(&"font_color", UiKit.CREAM if assigned < capacity else UiKit.GOLD))
+	EventBus.satisfaction_changed.connect(func(value: int) -> void:
+		_mood_label.text = "%d %%" % value
+		_mood_label.add_theme_color_override(&"font_color", Color("#ff9a80") if value < 35 else UiKit.CREAM))
+	EventBus.season_changed.connect(func(_id: StringName, display: String) -> void: _date_label.text = display)
+	EventBus.weather_changed.connect(func(_id: StringName, display: String) -> void: _weather_label.text = display)
 	EventBus.daytime_changed.connect(
 		func(_tod: float, _phase: StringName, display: String) -> void: _day_label.text = display)
-	EventBus.game_speed_changed.connect(_on_game_speed_changed)
-	_speed_slider.value_changed.connect(_on_speed_slider_changed)
-	EventBus.research_failed.connect(_flash)
-	EventBus.game_saved.connect(func() -> void: _flash("Gespeichert."))
-	EventBus.game_loaded.connect(_on_game_loaded)
+	EventBus.game_speed_changed.connect(_on_speed_changed)
+	EventBus.pause_changed.connect(func(paused: bool) -> void: _pause_button.set_pressed_no_signal(paused))
+	EventBus.scenario_state_changed.connect(_on_scenario_state)
+	EventBus.quest_state_changed.connect(_on_quests)
+	EventBus.combat_state_changed.connect(_on_combat_state)
+	EventBus.combat_event.connect(func(m: String) -> void: _announce("Kampf", m))
+	EventBus.scenario_event.connect(func(m: String) -> void: _announce("Ereignis", m))
+	EventBus.build_failed.connect(func(m: String) -> void: _announce("Hinweis", m))
+	EventBus.research_failed.connect(func(m: String) -> void: _announce("Hinweis", m))
+	EventBus.story_shown.connect(_show_story)
 	EventBus.dialogue_started.connect(_show_dialogue)
 	EventBus.dialogue_node_changed.connect(_show_dialogue)
 	EventBus.dialogue_ended.connect(func() -> void: _dialogue_panel.visible = false)
-	# Spielstart (M17): Titelbildschirm zuerst — die Szenariowahl liegt hinter
-	# dem Spielen-Knopf, das HUD wird erst nach der Wahl eingeblendet.
-	_set_bars_visible(false)
-	_play_button.pressed.connect(func() -> void:
-		_title_screen.visible = false
-		_set_menu_visible(true))
-	EventBus.scenario_menu_visible.emit.call_deferred(true)  # Tick pausiert bis zur Wahl
+	EventBus.build_mode_changed.connect(func(active: bool) -> void: _build_hint.visible = active)
+	EventBus.tutorial_step_changed.connect(_on_tutorial_step)
 
-## Szenario-Menue (M12): eine Zeile je Szenario aus der Datenbank.
-## Kampagnen-Kapitel (campaign_only) gehoeren in die Kampagnen-Sektion.
-func _build_scenario_menu() -> void:
-	for scenario_id in Database.scenarios:
-		var def: Dictionary = Database.scenarios[scenario_id]
-		if def.get("campaign_only", false):
-			continue
-		var button := Button.new()
-		button.text = "%s — %s" % [def.get("display_name", scenario_id), def.get("description", "")]
-		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		var id: String = scenario_id
-		button.pressed.connect(func() -> void:
-			EventBus.scenario_selected.emit(id)
-			_set_menu_visible(false))
-		_scenario_list.add_child(button)
+func _unhandled_key_input(event: InputEvent) -> void:
+	if event.is_pressed() and not event.is_echo() and event is InputEventKey and event.keycode == KEY_SPACE and not _menu.visible:
+		_toggle_pause()
+		get_viewport().set_input_as_handled()
 
-func _set_menu_visible(menu_visible: bool) -> void:
-	_scenario_menu.visible = menu_visible
-	# "Weiterspielen" ergibt erst Sinn, wenn ein Spiel laeuft (M17).
-	_menu_close.visible = _game_started
-	EventBus.scenario_menu_visible.emit(menu_visible)
+# --- Kopfleiste ---------------------------------------------------------------
 
-## HUD-Leisten (oben/links/unten/Chronik) zeigen bzw. verbergen; beim ersten
-## Einblenden nach der Szenariowahl weich einblenden (M17).
-func _set_bars_visible(bars_visible: bool) -> void:
-	for bar in [$TopBar, $LeftPanel, $BottomBar, _log_panel]:
-		bar.visible = bars_visible
-		if bars_visible:
-			bar.modulate.a = 0.0
-			bar.create_tween().tween_property(bar, "modulate:a", 1.0, 0.5)
+func _build_top_bar() -> void:
+	var bar := PanelContainer.new()
+	bar.add_theme_stylebox_override(&"panel", UiKit.box("bar", 8))
+	bar.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
+	add_child(bar)
+	_bars.append(bar)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override(&"separation", 14)
+	bar.add_child(row)
+	_resources_box = HFlowContainer.new()
+	_resources_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_resources_box.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_resources_box.add_theme_constant_override(&"h_separation", 14)
+	row.add_child(_resources_box)
+	_housing_label = _chip(row, &"ui_home", "Bewohner in Arbeit oder unter Waffen / Wohnplätze.\nMehr Wohnhäuser schaffen Platz.")
+	_mood_label = _chip(row, &"ui_mood", "Zufriedenheit. Sie steigt mit vollen Rationen und Genusswaren,\nsinkt bei Hunger, Steuern und Feinden vor dem Tor.")
+	var times := VBoxContainer.new()
+	times.alignment = BoxContainer.ALIGNMENT_CENTER
+	times.custom_minimum_size.x = 190
+	times.add_theme_constant_override(&"separation", -3)
+	_date_label = UiKit.label("", 21, UiKit.CREAM, true)
+	times.add_child(_date_label)
+	var line := HBoxContainer.new()
+	_day_label = UiKit.label("", 18, Color("#d8c4a0"))
+	_weather_label = UiKit.label("", 18, Color("#d8c4a0"))
+	line.add_theme_constant_override(&"separation", 10)
+	line.add_child(_day_label)
+	line.add_child(_weather_label)
+	times.add_child(line)
+	row.add_child(times)
+	_speed_box = HBoxContainer.new()
+	_speed_box.name = "SpeedBox"
+	_speed_box.add_theme_constant_override(&"separation", 2)
+	row.add_child(_speed_box)
+	_pause_button = _speed_button("II", _toggle_pause, "Zeit anhalten (Leertaste)")
+	_pause_button.name = "PauseButton"
+	for speed: float in _SPEEDS:
+		var b := _speed_button("%d×" % int(speed), func() -> void: _set_speed(speed), "Tempo %d-fach" % int(speed))
+		b.name = "Speed_%d" % int(speed)
+		_speed_buttons.append(b)
+	row.add_child(_icon_button("LogButton", &"ui_log", func() -> void: _log_panel.visible = not _log_panel.visible, "Chronik"))
+	row.add_child(_icon_button("MenuButton", &"ui_menu", func() -> void: _menu.open(), "Menü, Speichern und Laden"))
 
-## Kampagnen-Sektion im Menue (M14): ein Knopf je Kapitel; gesperrte Kapitel
-## bleiben deaktiviert, abgeschlossene bekommen ein Haekchen.
-func _on_campaign_state_changed(chapters: Array) -> void:
-	for child in _campaign_list.get_children():
-		_campaign_list.remove_child(child)
-		child.queue_free()
-	for entry in chapters:
-		var button := Button.new()
-		var title: String = entry.get("title", "")
-		if entry.get("completed", false):
-			title += " ✓"
-		elif not entry.get("unlocked", false):
-			title += " (gesperrt)"
-		button.text = title
-		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		button.disabled = not entry.get("unlocked", false)
-		var id: String = entry.get("id", "")
-		# Erst Menue schliessen, dann starten: der Controller zeigt sofort das
-		# Intro (story_shown pausiert wieder) — umgekehrt wuerde das Schliessen
-		# die Story-Pause gleich wieder aufheben.
-		button.pressed.connect(func() -> void:
-			_set_menu_visible(false)
-			EventBus.campaign_chapter_selected.emit(id))
-		_campaign_list.add_child(button)
+## Symbol mit Zahl in der Kopfleiste.
+func _chip(parent: Container, id: StringName, tooltip: String) -> Label:
+	var box := HBoxContainer.new()
+	box.tooltip_text = tooltip
+	box.mouse_filter = Control.MOUSE_FILTER_STOP
+	box.add_theme_constant_override(&"separation", 4)
+	box.add_child(UiKit.icon(id, Vector2(38, 38)))
+	var value := UiKit.label("0", 24, UiKit.CREAM, true)
+	box.add_child(value)
+	parent.add_child(box)
+	return value
 
-## Quest-Log (M14): eine Zeile je Auftrag des laufenden Szenarios.
-func _on_quest_state_changed(quests: Array) -> void:
-	for child in _quest_box.get_children():
-		_quest_box.remove_child(child)
-		child.queue_free()
-	for quest in quests:
-		var label := Label.new()
-		label.text = "%s %s" % ["☑" if quest.get("done", false) else "☐", quest.get("description", "")]
-		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		_quest_box.add_child(label)
+func _speed_button(text: String, action: Callable, tooltip: String) -> Button:
+	var b := UiKit.button(text, action, tooltip)
+	b.toggle_mode = true
+	b.custom_minimum_size = Vector2(52, 46)
+	b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_speed_box.add_child(b)
+	return b
 
-## Story-Panel (M14): Kapitel-Intro/-Outro; pausiert das Spiel beim Lesen.
-func _show_story(title: String, text: String, open_menu_after: bool) -> void:
-	_story_opens_menu = open_menu_after
-	_story_title.text = title
-	_story_text.text = text
-	_story_panel.visible = true
-	EventBus.scenario_menu_visible.emit(true)  # Tick anhalten
+func _icon_button(node_name: String, id: StringName, action: Callable, tooltip: String) -> Button:
+	var b := UiKit.button("", action, tooltip)
+	b.name = node_name
+	b.icon = AssetRegistry.get_texture(id)
+	b.expand_icon = true
+	b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	var frames := {"normal": "card", "hover": "card_hover", "pressed": "card_hover"}
+	for state: String in frames:
+		b.add_theme_stylebox_override(state, UiKit.box(frames[state], 6))
+	b.custom_minimum_size = Vector2(64, 50)
+	b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	return b
 
-func _on_story_closed() -> void:
-	_story_panel.visible = false
-	if _story_opens_menu:
-		_set_menu_visible(true)  # Kapitelwahl: das naechste Kapitel ist offen
-	else:
-		EventBus.scenario_menu_visible.emit(false)
+func _set_speed(speed: float) -> void:
+	EventBus.game_speed_change_requested.emit(speed)
+	EventBus.tutorial_action.emit(&"speed")
 
-## Aufklapp-Sektionen des linken Panels (M17): der Kopf-Knopf zeigt/verbirgt
-## den Inhalt; standardmaessig ist alles eingeklappt (nur Kopfzeile sichtbar).
-func _setup_sections() -> void:
-	for section in _left_vbox.get_children():
-		var header: Button = section.get_node("Header")
-		var content: Control = section.get_node("Content")
-		header.set_meta("title", header.text)
-		header.pressed.connect(func() -> void:
-			content.visible = not content.visible
-			_refresh_section_header(header, content))
-		_refresh_section_header(header, content)
+func _toggle_pause() -> void:
+	EventBus.pause_toggle_requested.emit()
+	EventBus.tutorial_action.emit(&"speed")
 
-func _refresh_section_header(header: Button, content: Control) -> void:
-	header.text = "%s %s" % ["▾" if content.visible else "▸", header.get_meta("title")]
+func _on_speed_changed(speed: float) -> void:
+	for i in _SPEEDS.size():
+		_speed_buttons[i].set_pressed_no_signal(is_equal_approx(_SPEEDS[i], speed))
 
-func _connect_policy_buttons() -> void:
-	_policy_content.get_node("RationRow/RationMinus").pressed.connect(
-		func() -> void: EventBus.ration_change_requested.emit(-1))
-	_policy_content.get_node("RationRow/RationPlus").pressed.connect(
-		func() -> void: EventBus.ration_change_requested.emit(1))
-	_policy_content.get_node("WorkRow/WorkMinus").pressed.connect(
-		func() -> void: EventBus.work_change_requested.emit(-1))
-	_policy_content.get_node("WorkRow/WorkPlus").pressed.connect(
-		func() -> void: EventBus.work_change_requested.emit(1))
-	_policy_content.get_node("TaxRow/TaxMinus").pressed.connect(
-		func() -> void: EventBus.tax_change_requested.emit(-1))
-	_policy_content.get_node("TaxRow/TaxPlus").pressed.connect(
-		func() -> void: EventBus.tax_change_requested.emit(1))
+func _on_stock_changed(id: StringName, amount: int) -> void:
+	if not _resource_labels.has(id):
+		_resource_labels[id] = _chip(_resources_box, StringName("resource_%s" % id), _resource_tooltip(String(id)))
+	_resource_labels[id].text = str(amount)
+	_drawer.set_stock(id, amount)
 
-## FPS-Anzeige fuer den Performance-Nachweis (F3 spawnt 200 Test-Einheiten).
-func _process(_delta: float) -> void:
-	_fps_label.text = "FPS: %d" % Engine.get_frames_per_second()
+## Woher eine Ware kommt und wofuer sie dient.
+func _resource_tooltip(id: String) -> String:
+	var makers: Array = []
+	var users: Array = []
+	for building: String in Database.buildings:
+		var def: Dictionary = Database.buildings[building]
+		if def.get("produces", "") == id:
+			makers.append(def["display_name"])
+		if def.get("consumes", {}).has(id):
+			users.append(def["display_name"])
+	var lines: Array = [UiKit.resource_name(id)]
+	if not makers.is_empty():
+		lines.append("Kommt von: %s" % ", ".join(makers))
+	if not users.is_empty():
+		lines.append("Verbraucht von: %s" % ", ".join(users))
+	if int(Database.resources[id].get("luxury_mood", 0)) > 0:
+		lines.append("Genussware: hebt die Zufriedenheit")
+	if id == "bread":
+		lines.append("Nahrung: alle Bewohner essen davon")
+	return "\n".join(lines)
 
-## Nach Laden/Neustart: alte dynamische Zeilen entfernen — der Controller
-## sendet direkt danach den vollstaendigen neuen Zustand.
-func _on_game_loaded() -> void:
-	if not _game_started:
-		_game_started = true
-		_title_screen.visible = false
-		_set_bars_visible(true)  # das HUD erscheint erst mit dem ersten Spiel
-	for dict in [_resource_labels, _worker_labels, _tech_buttons]:
-		dict.clear()
-	_game_over_panel.visible = false
-	_story_panel.visible = false
-	for box in [_resources_box, _buildings_box, _research_box, _build_box, _recruit_box, _market_box, _quest_box, _log_list]:
-		for child in box.get_children():
-			# Nie free() auf moeglicherweise emittierende Buttons.
-			box.remove_child(child)
-			child.queue_free()
-	_flash("Geladen.")
+# --- Auftraege und Meldungen --------------------------------------------------
 
-func _on_stock_changed(resource_id: StringName, amount: int) -> void:
-	_ensure_resource_label(resource_id).text = "%s: %d" % [_resource_name(resource_id), amount]
+func _build_goal_card() -> void:
+	var card := PanelContainer.new()
+	card.position = Vector2(12, 80)
+	card.custom_minimum_size.x = 400
+	add_child(card)
+	_bars.append(card)
+	var column := VBoxContainer.new()
+	column.add_theme_constant_override(&"separation", 6)
+	card.add_child(column)
+	_goal_title = UiKit.title("", 28)
+	_goal_title.add_theme_constant_override(&"line_spacing", -12)
+	_goal_title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	column.add_child(_goal_title)
+	_goal_text = UiKit.text("", 22)
+	column.add_child(_goal_text)
+	_goal_bar = ProgressBar.new()
+	_goal_bar.show_percentage = false
+	_goal_bar.custom_minimum_size.y = 26
+	column.add_child(_goal_bar)
+	_goal_count = UiKit.label("", 19, UiKit.CREAM, true)
+	_goal_count.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_goal_count.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_goal_count.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_goal_bar.add_child(_goal_count)
+	_quest_box = VBoxContainer.new()
+	column.add_child(_quest_box)
 
-func _on_building_state_changed(def_id: StringName, workers: int, max_workers: int) -> void:
-	if max_workers <= 0:  # letztes Gebaeude dieses Typs abgerissen -> Zeile weg
-		if _worker_labels.has(def_id):
-			var row: Node = _worker_labels[def_id].get_parent()
-			_buildings_box.remove_child(row)
-			row.queue_free()
-			_worker_labels.erase(def_id)
-		return
-	_ensure_worker_row(def_id).text = "%d / %d" % [workers, max_workers]
-
-func _on_tech_state_changed(tech_id: StringName, status: StringName) -> void:
-	var button := _ensure_tech_row(tech_id)
-	match status:
-		Research.STATUS_RESEARCHED:
-			button.disabled = true
-			button.text = "Erforscht"
-		Research.STATUS_RESEARCHING:
-			button.disabled = true
-			button.text = "0 %"
-		Research.STATUS_AVAILABLE:
-			button.disabled = false
-			button.text = "Erforschen"
-		Research.STATUS_LOCKED:
-			button.disabled = true
-			button.text = "Gesperrt"
-
-## Fortschritt der laufenden Forschung (M12) auf dem Knopf anzeigen.
-func _on_research_progress(tech_id: StringName, ratio: float) -> void:
-	if _tech_buttons.has(tech_id):
-		_tech_buttons[tech_id].text = "%d %%" % roundi(ratio * 100.0)
-
-## Baumenue neu aufbauen (bei Start und nach Freischaltungen);
-## am Ende immer der Abriss-Knopf (M11).
-func _on_build_options_changed(def_ids: Array) -> void:
-	for child in _build_box.get_children():
-		_build_box.remove_child(child)
-		child.queue_free()
-	for def_id in def_ids:
-		var button := Button.new()
-		button.text = _build_label(def_id)
-		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		button.pressed.connect(func() -> void:
-			EventBus.build_mode_selected.emit(def_id)
-			_flash("Bau-Modus: Linksklick platziert, Rechtsklick beendet."))
-		_build_box.add_child(button)
-	var demolish := Button.new()
-	demolish.text = "Abreissen (50 % Material zurück)"
-	demolish.alignment = HORIZONTAL_ALIGNMENT_LEFT
-	demolish.pressed.connect(func() -> void:
-		EventBus.demolish_mode_selected.emit()
-		_flash("Abriss-Modus: Linksklick reisst ab, Rechtsklick beendet."))
-	_build_box.add_child(demolish)
-
-## Rekrutierungsmenue (M12): ein Knopf je freigeschaltetem Kriegertyp.
-func _on_recruit_options_changed(unit_ids: Array) -> void:
-	for child in _recruit_box.get_children():
-		_recruit_box.remove_child(child)
-		child.queue_free()
-	for unit_id in unit_ids:
-		var def := Database.get_unit_def(unit_id)
-		var button := Button.new()
-		button.text = "%s (%s)" % [def.get("display_name", String(unit_id)), _cost_text(def.get("cost", {}))]
-		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		button.disabled = _combat_over
-		var id: StringName = unit_id
-		button.pressed.connect(func() -> void: EventBus.recruit_requested.emit(id))
-		_recruit_box.add_child(button)
-
-func _on_policy_changed(ration_level: int, work_policy: int, tax_level: int, productivity: float) -> void:
-	_ration_label.text = "Rationen: %s" % _RATION_NAMES[ration_level]
-	_work_label.text = "Arbeitszeit: %s" % _WORK_NAMES[work_policy]
-	_tax_label.text = "Steuern: %s" % _TAX_NAMES[tax_level]
-	_productivity_label.text = "Arbeitsleistung: %d %%" % roundi(productivity * 100.0)
-
-func _on_housing_changed(assigned: int, capacity: int) -> void:
-	_housing_label.text = "Wohnraum: %d / %d" % [assigned, capacity]
-
-## Szenario-Zeile: Name + Ziel, Haekchen bei Zielerreichung.
-func _on_scenario_state_changed(info: Dictionary) -> void:
+func _on_scenario_state(info: Dictionary) -> void:
+	_goal_title.text = info.get("display_name", "")
 	var goal: String = info.get("goal", "")
-	var text: String = info.get("display_name", "")
-	if not goal.is_empty():
-		text += " — Ziel: %s" % goal
+	_goal_text.text = goal
+	_goal_text.visible = goal != ""
+	var progress: Dictionary = info.get("progress", {})
+	_goal_bar.visible = not progress.is_empty() or info.get("completed", false)
 	if info.get("completed", false):
-		text += " ✓"
-	_scenario_label.text = text
+		_goal_bar.max_value = 1
+		_goal_bar.value = 1
+		_goal_count.text = "Erreicht"
+	elif not progress.is_empty():
+		_goal_bar.max_value = progress["target"]
+		_goal_bar.value = progress["current"]
+		_goal_count.text = "%d / %d" % [mini(progress["current"], progress["target"]), progress["target"]]
 
-func _on_satisfaction_changed(value: int) -> void:
-	_satisfaction_label.text = "Zufriedenheit: %d %%" % value
+func _on_quests(quests: Array) -> void:
+	UiKit.clear(_quest_box)
+	if not quests.is_empty():
+		_quest_box.add_child(UiKit.label("Nebenaufträge", 20, UiKit.INK_SOFT, true))
+	for quest: Dictionary in quests:
+		var done: bool = quest.get("done", false)
+		var line := UiKit.text("%s %s" % ["✓" if done else "•", quest.get("description", "")], 20, UiKit.GREEN if done else UiKit.INK)
+		_quest_box.add_child(line)
 
-## Zeit-Regler bewegt (M-Tageszeit): Slider-Index -> Geschwindigkeitsfaktor an
-## den Controller melden; dieser skaliert den Haupt-Tick fuer alles zugleich.
-func _on_speed_slider_changed(value: float) -> void:
-	var index := clampi(int(value), 0, _SPEED_STEPS.size() - 1)
-	_speed_label.text = "Zeit: %sx" % _SPEED_LABELS[index]
-	EventBus.game_speed_change_requested.emit(float(_SPEED_STEPS[index]))
+func _build_toasts() -> void:
+	_toasts = VBoxContainer.new()
+	_toasts.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
+	_toasts.offset_top = 84
+	_toasts.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_toasts.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_toasts)
+	_bars.append(_toasts)
+	_build_hint = _dark_note("Linksklick baut, Rechtsklick beendet.")
+	_build_hint.visible = false
+	_toasts.add_child(_build_hint)
 
-## Controller meldet die aktuelle Geschwindigkeit (Init/Load): Regler auf die
-## naechste Stufe stellen, ohne dabei erneut ein Aendern-Signal auszuloesen.
-func _on_game_speed_changed(speed: float) -> void:
-	var index := 0
-	for i in _SPEED_STEPS.size():
-		if absf(_SPEED_STEPS[i] - speed) < absf(_SPEED_STEPS[index] - speed):
-			index = i
-	_speed_slider.set_value_no_signal(float(index))
-	_speed_label.text = "Zeit: %sx" % _SPEED_LABELS[index]
+func _dark_note(message: String) -> PanelContainer:
+	var note := PanelContainer.new()
+	note.add_theme_stylebox_override(&"panel", UiKit.box("dark", 12))
+	note.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	note.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	note.add_child(UiKit.label(message, 22, UiKit.CREAM))
+	return note
 
-## Aktualisiert Bergfried-Anzeige, Soldatenzahl und Haltung-Knopf.
-func _on_combat_state_changed(snapshot: Dictionary) -> void:
-	var player_keep: Dictionary = snapshot["keeps"][&"player"]
-	var enemy_keep: Dictionary = snapshot["keeps"][&"enemy"]
-	_keep_label.text = "Bergfried: %d/%d · Feind: %d/%d" % [
-		player_keep["hp"], player_keep["max_hp"], enemy_keep["hp"], enemy_keep["max_hp"]]
-	var soldiers := 0
-	for unit in snapshot["units"]:
-		if unit["faction"] == &"player":
-			soldiers += 1
-	_army_label.text = "Soldaten: %d · Haltung: %s" % [
-		soldiers, "Angriff" if snapshot["stance"] == &"assault" else "Wache"]
-	_stance_button.text = "Zurückziehen" if snapshot["stance"] == &"assault" else "Angriff!"
-	var over: bool = snapshot["status"] != &"active"
-	if over != _combat_over:
-		_combat_over = over
-		for child in _recruit_box.get_children():
-			child.disabled = over
-		if over:
-			_show_game_over(snapshot["status"])
-	_stance_button.disabled = over
+## Meldung kurz einblenden und dauerhaft in die Chronik schreiben.
+func _announce(category: String, message: String) -> void:
+	if message.is_empty():
+		return
+	var entry := UiKit.text(message, 20, _LOG_COLORS[category])
+	_log_list.add_child(entry)
+	if _log_list.get_child_count() > _LOG_MAX:
+		var oldest := _log_list.get_child(0)
+		_log_list.remove_child(oldest)
+		oldest.queue_free()
+	_scroll_log.call_deferred()
+	var note := _dark_note(message)
+	_toasts.add_child(note)
+	if _toasts.get_child_count() > 4:  # Bedienhilfe + 3 Meldungen
+		var first := _toasts.get_child(1)
+		_toasts.remove_child(first)
+		first.queue_free()
+	var tween := note.create_tween()
+	tween.tween_interval(_TOAST_SECONDS)
+	tween.tween_property(note, "modulate:a", 0.0, 0.6)
+	tween.tween_callback(note.queue_free)
 
-## Zeigt einen Dialog-Knoten: Portraet, Sprecher, Text und Antwortoptionen
-## (bzw. einen "Weiter."-Knopf bei Knoten ohne Optionen).
+func _build_log() -> void:
+	_log_panel = PanelContainer.new()
+	_log_panel.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+	_log_panel.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	_log_panel.offset_top = 80
+	_log_panel.offset_right = -12
+	_log_panel.custom_minimum_size = Vector2(430, 460)
+	_log_panel.visible = false
+	add_child(_log_panel)
+	var column := VBoxContainer.new()
+	_log_panel.add_child(column)
+	column.add_child(UiKit.title("Chronik", 32))
+	_log_scroll = ScrollContainer.new()
+	_log_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_log_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	column.add_child(_log_scroll)
+	_log_list = VBoxContainer.new()
+	_log_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_log_scroll.add_child(_log_list)
+
+func _scroll_log() -> void:
+	_log_scroll.scroll_vertical = int(_log_scroll.get_v_scroll_bar().max_value)
+
+# --- Dialog, Geschichte, Abschluss --------------------------------------------
+
+func _portrait(size: int) -> TextureRect:
+	var rect := UiKit.icon(&"npc_baumeister", Vector2(size, size))
+	rect.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	return rect
+
+func _build_dialogue() -> void:
+	_dialogue_panel = PanelContainer.new()
+	_dialogue_panel.name = "Dialogue"
+	_dialogue_panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
+	_dialogue_panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_dialogue_panel.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	_dialogue_panel.offset_bottom = -100
+	_dialogue_panel.custom_minimum_size.x = 1040
+	_dialogue_panel.visible = false
+	add_child(_dialogue_panel)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override(&"separation", 20)
+	_dialogue_panel.add_child(row)
+	_dialogue_portrait = _portrait(192)
+	row.add_child(_dialogue_portrait)
+	var column := VBoxContainer.new()
+	column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	column.add_theme_constant_override(&"separation", 8)
+	row.add_child(column)
+	_dialogue_speaker = UiKit.title("", 32)
+	column.add_child(_dialogue_speaker)
+	_dialogue_text = UiKit.text("", 24)
+	column.add_child(_dialogue_text)
+	_dialogue_choices = VBoxContainer.new()
+	column.add_child(_dialogue_choices)
+
 func _show_dialogue(npc: Dictionary, node: Dictionary) -> void:
+	_drawer.close()
 	_dialogue_panel.visible = true
 	_dialogue_speaker.text = npc.get("display_name", "???")
 	_dialogue_portrait.texture = AssetRegistry.get_texture(
 		StringName(npc.get("icon", "npc_%s" % npc.get("id", ""))))
 	_dialogue_text.text = node.get("text", "")
-	# Kein sofortiges free(): der geklickte Button steckt noch in seiner
-	# eigenen Signal-Emission (gesperrt) -> aus dem Baum nehmen, spaeter freigeben.
-	for child in _dialogue_choices.get_children():
-		_dialogue_choices.remove_child(child)
-		child.queue_free()
+	UiKit.clear(_dialogue_choices)
 	var choices: Array = node.get("choices", [])
 	if choices.is_empty():
-		_dialogue_choices.add_child(_make_choice_button("Weiter.", -1))
-		return
+		_add_choice("Weiter", -1)
 	for i in choices.size():
-		_dialogue_choices.add_child(_make_choice_button("> %s" % choices[i].get("text", ""), i))
+		_add_choice(choices[i].get("text", ""), i)
 
-func _make_choice_button(text: String, choice_index: int) -> Button:
-	var button := Button.new()
-	button.text = text
-	button.alignment = HORIZONTAL_ALIGNMENT_LEFT
-	button.pressed.connect(func() -> void: EventBus.dialogue_advance_requested.emit(choice_index))
-	return button
+func _add_choice(text: String, index: int) -> void:
+	var b := UiKit.button(text, func() -> void: EventBus.dialogue_advance_requested.emit(index))
+	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_dialogue_choices.add_child(b)
 
-## Legt bei Bedarf die Bestandszeile einer Ressource an.
-func _ensure_resource_label(resource_id: StringName) -> Label:
-	if _resource_labels.has(resource_id):
-		return _resource_labels[resource_id]
-	var label := Label.new()
-	_resources_box.add_child(label)
-	_resource_labels[resource_id] = label
-	return label
+## Abgedunkelter Vollbild-Rahmen mit Pergament in der Mitte.
+func _modal(width: int) -> Array:
+	var shade := ColorRect.new()
+	shade.color = Color(0.06, 0.04, 0.02, 0.62)
+	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	shade.visible = false
+	add_child(shade)
+	var center := CenterContainer.new()
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	shade.add_child(center)
+	var panel := PanelContainer.new()
+	panel.add_theme_stylebox_override(&"panel", UiKit.box("panel", 44))
+	panel.custom_minimum_size.x = width
+	center.add_child(panel)
+	var column := VBoxContainer.new()
+	column.add_theme_constant_override(&"separation", 18)
+	panel.add_child(column)
+	return [shade, column]
 
-## Legt bei Bedarf die Arbeiterzeile eines Gebaeudetyps an (Name, -, Zahl, +).
-func _ensure_worker_row(def_id: StringName) -> Label:
-	if _worker_labels.has(def_id):
-		return _worker_labels[def_id]
-	var row := HBoxContainer.new()
-	var name_label := Label.new()
-	name_label.text = _building_name(def_id)
-	name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	row.add_child(name_label)
-	row.add_child(_make_worker_button("-", def_id, -1))
-	var count_label := Label.new()
-	count_label.custom_minimum_size = Vector2(48, 0)
-	count_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	row.add_child(count_label)
-	row.add_child(_make_worker_button("+", def_id, 1))
-	_buildings_box.add_child(row)
-	_worker_labels[def_id] = count_label
-	return count_label
+func _build_story() -> void:
+	var modal := _modal(960)
+	_story = modal[0]
+	_story_title = UiKit.title("", 50)
+	_story_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	modal[1].add_child(_story_title)
+	_story_text = UiKit.text("", 26)
+	modal[1].add_child(_story_text)
+	var b := UiKit.button("Weiter", _on_story_closed)
+	b.name = "StoryButton"
+	b.custom_minimum_size = Vector2(240, 58)
+	b.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	modal[1].add_child(b)
 
-## Legt bei Bedarf die Forschungszeile einer Technologie an (Name+Kosten, Button).
-func _ensure_tech_row(tech_id: StringName) -> Button:
-	if _tech_buttons.has(tech_id):
-		return _tech_buttons[tech_id]
-	var row := HBoxContainer.new()
-	var name_label := Label.new()
-	name_label.text = _tech_label(tech_id)
-	name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	name_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	row.add_child(name_label)
-	var button := Button.new()
-	button.pressed.connect(func() -> void: EventBus.research_requested.emit(tech_id))
-	row.add_child(button)
-	_research_box.add_child(row)
-	_tech_buttons[tech_id] = button
-	return button
+func _show_story(title: String, text: String, open_menu_after: bool) -> void:
+	_story_opens_menu = open_menu_after
+	_story_title.text = title
+	_story_text.text = text
+	_story.visible = true
+	EventBus.scenario_menu_visible.emit(true)
 
-func _make_worker_button(text: String, def_id: StringName, delta: int) -> Button:
-	var button := Button.new()
-	button.text = text
-	button.pressed.connect(func() -> void: EventBus.worker_change_requested.emit(def_id, delta))
-	return button
-
-## Knopftext im Baumenue, z. B. "Mauer (2 Stein)".
-func _build_label(def_id: StringName) -> String:
-	var def := Database.get_building_def(def_id)
-	var display_name: String = def.get("display_name", String(def_id))
-	var cost_text := _cost_text(def.get("cost", {}))
-	return display_name if cost_text.is_empty() else "%s (%s)" % [display_name, cost_text]
-
-## Anzeigename + Kosten einer Technologie, z. B. "Braukunst (10 Holz, 8 Brot)".
-func _tech_label(tech_id: StringName) -> String:
-	var def := Database.get_tech_def(tech_id)
-	var display_name: String = def.get("display_name", String(tech_id))
-	var cost_text := _cost_text(def.get("cost", {}))
-	return display_name if cost_text.is_empty() else "%s (%s)" % [display_name, cost_text]
-
-## Kosten-Dictionary als Lesetext, z. B. "10 Holz, 8 Brot".
-func _cost_text(cost: Dictionary) -> String:
-	var parts: Array = []
-	for res in cost:
-		parts.append("%d %s" % [int(cost[res]), _resource_name(StringName(res))])
-	return ", ".join(parts)
-
-## Liest den Anzeigenamen einer Ressource aus der Datenbank.
-func _resource_name(id: StringName) -> String:
-	return Database.get_resource_def(id).get("display_name", String(id))
-
-## Liest den Anzeigenamen eines Gebaeudes aus der Datenbank.
-func _building_name(id: StringName) -> String:
-	return Database.get_building_def(id).get("display_name", String(id))
-
-func _flash(message: String) -> void:
-	_status_label.text = message
-
-## Chronik (M15): sammelt alle Meldungen dauerhaft — die Statuszeile bleibt
-## der Schnell-Flash, hier geht nichts mehr verloren.
-func _connect_log() -> void:
-	EventBus.combat_event.connect(func(m: String) -> void: _log("Kampf", m))
-	EventBus.scenario_event.connect(func(m: String) -> void: _log("Ereignis", m))
-	EventBus.build_failed.connect(func(m: String) -> void: _log("Hinweis", m))
-	EventBus.research_failed.connect(func(m: String) -> void: _log("Hinweis", m))
-	EventBus.game_saved.connect(func() -> void: _log("System", "Spielstand gespeichert."))
-	_log_toggle.pressed.connect(_toggle_log)
-
-## Haengt einen Eintrag an, kappt bei _LOG_MAX und rollt ans Ende.
-func _log(category: String, message: String) -> void:
-	if message.is_empty():
-		return
-	var label := Label.new()
-	label.text = "[%s] %s" % [category, message]
-	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	label.add_theme_color_override(&"font_color", _LOG_COLORS.get(category, Color.WHITE))
-	_log_list.add_child(label)
-	while _log_list.get_child_count() > _LOG_MAX:
-		var oldest: Node = _log_list.get_child(0)
-		_log_list.remove_child(oldest)
-		oldest.queue_free()
-	_scroll_log_to_end.call_deferred()
-
-## Ans Ende rollen — erst nach dem Layout-Frame ist max_value aktuell.
-func _scroll_log_to_end() -> void:
-	_log_scroll.scroll_vertical = int(_log_scroll.get_v_scroll_bar().max_value)
-
-## Chronik ein-/ausklappen (nur der Titelbalken bleibt sichtbar).
-func _toggle_log() -> void:
-	_log_scroll.visible = not _log_scroll.visible
-	_log_toggle.text = "–" if _log_scroll.visible else "+"
-	_log_panel.offset_bottom = 288.0 if _log_scroll.visible else 84.0
-
-## Markt-Sektion (M13): eine Handelszeile je Ware mit Preis
-## ("+5" kauft zum doppelten, "−5" verkauft zum einfachen Grundpreis).
-func _on_market_available(available: bool) -> void:
-	_market_section.visible = available
-	for child in _market_box.get_children():
-		_market_box.remove_child(child)
-		child.queue_free()
-	if not available:
-		return
-	for res_id in Database.resources:
-		var price := int(Database.resources[res_id].get("price", 0))
-		if price <= 0:
-			continue
-		_market_box.add_child(_make_trade_row(StringName(res_id), price))
-
-func _make_trade_row(resource_id: StringName, price: int) -> HBoxContainer:
-	var row := HBoxContainer.new()
-	var label := Label.new()
-	label.text = "%s (%d G)" % [_resource_name(resource_id), price]
-	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	row.add_child(label)
-	var sell := Button.new()
-	sell.text = "−%d" % _TRADE_LOT
-	sell.pressed.connect(func() -> void: EventBus.trade_requested.emit(resource_id, -_TRADE_LOT))
-	row.add_child(sell)
-	var buy := Button.new()
-	buy.text = "+%d" % _TRADE_LOT
-	buy.pressed.connect(func() -> void: EventBus.trade_requested.emit(resource_id, _TRADE_LOT))
-	row.add_child(buy)
-	return row
-
-## Sieg-/Niederlage-Abschluss (M13).
-func _show_game_over(status: StringName) -> void:
-	_game_over_panel.visible = true
-	if status == &"victory":
-		_result_title.text = "Sieg!"
-		_result_text.text = "Der feindliche Bergfried ist gefallen. Die Chronisten schreiben bereits — und Ritter Kunz behauptet, er sei dabei gewesen."
+func _on_story_closed() -> void:
+	_story.visible = false
+	if _story_opens_menu:
+		_menu.open_campaign()
 	else:
-		_result_title.text = "Niederlage"
-		_result_text.text = "Der Bergfried ist gefallen. Der Schwarze Ratgeber lächelt. Versucht es erneut — die Szenarien warten."
+		EventBus.scenario_menu_visible.emit(false)
+
+func _build_result() -> void:
+	var modal := _modal(760)
+	_result = modal[0]
+	_result_title = UiKit.title("", 60)
+	_result_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	modal[1].add_child(_result_title)
+	_result_text = UiKit.text("", 25)
+	modal[1].add_child(_result_text)
+	var row := HBoxContainer.new()
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override(&"separation", 16)
+	row.add_child(UiKit.button("Umschauen", func() -> void: _result.visible = false))
+	row.add_child(UiKit.button("Zum Menü", func() -> void:
+		_result.visible = false
+		_menu.open()))
+	modal[1].add_child(row)
+
+func _on_combat_state(snapshot: Dictionary) -> void:
+	var over: bool = snapshot["status"] != &"active"
+	if over and not _combat_over:
+		_result.visible = true
+		if snapshot["status"] == &"victory":
+			_result_title.text = "Sieg!"
+			_result_text.text = "Der feindliche Bergfried ist gefallen. Die Chronisten schreiben bereits, und Ritter Kunz behauptet, er sei dabei gewesen."
+		else:
+			_result_title.text = "Niederlage"
+			_result_text.text = "Euer Bergfried ist gefallen. Der Schwarze Ratgeber lächelt. Versucht es erneut, der Sumpf vergisst schnell."
+	_combat_over = over
+
+# --- Einfuehrung ---------------------------------------------------------------
+
+func _build_tutorial() -> void:
+	_tutorial_panel = PanelContainer.new()
+	_tutorial_panel.name = "Tutorial"
+	_tutorial_panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER_RIGHT)
+	_tutorial_panel.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	_tutorial_panel.grow_vertical = Control.GROW_DIRECTION_BOTH
+	_tutorial_panel.offset_right = -12
+	_tutorial_panel.offset_top = -120
+	_tutorial_panel.offset_bottom = -120
+	_tutorial_panel.custom_minimum_size.x = 440
+	_tutorial_panel.visible = false
+	add_child(_tutorial_panel)
+	var column := VBoxContainer.new()
+	column.add_theme_constant_override(&"separation", 10)
+	_tutorial_panel.add_child(column)
+	var head := HBoxContainer.new()
+	head.add_theme_constant_override(&"separation", 14)
+	head.add_child(_portrait(96))
+	var names := VBoxContainer.new()
+	names.alignment = BoxContainer.ALIGNMENT_CENTER
+	names.add_child(UiKit.title("Baumeister Balduin", 28))
+	_tutorial_count = UiKit.label("", 19, UiKit.INK_SOFT)
+	names.add_child(_tutorial_count)
+	head.add_child(names)
+	column.add_child(head)
+	_tutorial_text = UiKit.text("", 22)
+	column.add_child(_tutorial_text)
+	_tutorial_task = UiKit.text("", 23, UiKit.RED)
+	column.add_child(_tutorial_task)
+	_tutorial_done = UiKit.button("", _on_tutorial_button)
+	_tutorial_done.name = "TutorialButton"
+	column.add_child(_tutorial_done)
+	_highlight = Panel.new()
+	_highlight.add_theme_stylebox_override(&"panel", UiKit.box("focus"))
+	_highlight.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_highlight.visible = false
+	add_child(_highlight)
+
+func _on_tutorial_step(step: Dictionary) -> void:
+	_tutorial_step = step
+	if step.is_empty():
+		return
+	_tutorial_text.text = step.get("text", "")
+	_tutorial_task.text = step.get("task", "")
+	_tutorial_task.visible = _tutorial_task.text != ""
+	_tutorial_count.text = "Schritt %d von %d" % [step["number"], step["count"]]
+	_tutorial_done.text = "Verstanden" if step.get("action", "") == "done" else "Einführung überspringen"
+
+func _on_tutorial_button() -> void:
+	if _tutorial_step.get("action", "") == "done":
+		EventBus.tutorial_action.emit(&"done")
+	else:
+		EventBus.tutorial_skip_requested.emit()
+
+## Einfuehrung ausblenden, solange etwas anderes gelesen wird; Rahmen pulst um
+## das Bedienelement, das gerade gemeint ist.
+func _process(_delta: float) -> void:
+	var active := not _tutorial_step.is_empty() and not _menu.visible and not _story.visible and not _dialogue_panel.visible
+	_tutorial_panel.visible = active
+	var target: Control = null
+	if active and _tutorial_step.has("highlight"):
+		target = find_child(_tutorial_step["highlight"], true, false) as Control
+		if target == null or not target.is_visible_in_tree():
+			# Seite noch zu: auf den Reiter zeigen, der sie oeffnet.
+			var id: String = _tutorial_step["highlight"]
+			target = find_child("TabBuild" if id.begins_with("Card_") else "TabWorkers", true, false) as Control
+	_highlight.visible = target != null
+	if target != null:
+		var grow := 5.0 + 3.0 * sin(Time.get_ticks_msec() / 180.0)
+		_highlight.global_position = target.global_position - Vector2(grow, grow)
+		_highlight.size = target.size + Vector2(grow, grow) * 2.0
+
+# --- Spielstart -----------------------------------------------------------------
+
+## Neues Spiel oder Spielstand: alte Zeilen raeumen, der Controller sendet gleich
+## danach den vollstaendigen Zustand.
+func _on_game_loaded() -> void:
+	_menu.mark_started()
+	for bar: Control in _bars:
+		bar.visible = true
+	_resource_labels.clear()
+	UiKit.clear(_resources_box)
+	UiKit.clear(_log_list)
+	_drawer.reset()
+	_result.visible = false
+	_story.visible = false
+	_combat_over = false

@@ -72,15 +72,15 @@ const SEASON_TINT_DURATION: float = 2.0  # Uebergangsdauer der Toenung
 var _day_gradient_offsets := PackedFloat32Array(
 	[0.0, 0.12, 0.25, 0.40, 0.55, 0.68, 0.80, 0.92, 1.0])
 var _day_gradient_colors := PackedColorArray([
-	Color(0.60, 0.58, 0.72),  # Morgenbeginn: daemmrig-kuehl
+	Color(0.80, 0.78, 0.88),  # Morgenbeginn: daemmrig-kuehl
 	Color(1.00, 0.86, 0.78),  # Sonnenaufgang: warm
 	Color(1.00, 0.97, 0.90),  # heller Morgen
 	Color(1.00, 1.00, 1.00),  # Mittag: neutral, am hellsten
 	Color(1.00, 0.93, 0.83),  # Nachmittag
 	Color(1.00, 0.76, 0.60),  # Sonnenuntergang: orange
-	Color(0.60, 0.58, 0.78),  # Daemmerung
-	Color(0.40, 0.44, 0.64),  # tiefe Nacht: dunkelblau (noch spielbar)
-	Color(0.60, 0.58, 0.72),  # = Morgenbeginn (nahtloser Umlauf)
+	Color(0.72, 0.68, 0.86),  # Daemmerung
+	Color(0.52, 0.56, 0.78),  # tiefe Nacht: dunkelblau (noch spielbar)
+	Color(0.80, 0.78, 0.88),  # = Morgenbeginn (nahtloser Umlauf)
 ])
 ## Nachfuehr-Rate der Toenung pro Sekunde (exponentielles Glaetten).
 const DAY_EASE: float = 3.0
@@ -280,6 +280,7 @@ func _enter_build_mode(def_id: StringName) -> void:
 	_build_def_id = def_id
 	_set_animated_texture(_ghost, StringName("building_%s" % def_id))
 	_ghost.visible = true
+	EventBus.build_mode_changed.emit(true)
 	_move_ghost_to(_screen_center_cell())
 
 ## Abriss-Modus (M11): gleicher Geist-Mechanismus, roter Marker.
@@ -288,6 +289,7 @@ func _enter_demolish_mode() -> void:
 	_demolish_mode = true
 	_set_animated_texture(_ghost, &"ui_demolish")
 	_ghost.visible = true
+	EventBus.build_mode_changed.emit(true)
 	_move_ghost_to(_screen_center_cell())
 
 ## Beendet Bau- UND Abriss-Modus.
@@ -295,6 +297,7 @@ func _exit_build_mode() -> void:
 	_build_def_id = &""
 	_demolish_mode = false
 	_ghost.visible = false
+	EventBus.build_mode_changed.emit(false)
 
 func _mouse_cell() -> Vector2i:
 	return _ground.local_to_map(_ground.get_local_mouse_position())

@@ -157,6 +157,13 @@ headless-testable by construction. `scripts/game/*.gd` (`world_view.gd`, `camera
 classes. When adding gameplay logic, it belongs in `scripts/model/`; `world_view.gd` should only translate model
 state into nodes/sprites.
 
+**UI** (`ui/`, built in code, no scene trees to edit): `ui_kit.gd` (theme, frames, label/button/icon helpers), `hud.gd`
+(top bar, goals, messages, dialogue, story, tutorial card), `drawer.gd` (bottom tabs: build, workers, research, troops,
+policy, market), `menu.gd` (title/pause menu, chapters, scenarios). Buttons come from `UiKit.button` (no keyboard focus,
+space bar = pause). Frames `assets/ui_*.png` come from `tools/art/ui.py`, icons `ui_*` from the art pipeline.
+The introduction is data (`data/tutorial.json`, model `Tutorial`); its `highlight` is the node name of a control.
+`tests/test_hud.gd` plays chapter 1 through the real buttons.
+
 **World generation is boundless and stateless ("M-Unendlich")** — `scripts/model/world_map.gd` is the central
 example to read before touching terrain/placement code:
 - Every cell's biome/feature/decor/elevation is a **pure function of `(seed, cell)`** — no per-cell arrays, nothing
@@ -188,6 +195,8 @@ objects (e.g. a real `WorldMap.generate()`) and assert against them rather than 
 
 ## Known pitfalls
 
+- Automated runs of the real game must not touch the player's saves: start Godot with `HOME=<temp dir>`; tests set
+  `GameController.campaign_save_path`.
 - The world is endless: every search (BFS etc.) needs an upper limit, otherwise an unreachable target freezes the game
   (`PathNetwork.MAX_SEARCH`).
 - Godot's `Object.connect` name collision: don't name a class method `connect` (bit `PathNetwork` originally did;

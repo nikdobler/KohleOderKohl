@@ -16,6 +16,7 @@ const ENEMY_PATH: String = "res://data/enemy.json"
 const CAMPAIGN_PATH: String = "res://data/campaign.json"
 const WEATHER_PATH: String = "res://data/weather.json"
 const SETTLEMENT_TYPES_PATH: String = "res://data/settlement_types.json"
+const TUTORIAL_PATH: String = "res://data/tutorial.json"
 const SPRITE_FEET_PATH: String = "res://data/sprite_feet.json"
 const DIALOGUES_DIR: String = "res://data/dialogues"
 const SCENARIOS_DIR: String = "res://data/scenarios"
@@ -32,6 +33,7 @@ var campaign: Dictionary = {}  # Kapitelfolge der Hauptstory (M14)
 var weather: Dictionary = {}  # Wettertypen + Saison-Gewichte (M-Wetter)
 var settlement_types: Dictionary = {}  # Siedlungstypen + Gebaeude-Stilvarianten
 var sprite_feet: Dictionary = {}  # Asset-ID -> Fusspunkt-Hoehe ueber Bildunterkante (px)
+var tutorial: Dictionary = {}  # Einfuehrung (Schritte, siehe Tutorial)
 var dialogues: Dictionary = {}  # npc_id -> kompletter Datei-Inhalt
 var scenarios: Dictionary = {}  # szenario_id -> kompletter Datei-Inhalt
 
@@ -48,6 +50,7 @@ func _ready() -> void:
 	weather = _load_json(WEATHER_PATH)
 	settlement_types = _load_json(SETTLEMENT_TYPES_PATH)
 	sprite_feet = _load_json(SPRITE_FEET_PATH)
+	tutorial = _load_json(TUTORIAL_PATH)
 	dialogues = _load_json_dir(DIALOGUES_DIR, func(def: Dictionary) -> String:
 		return def.get("npc", {}).get("id", ""))
 	scenarios = _load_json_dir(SCENARIOS_DIR, func(def: Dictionary) -> String:
