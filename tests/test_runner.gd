@@ -31,6 +31,7 @@ const _SUITES: Array[String] = [
 	"res://tests/test_weather.gd",
 	"res://tests/test_daycycle.gd",
 	"res://tests/test_building_variants.gd",
+	"res://tests/test_world_view.gd",
 ]
 
 var _done: bool = false
@@ -41,7 +42,12 @@ func _process(_delta: float) -> bool:
 	_done = true
 
 	var total_failures: Array = []
-	for suite_path in _SUITES:
+	# Optionaler Filter fuer parallele Teil-Laeufe: ... --script <runner> -- 0/4
+	var part := OS.get_cmdline_user_args()
+	var index := int(part[0].get_slice("/", 0)) if not part.is_empty() else 0
+	var parts := int(part[0].get_slice("/", 1)) if not part.is_empty() else 1
+	for i in range(index, _SUITES.size(), parts):
+		var suite_path := _SUITES[i]
 		var suite_script: GDScript = load(suite_path)
 		if suite_script == null:
 			total_failures.append("Suite nicht ladbar: %s" % suite_path)

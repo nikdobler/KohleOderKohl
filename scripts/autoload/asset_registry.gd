@@ -11,7 +11,9 @@ extends Node
 ## "animal_<typ>" (Ambient-Tiere). Die Platzhalterform richtet sich nach dem Praefix.
 
 ## Groesse einer Iso-Bodenkachel (Diamant) in Pixeln.
-const TILE_SIZE: Vector2i = Vector2i(64, 32)
+## Hochaufloesende Welt (2x): 128x64 statt 64x32 — feinere Pixel/mehr Detail,
+## passend zur Referenz-Bildqualitaet. Kamera-Start-Zoom 0.5 haelt den Ausschnitt.
+const TILE_SIZE: Vector2i = Vector2i(128, 64)
 
 ## Naturfarbene Platzhalterfarben fuer bekannte IDs; unbekannte IDs bekommen
 ## eine deterministische Farbe aus ihrem Namens-Hash.
@@ -139,6 +141,12 @@ func get_texture(id: StringName) -> Texture2D:
 		texture = _make_placeholder(id)
 	_cache[id] = texture
 	return texture
+
+## Versatz fuer ein zentriertes Sprite2D, damit der Fusspunkt des Bildes auf der
+## Sprite-Position (Zellmitte) steht. Wie viele Pixel der Fusspunkt ueber der
+## Bildunterkante liegt, steht je Asset in data/sprite_feet.json (Standard 0).
+func foot_offset(id: StringName, texture: Texture2D) -> Vector2:
+	return Vector2(0.0, float(Database.sprite_feet.get(String(id), 0)) - texture.get_height() / 2.0)
 
 ## Erzeugt den Platzhalter passend zum ID-Praefix.
 func _make_placeholder(id: StringName) -> Texture2D:

@@ -138,12 +138,16 @@ func _ready() -> void:
 	_villagers_root = Node2D.new()
 	_combat_root = Node2D.new()
 	_units_root = Node2D.new()
-	# Flache Boden-Layer liegen unter allen stehenden Sprites (die z = Basis-Y setzen);
-	# alle Sprite-Roots bleiben bei z 0, ihre Kinder tragen das eigentliche z.
+	# Flache Boden-Layer liegen unter allen stehenden Sprites.
 	_ground.z_index = -3
-	_decor.z_index = -2
 	_paths.z_index = -1
-	for child in [_ground, _decor, _paths, _mountain_root, _features_root, _ambient_root, _buildings_root, _props_root, _signs_root, _livestock_root, _villagers_root, _combat_root, _units_root]:
+	add_child(_ground)
+	add_child(_paths)
+	# Verschachteltes y-sort: Godot sortiert die Kinder aller Roots gemeinsam nach
+	# ihrer Fusslinie (position.y). Anders als z_index (+-4096) ohne Weltgrenze.
+	y_sort_enabled = true
+	for child in [_decor, _mountain_root, _features_root, _ambient_root, _buildings_root, _props_root, _signs_root, _livestock_root, _villagers_root, _combat_root, _units_root]:
+		child.y_sort_enabled = true
 		add_child(child)
 	_ghost = Sprite2D.new()
 	_ghost.visible = false
@@ -261,7 +265,7 @@ func _refresh_unit_highlights() -> void:
 func _enter_build_mode(def_id: StringName) -> void:
 	_demolish_mode = false
 	_build_def_id = def_id
-	_ghost.texture = AssetRegistry.get_texture(StringName("building_%s" % def_id))
+	_set_animated_texture(_ghost, StringName("building_%s" % def_id))
 	_ghost.visible = true
 	_move_ghost_to(_screen_center_cell())
 
@@ -269,7 +273,7 @@ func _enter_build_mode(def_id: StringName) -> void:
 func _enter_demolish_mode() -> void:
 	_build_def_id = &""
 	_demolish_mode = true
-	_ghost.texture = AssetRegistry.get_texture(&"ui_demolish")
+	_set_animated_texture(_ghost, &"ui_demolish")
 	_ghost.visible = true
 	_move_ghost_to(_screen_center_cell())
 
@@ -293,7 +297,7 @@ func _move_ghost_to(cell: Vector2i) -> void:
 	if _map == null or (_build_def_id == &"" and not _demolish_mode):
 		return
 	_ghost_cell = cell
-	_ghost.position = _ground.map_to_local(cell) + Vector2(0, -10)
+	_ghost.position = _ground.map_to_local(cell)
 	if _demolish_mode:
 		EventBus.demolish_preview_requested.emit(cell)
 	else:
@@ -491,6 +495,7 @@ func _visible_chunk_range() -> Rect2i:
 
 func _render_chunk(chunk: Vector2i) -> void:
 	var container := Node2D.new()
+	container.y_sort_enabled = true
 	_features_root.add_child(container)
 	_rendered_chunks[chunk] = container
 	var origin := chunk * CHUNK
@@ -510,17 +515,21 @@ func _render_cell(cell: Vector2i, container: Node2D) -> void:
 		# Gameplay bleibt "feature" (z. B. rock); nur die Optik variiert.
 		feat_id = "feature_%s" % FeatureVariants.pick(feature, cell, Database.feature_variants, _map.seed_value)
 	if feat_id != "":
-		_add_sprite(container, StringName(feat_id), cell, Vector2.ZERO)
+		_add_sprite(container, StringName(feat_id), cell)
 	elif _map.is_bank(cell) and absi(hash("wet:%d:%d:%d" % [_map.seed_value, cell.x, cell.y])) % 3 == 0:
-		_add_sprite(container, &"feature_rock_wet", cell, Vector2.ZERO)  # nasse Ufersteine
-	var decor := _map.get_decor(cell)
-	if decor != &"":
-		_set_tile(_decor, cell, "feature_%s" % decor)
+		_add_sprite(container, &"feature_rock_wet", cell)  # nasse Ufersteine
+	_draw_decor(cell)
 	var mountain := _mountain_variant(cell)
 	if mountain != &"":
-		var sprite := _add_sprite(container, StringName("feature_%s" % mountain), cell, Vector2.ZERO)
-		# Grafik nach oben schieben (Basis bleibt auf der Zelle -> korrektes z).
-		sprite.offset = Vector2(0, -sprite.texture.get_height() / 2.0)
+		_add_sprite(container, StringName("feature_%s" % mountain), cell)
+
+## Kleindeko einer Zelle; auf Bauplaetzen ist sie gerodet.
+func _draw_decor(cell: Vector2i) -> void:
+	var decor := _map.get_decor(cell)
+	if decor == &"" or _plot_tiles.has(cell):
+		_decor.erase_cell(cell)
+	else:
+		_set_tile(_decor, cell, "feature_%s" % decor, true)
 
 ## Chunk verwerfen: Kacheln loeschen, Sprite-Container freigeben.
 func _drop_chunk(chunk: Vector2i) -> void:
@@ -554,7 +563,7 @@ func _spawn_ambient_life() -> void:
 		child.queue_free()
 	var count := clampi(int(_map.width * _map.height * AMBIENT_DENSITY), 0, AMBIENT_MAX)
 	for spawn in AmbientLife.spawn_points(_map, Database.animals, count):
-		var sprite := _add_sprite(_ambient_root, StringName("animal_%s" % spawn["type"]), spawn["cell"], Vector2(0, -6))
+		var sprite := _add_sprite(_ambient_root, StringName("animal_%s" % spawn["type"]), spawn["cell"])
 		# Wander-Zustand: Startpunkt merken, zufaellige Anfangsrichtung + Anim-Phase.
 		sprite.set_meta("home", sprite.position)
 		sprite.set_meta("velocity", Vector2.from_angle(randf() * TAU) * AMBIENT_SPEED)
@@ -568,7 +577,6 @@ func _move_ambient(delta: float) -> void:
 		if randf() < AMBIENT_TURN_CHANCE:
 			velocity = Vector2.from_angle(randf() * TAU) * AMBIENT_SPEED
 		sprite.position += velocity * delta
-		sprite.z_index = int(sprite.position.y)  # Tiefe folgt der Bewegung
 		_animate(sprite, ANIM_WALK, velocity)  # wandernde Tiere gehen
 		var home: Vector2 = sprite.get_meta("home")
 		if sprite.position.distance_to(home) > AMBIENT_WANDER_RADIUS:
@@ -585,21 +593,24 @@ func _on_buildings_changed(building_list: Array) -> void:
 	# Bauplatz-Kacheln der vorigen Runde auf ihren Untergrund zuruecksetzen.
 	# (_plot_tiles ist ein Dictionary, damit der Chunk-Renderer beim erneuten
 	# Zeichnen einer Gegend die Einfaerbung unter Gebaeuden erhaelt.)
-	for cell in _plot_tiles:
-		_set_tile(_ground, cell, _ground_asset(cell))
+	var old_plots := _plot_tiles.keys()
 	_plot_tiles.clear()
+	for cell in old_plots:
+		_set_tile(_ground, cell, _ground_asset(cell))
+		_draw_decor(cell)
 	for entry in building_list:
 		# Weizenfeld = Acker, jedes andere Gebaeude = gerodete Erde (unter dem Sprite).
 		var plot := "tile_farmland" if String(entry["def_id"]) == "wheat_farm" else "tile_dirt"
 		_set_tile(_ground, entry["cell"], plot)
 		_plot_tiles[entry["cell"]] = plot
+		_draw_decor(entry["cell"])
 		# Stilvariante je Gebaeude aus dem Siedlungstyp (M-Gebaeudevarianten):
 		# rein kosmetisch, seedstabil ueber die Instanz-ID; faellt auf das
 		# Basis-Sprite zurueck, solange kein Varianten-Asset existiert.
 		var variant := BuildingVariants.pick(entry["def_id"], int(entry["id"]),
 			_settlement_type, Database.settlement_types, _map.seed_value)
 		var asset_id := AssetRegistry.building_asset_id(entry["def_id"], variant)
-		_add_sprite(_buildings_root, asset_id, entry["cell"], Vector2(0, -10))
+		_add_sprite(_buildings_root, asset_id, entry["cell"])
 	var building_cells: Array = []
 	for entry in building_list:
 		building_cells.append(entry["cell"])
@@ -631,21 +642,21 @@ func _spawn_paths(building_cells: Array) -> void:
 	for junction in PathNetwork.junctions(network):
 		if building_set.has(junction):
 			continue
-		_add_sprite(_signs_root, &"feature_signpost", junction, Vector2(0, -6))
+		_add_sprite(_signs_root, &"feature_signpost", junction)
 
 ## Zeichnet Kleindeko (Brunnen/Heuhaufen/Zaun) neben Gebaeuden (§8.6).
 func _spawn_props(building_list: Array) -> void:
 	for child in _props_root.get_children():
 		child.queue_free()
 	for prop in SettlementProps.props_for(building_list, Database.buildings):
-		_add_sprite(_props_root, StringName("feature_%s" % prop["type"]), prop["cell"], Vector2(0, -6))
+		_add_sprite(_props_root, StringName("feature_%s" % prop["type"]), prop["cell"])
 
 ## Zeichnet Nutztiere auf den Nachbarzellen passender Gebaeude (§8.5).
 func _spawn_livestock(building_list: Array) -> void:
 	for child in _livestock_root.get_children():
 		child.queue_free()
 	for spawn in AmbientLife.livestock_points(building_list, Database.animals):
-		_add_sprite(_livestock_root, StringName("animal_%s" % spawn["type"]), spawn["cell"], Vector2(0, -6))
+		_add_sprite(_livestock_root, StringName("animal_%s" % spawn["type"]), spawn["cell"])
 
 ## Belegschaft hat sich geaendert (M16): Modell abgleichen, Sprites
 ## verschwundener Bewohner entfernen.
@@ -673,7 +684,7 @@ func _move_villagers(delta: float) -> void:
 			_set_animated_texture(sprite, &"unit_villager")
 			sprite.set_meta("phase", villager.phase)
 			sprite.set_meta("last_base", _cell_to_local(villager.pos))
-			sprite.position = _cell_to_local(villager.pos) + Vector2(0, -10.0)
+			sprite.position = _cell_to_local(villager.pos)
 			_villagers_root.add_child(sprite)
 			_villager_sprites[villager.id] = sprite
 		sprite.visible = villager.state != VillageLife.STATE_HOME
@@ -685,8 +696,7 @@ func _move_villagers(delta: float) -> void:
 		var last_base: Vector2 = sprite.get_meta("last_base", base)
 		var v := base - last_base  # Bewegung dieses Frames
 		sprite.set_meta("last_base", base)
-		sprite.position = base + Vector2(0, -10.0)
-		sprite.z_index = int(base.y)
+		sprite.position = base
 		var state := ANIM_WALK if walking else \
 			(ANIM_WORK if villager.state == VillageLife.STATE_WORKING else ANIM_IDLE)
 		_animate(sprite, state, v)
@@ -714,7 +724,6 @@ func _glide_combat_units(delta: float) -> void:
 		var target: Vector2 = sprite.get_meta("target", sprite.position)
 		var before := sprite.position
 		sprite.position = sprite.position.move_toward(target, COMBAT_GLIDE_SPEED * delta)
-		sprite.z_index = int(sprite.position.y)
 		var moving := sprite.position.distance_to(target) > 0.5
 		_animate(sprite, ANIM_WALK if moving else _combat_idle_state(unit), sprite.position - before)
 		# Treffer-Blitz ueber der laufenden Zustands-Animation (Grundfarbe -> Rot -> zurueck).
@@ -752,7 +761,7 @@ func _update_dying(delta: float) -> void:
 		if frames > 1:
 			sprite.frame = SpriteAnim.play_once_frame(e / DIE_DURATION, frames)
 		else:
-			sprite.offset = Vector2(0.0, e * DIE_SINK)  # absacken
+			sprite.offset = _lift(sprite) + Vector2(0.0, e * DIE_SINK)  # absacken
 			var m := sprite.modulate
 			m.a = maxf(0.0, 1.0 - e / DIE_DURATION)     # ausblenden
 			sprite.modulate = m
@@ -778,14 +787,14 @@ func _on_combat_state_changed(snapshot: Dictionary) -> void:
 			sprite.set_meta("base_modulate", base)
 			sprite.set_meta("hp", int(unit["hp"]))
 			sprite.set_meta("phase", randf() * TAU)
-			sprite.position = _ground.map_to_local(unit["cell"]) + Vector2(0, -8)  # Startpunkt
+			sprite.position = _ground.map_to_local(unit["cell"])  # Startpunkt
 			_combat_root.add_child(sprite)  # NICHT _units_root (das gehoert dem F3-Perf-Test)
 			_unit_sprites[unit["id"]] = sprite
 		# Gesunkene HP = Treffer -> Zuck-Timer; Ziel fuers Gleiten setzen.
 		if int(unit["hp"]) < int(sprite.get_meta("hp", int(unit["hp"]))):
 			sprite.set_meta("hurt", HURT_DURATION)
 		sprite.set_meta("hp", int(unit["hp"]))
-		sprite.set_meta("target", _ground.map_to_local(unit["cell"]) + Vector2(0, -8))
+		sprite.set_meta("target", _ground.map_to_local(unit["cell"]))
 	for id in _unit_sprites.keys():
 		if not alive.has(id):
 			_begin_death(_unit_sprites[id])  # Gefallene spielen erst die Sterbe-Animation
@@ -798,20 +807,18 @@ func _on_combat_state_changed(snapshot: Dictionary) -> void:
 func _update_enemy_keep(keep: Dictionary) -> void:
 	if _enemy_keep_sprite == null:
 		_enemy_keep_sprite = Sprite2D.new()
-		_enemy_keep_sprite.texture = AssetRegistry.get_texture(&"building_keep")
+		_set_animated_texture(_enemy_keep_sprite, &"building_keep")
 		_enemy_keep_sprite.modulate = ENEMY_TINT
 		_combat_root.add_child(_enemy_keep_sprite)
 	var keep_base := _ground.map_to_local(keep["cell"])
-	_enemy_keep_sprite.position = keep_base + Vector2(0, -10)
-	_enemy_keep_sprite.z_index = int(keep_base.y)
+	_enemy_keep_sprite.position = keep_base
 	_enemy_keep_sprite.visible = keep["hp"] > 0
 	# Lagerfeuer als Lager-Stimmung daneben (verschwindet mit dem Bergfried).
 	if _enemy_campfire == null:
 		_enemy_campfire = Sprite2D.new()
-		_enemy_campfire.texture = AssetRegistry.get_texture(&"feature_campfire")
+		_set_animated_texture(_enemy_campfire, &"feature_campfire")
 		_combat_root.add_child(_enemy_campfire)
-	_enemy_campfire.position = keep_base + Vector2(20, 2)
-	_enemy_campfire.z_index = int(keep_base.y)
+	_enemy_campfire.position = keep_base + Vector2(AssetRegistry.TILE_SIZE) * Vector2(0.75, 0.75)
 	_enemy_campfire.visible = keep["hp"] > 0
 
 ## Isometrisches TileSet mit einer Atlas-Quelle je Asset-ID (lazy befuellt).
@@ -823,14 +830,12 @@ func _make_tile_set() -> TileSet:
 	_tile_sources.clear()
 	return tile_set
 
-## Erzeugt ein zellverankertes Sprite und tiefensortiert es global ueber alle Roots
-## per z_index = Basis-Y der Zelle (weiter unten/naeher = weiter vorn).
-func _add_sprite(root: Node2D, asset_id: StringName, cell: Vector2i, offset: Vector2) -> Sprite2D:
+## Erzeugt ein zellverankertes Sprite. Die Position ist die Fusslinie (Zellmitte)
+## und damit zugleich der y-sort-Schluessel; angehoben wird nur die Grafik (offset).
+func _add_sprite(root: Node2D, asset_id: StringName, cell: Vector2i) -> Sprite2D:
 	var sprite := Sprite2D.new()
 	_set_animated_texture(sprite, asset_id)
-	var base := _ground.map_to_local(cell)
-	sprite.position = base + offset
-	sprite.z_index = int(base.y)
+	sprite.position = _ground.map_to_local(cell)
 	root.add_child(sprite)
 	return sprite
 
@@ -852,6 +857,11 @@ func _ground_asset(cell: Vector2i) -> String:
 func _set_animated_texture(sprite: Sprite2D, asset_id: StringName) -> void:
 	sprite.texture = AssetRegistry.get_texture(asset_id)
 	sprite.set_meta("asset_id", asset_id)
+	sprite.offset = AssetRegistry.foot_offset(asset_id, sprite.texture)
+
+## Grafik-Versatz, der den Fusspunkt des Bildes auf die Sprite-Position legt.
+func _lift(sprite: Sprite2D) -> Vector2:
+	return AssetRegistry.foot_offset(sprite.get_meta("asset_id", &""), sprite.texture)
 
 ## Wechselt bei Zustands- ODER Richtungswechsel auf das passende Sheet (oder Standbild).
 ## Setzt frame nur zurueck, wenn sich die Textur wirklich aendert (kein Ruckeln, wenn
@@ -872,7 +882,7 @@ func _apply_state(sprite: Sprite2D, state: StringName, facing: StringName) -> vo
 ## v.x -> Links/Rechts-Spiegelung, v.y -> Iso-Richtung (down/up; nur bei Bewegung,
 ## sonst gehalten). Hat der Zustand+Richtung ein Sheet (frames > 1): Laufband abspielen
 ## (Verformung neutral). Sonst prozedural — Gehen (ANIM_WALK) = Bob/Squash, sonst Atmen.
-## Position & z_index bleiben unberuehrt.
+## Die Position (= y-sort-Schluessel) bleibt unberuehrt.
 func _animate(sprite: Sprite2D, state: StringName, v: Vector2) -> void:
 	if absf(v.x) > FACING_THRESHOLD:
 		sprite.flip_h = v.x < 0.0
@@ -883,22 +893,27 @@ func _animate(sprite: Sprite2D, state: StringName, v: Vector2) -> void:
 	elif vf < 0:
 		facing = ANIM_UP
 	_apply_state(sprite, state, facing)
+	var lift := _lift(sprite)
 	var t := _anim_time + float(sprite.get_meta("phase", 0.0))
 	if int(sprite.get_meta("frames", 1)) > 1:
 		sprite.frame = SpriteAnim.walk_frame(t, int(sprite.get_meta("frames", 1)))
-		sprite.offset = Vector2.ZERO
+		sprite.offset = lift
 		sprite.scale = Vector2.ONE
 	else:
 		var walking := state == ANIM_WALK
-		sprite.offset = SpriteAnim.offset_of(walking, t)
+		sprite.offset = lift + SpriteAnim.offset_of(walking, t)
 		sprite.scale = SpriteAnim.scale_of(walking, t)
 
-func _set_tile(layer: TileMapLayer, cell: Vector2i, asset_id: String) -> void:
+## [param standing] = Kleindeko: beliebige Bildgroesse, am Fusspunkt verankert.
+func _set_tile(layer: TileMapLayer, cell: Vector2i, asset_id: String, standing: bool = false) -> void:
 	if not _tile_sources.has(asset_id):
 		var source := TileSetAtlasSource.new()
 		source.texture = AssetRegistry.get_texture(StringName(asset_id))
-		source.texture_region_size = AssetRegistry.TILE_SIZE
+		source.texture_region_size = Vector2i(source.texture.get_size()) if standing else AssetRegistry.TILE_SIZE
 		source.create_tile(Vector2i.ZERO)
+		if standing:
+			source.get_tile_data(Vector2i.ZERO, 0).texture_origin = \
+				-Vector2i(AssetRegistry.foot_offset(StringName(asset_id), source.texture))
 		_tile_sources[asset_id] = layer.tile_set.add_source(source)
 	layer.set_cell(cell, _tile_sources[asset_id], Vector2i.ZERO)
 
@@ -928,7 +943,6 @@ func _toggle_perf_units() -> void:
 			randf_range(_bounds.position.y, _bounds.end.y))
 		unit.set_meta("velocity", Vector2.from_angle(randf() * TAU) * PERF_UNIT_SPEED)
 		unit.set_meta("phase", randf() * TAU)
-		unit.z_index = int(unit.position.y)
 		_units_root.add_child(unit)
 
 ## Bewegt die Test-Einheiten (Abprallen an den Kartengrenzen).
@@ -940,5 +954,4 @@ func _move_perf_units(delta: float) -> void:
 			velocity = -velocity
 			unit.set_meta("velocity", velocity)
 			unit.position += velocity * delta
-		unit.z_index = int(unit.position.y)
 		_animate(unit, ANIM_WALK, velocity)
