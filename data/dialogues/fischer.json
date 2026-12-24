@@ -7,6 +7,36 @@
 	},
 	"dialogues": [
 		{
+			"id": "kap1_steg",
+			"trigger": {
+				"type": "scripted"
+			},
+			"once": true,
+			"priority": 9,
+			"start": "start",
+			"nodes": {
+				"start": {
+					"text": "Aalrik. Fischer. Ihr riecht mich, bevor Ihr mich seht, das spart uns beiden das Klopfen. Im Wasser schwimmt Euer Abendessen herum und lacht Euch aus. Baut mir einen Steg, und das Lachen hört auf.",
+					"choices": [
+						{
+							"text": "Ihr bekommt Euren Steg.",
+							"next": "ja"
+						},
+						{
+							"text": "Kann man gegen den Geruch etwas tun?",
+							"next": "geruch"
+						}
+					]
+				},
+				"ja": {
+					"text": "Nah am Wasser, zwei Schritte höchstens. Den Fischfang müsst Ihr vorher erforschen. Fragt mich nicht, was es da zu erforschen gibt. Schnur, Haken, Geduld. Aber Gelehrte wollen auch leben."
+				},
+				"geruch": {
+					"text": "Klar. Man gewöhnt sich. Nach etwa vierzig Jahren."
+				}
+			}
+		},
+		{
 			"id": "intro",
 			"trigger": {
 				"type": "tick_reached",

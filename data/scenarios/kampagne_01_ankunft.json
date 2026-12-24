@@ -1,61 +1,360 @@
 {
 	"id": "kampagne_01_ankunft",
-	"display_name": "Kampagne 1: Ankunft in Nebelfurt",
-	"description": "Ein Lehen im Sumpf, ein rechnender Ratgeber — und 40 Brote bis zum Winter.",
+	"display_name": "Ankunft in Nebelfurt",
+	"description": "Ein Lehen im Sumpf, ein rechnender Ratgeber und ein Winter, der näher kommt.",
 	"campaign_only": true,
+	"epoch": 1,
+	"new_age": false,
+	"pace": {
+		"work_interval": 8,
+		"food_interval": 64,
+		"settler_interval": 75,
+		"dialogue_gap": 150,
+		"research_factor": 4,
+		"expectations": 0
+	},
+	"cast": [
+		"baumeister",
+		"bauer",
+		"fischer",
+		"muellerin",
+		"kraeuterfrau"
+	],
 	"start": {
+		"seed": 362,
+		"population": 6,
+		"season": "autumn",
+		"settlement_type": "bronze",
 		"stock": {
-			"wood": 12
+			"wood": 14
 		},
 		"researched": [],
 		"buildings": [
-			{ "id": "keep", "workers": 0 },
-			{ "id": "house", "workers": 0 },
-			{ "id": "house", "workers": 0 },
-			{ "id": "woodcutter", "workers": 1 },
-			{ "id": "wheat_farm", "workers": 2 },
-			{ "id": "bakery", "workers": 1 }
+			{
+				"id": "keep",
+				"workers": 0
+			},
+			{
+				"id": "house",
+				"workers": 0
+			},
+			{
+				"id": "house",
+				"workers": 0
+			},
+			{
+				"id": "woodcutter",
+				"workers": 1
+			},
+			{
+				"id": "wheat_farm",
+				"workers": 2
+			},
+			{
+				"id": "bakery",
+				"workers": 1
+			}
 		]
 	},
-	"goal": {
-		"description": "Sammelt 40 Brot als Wintervorrat.",
-		"trigger": { "type": "stock_at_least", "resource": "bread", "amount": 40 }
-	},
+	"goals": [
+		{
+			"description": "Backt die ersten 40 Brote.",
+			"trigger": {
+				"type": "stock_at_least",
+				"resource": "bread",
+				"amount": 40
+			},
+			"reward": [
+				{
+					"type": "stock_add",
+					"resource": "wood",
+					"amount": 15
+				}
+			]
+		},
+		{
+			"description": "Holt Leute ins Dorf: 14 Bewohner.",
+			"trigger": {
+				"type": "population_at_least",
+				"amount": 14
+			},
+			"reward": [
+				{
+					"type": "satisfaction_add",
+					"amount": 5
+				}
+			]
+		},
+		{
+			"description": "Erforscht den Fischfang und baut einen Fischersteg am Wasser.",
+			"trigger": {
+				"type": "building_at_least",
+				"building": "fishing_hut",
+				"amount": 1
+			},
+			"reward": [
+				{
+					"type": "stock_add",
+					"resource": "wood",
+					"amount": 20
+				}
+			]
+		},
+		{
+			"description": "Füllt den Speicher vor dem Winter: 260 Brote.",
+			"trigger": {
+				"type": "stock_at_least",
+				"resource": "bread",
+				"amount": 260
+			},
+			"reward": [
+				{
+					"type": "satisfaction_add",
+					"amount": 8
+				}
+			]
+		},
+		{
+			"description": "Bringt Nebelfurt durch den Winter, bis der Frühling kommt.",
+			"trigger": {
+				"type": "tick_reached",
+				"tick": 1800
+			},
+			"reward": []
+		}
+	],
 	"quests": [
 		{
 			"id": "drittes_haus",
-			"description": "Baut ein drittes Wohnhaus (Belohnung: 10 Holz).",
-			"trigger": { "type": "building_at_least", "building": "house", "amount": 3 },
-			"reward": [ { "type": "stock_add", "resource": "wood", "amount": 10 } ]
+			"description": "Baut ein drittes Wohnhaus (10 Holz).",
+			"trigger": {
+				"type": "building_at_least",
+				"building": "house",
+				"amount": 3
+			},
+			"reward": [
+				{
+					"type": "stock_add",
+					"resource": "wood",
+					"amount": 10
+				}
+			]
 		},
 		{
 			"id": "holzvorrat",
-			"description": "Legt 30 Holz auf Vorrat (Belohnung: das Volk fasst Vertrauen).",
-			"trigger": { "type": "stock_at_least", "resource": "wood", "amount": 30 },
-			"reward": [ { "type": "satisfaction_add", "amount": 8 } ]
+			"description": "Legt 100 Holz auf Vorrat (Zufriedenheit).",
+			"trigger": {
+				"type": "stock_at_least",
+				"resource": "wood",
+				"amount": 100
+			},
+			"reward": [
+				{
+					"type": "satisfaction_add",
+					"amount": 8
+				}
+			]
+		},
+		{
+			"id": "bewaesserung",
+			"description": "Erforscht die Bewässerung (30 Weizen).",
+			"trigger": {
+				"type": "tech_researched",
+				"tech": "irrigation"
+			},
+			"reward": [
+				{
+					"type": "stock_add",
+					"resource": "wheat",
+					"amount": 30
+				}
+			]
+		},
+		{
+			"id": "viehzucht",
+			"description": "Erforscht die Viehzucht und baut einen Milchhof (Zufriedenheit).",
+			"trigger": {
+				"type": "building_at_least",
+				"building": "dairy_farm",
+				"amount": 1
+			},
+			"reward": [
+				{
+					"type": "satisfaction_add",
+					"amount": 10
+				}
+			]
+		},
+		{
+			"id": "fischfass",
+			"description": "Räuchert 60 Fische für die kalten Tage (40 Brot).",
+			"trigger": {
+				"type": "produced_at_least",
+				"resource": "fish",
+				"amount": 60,
+				"since": "chapter"
+			},
+			"reward": [
+				{
+					"type": "stock_add",
+					"resource": "bread",
+					"amount": 40
+				}
+			]
 		}
 	],
 	"events": [
 		{
-			"id": "balduin_begruessung",
-			"trigger": { "type": "tick_reached", "tick": 2 },
+			"id": "balduin",
+			"trigger": {
+				"type": "tick_reached",
+				"tick": 2
+			},
 			"message": "Baumeister Balduin meldet sich zum Dienst.",
-			"effects": [ { "type": "dialogue", "npc": "baumeister", "dialogue": "kampagne_ankunft" } ]
+			"effects": [
+				{
+					"type": "dialogue",
+					"npc": "baumeister",
+					"dialogue": "kampagne_ankunft"
+				}
+			]
 		},
 		{
-			"id": "brief_des_ratgebers",
-			"trigger": { "type": "tick_reached", "tick": 55 },
+			"id": "brief",
+			"trigger": {
+				"type": "all",
+				"of": [
+					{
+						"type": "stage_reached",
+						"amount": 1
+					},
+					{
+						"type": "stage_ticks",
+						"amount": 30
+					}
+				]
+			},
 			"message": "Ein Bote bringt einen Brief mit schwarzem Siegel.",
-			"effects": [ { "type": "dialogue", "npc": "boesewicht", "dialogue": "kampagne_brief" } ]
+			"effects": [
+				{
+					"type": "dialogue",
+					"npc": "boesewicht",
+					"dialogue": "kampagne_brief"
+				}
+			]
 		},
 		{
-			"id": "bauholz_der_krone",
-			"trigger": { "type": "tick_reached", "tick": 85 },
-			"message": "Die Krone schickt 15 Stamm Bauholz — offenbar hat jemand bei Hofe ein gutes Wort eingelegt.",
-			"effects": [ { "type": "stock_add", "resource": "wood", "amount": 15 } ]
+			"id": "fischer",
+			"trigger": {
+				"type": "all",
+				"of": [
+					{
+						"type": "stage_reached",
+						"amount": 2
+					},
+					{
+						"type": "stage_ticks",
+						"amount": 10
+					}
+				]
+			},
+			"message": "Ein Geruch nähert sich. Dahinter: Fischer Aalrik.",
+			"effects": [
+				{
+					"type": "dialogue",
+					"npc": "fischer",
+					"dialogue": "kap1_steg"
+				}
+			]
+		},
+		{
+			"id": "gewitter",
+			"trigger": {
+				"type": "tick_reached",
+				"tick": 420
+			},
+			"message": "Ein Gewitter zieht durch. Der Blitz trifft den Holzstapel, nicht das Dorf.",
+			"effects": [
+				{
+					"type": "stock_multiply",
+					"resource": "wood",
+					"factor": 0.7
+				}
+			]
+		},
+		{
+			"id": "vorschuss",
+			"trigger": {
+				"type": "all",
+				"of": [
+					{
+						"type": "stage_reached",
+						"amount": 3
+					},
+					{
+						"type": "stage_ticks",
+						"amount": 20
+					}
+				]
+			},
+			"message": "Ein Fremder in Schwarz wartet am Steg. Er wird nicht nass, obwohl es regnet.",
+			"effects": [
+				{
+					"type": "dialogue",
+					"npc": "boesewicht",
+					"dialogue": "kap1_vorschuss"
+				}
+			]
+		},
+		{
+			"id": "winter",
+			"trigger": {
+				"type": "tick_reached",
+				"tick": 905
+			},
+			"message": "Der erste Schnee. Von nun an wächst nichts mehr ausser dem Hunger.",
+			"effects": [
+				{
+					"type": "dialogue",
+					"npc": "bauer",
+					"dialogue": "kap1_winter"
+				}
+			]
+		},
+		{
+			"id": "wolf",
+			"trigger": {
+				"type": "tick_reached",
+				"tick": 1200
+			},
+			"message": "Wölfe heulen am Waldrand. Das Dorf rückt am Feuer zusammen.",
+			"effects": [
+				{
+					"type": "satisfaction_add",
+					"amount": -6
+				}
+			]
+		},
+		{
+			"id": "sonnwende",
+			"trigger": {
+				"type": "tick_reached",
+				"tick": 1450
+			},
+			"message": "Sonnwendfest! Balduin tanzt. Es ist schlimmer als die Wölfe, aber alle lachen.",
+			"effects": [
+				{
+					"type": "satisfaction_add",
+					"amount": 12
+				}
+			]
 		}
 	],
 	"enemy": {
-		"wave_interval_ticks": 0
+		"keep_repair_ticks": 8,
+		"player_keep_hp": 120,
+		"wave_interval_ticks": 0,
+		"wave_size": 0,
+		"defenders": 0
 	}
 }

@@ -17,6 +17,12 @@ var _seen: Dictionary = {}       # "npc/dialog" -> true (einmalige abgeschlossen
 var _cooldowns: Dictionary = {}  # "npc/dialog" -> fruehester naechster Tick
 var _active: Dictionary = {}     # {"npc_id", "dialogue", "node_id"} oder leer
 
+## Wer von sich aus auftreten darf (leer = alle) und wie viele Zuege zwischen zwei
+## spontanen Auftritten mindestens liegen. Geskriptete Auftritte gehen immer.
+var cast: Array = []
+var min_gap: int = 0
+var _last_tick: int = -100000
+
 ## Baut das System aus den geladenen JSON-Definitionen (npc_id -> Datei-Inhalt).
 static func from_defs(defs: Dictionary) -> DialogueSystem:
 	var system := DialogueSystem.new()
@@ -32,9 +38,13 @@ func is_active() -> bool:
 func check_triggers(state: Dictionary) -> Dictionary:
 	if is_active():
 		return {}
+	if int(state.get("tick", 0)) - _last_tick < min_gap:
+		return {}
 	var best_npc := ""
 	var best: Dictionary = {}
 	for npc_id in _npcs:
+		if not cast.is_empty() and not cast.has(npc_id):
+			continue
 		for dialogue in _npcs[npc_id].get("dialogues", []):
 			if not _eligible(npc_id, dialogue, state):
 				continue
@@ -80,10 +90,18 @@ func advance(choice_index: int = -1) -> Dictionary:
 	_active["node_id"] = next_id
 	return {"npc": _npcs[_active["npc_id"]]["npc"], "node": nodes[next_id]}
 
+## Die Antwort mit diesem Index ({} ausserhalb eines Dialogs) — traegt evtl.
+## "effects" (Folgen) und "requires" (Bedingung).
+func choice(index: int) -> Dictionary:
+	if not is_active():
+		return {}
+	var choices: Array = _current_node().get("choices", [])
+	return choices[index] if index >= 0 and index < choices.size() else {}
+
 ## Serialisiert Gesehen-Status und Cooldowns (ein laufender Dialog wird
 ## bewusst nicht gespeichert — er endet beim Laden).
 func to_dict() -> Dictionary:
-	return {"seen": _seen.keys(), "cooldowns": _cooldowns.duplicate()}
+	return {"seen": _seen.keys(), "cooldowns": _cooldowns.duplicate(), "last_tick": _last_tick}
 
 func from_dict(d: Dictionary) -> void:
 	_seen.clear()
@@ -92,6 +110,7 @@ func from_dict(d: Dictionary) -> void:
 	_cooldowns.clear()
 	for key in d.get("cooldowns", {}):
 		_cooldowns[String(key)] = int(d["cooldowns"][key])
+	_last_tick = int(d.get("last_tick", -100000))
 	_active = {}
 
 ## Darf dieser Dialog jetzt starten? (Trigger, einmalig, Cooldown, Sequenz)
@@ -116,6 +135,7 @@ func _begin(npc_id: String, dialogue: Dictionary, state: Dictionary) -> void:
 	var key := "%s/%s" % [npc_id, dialogue.get("id", "")]
 	if dialogue.get("once", false):
 		_seen[key] = true
+	_last_tick = int(state.get("tick", 0))
 	var cooldown := int(dialogue.get("cooldown_ticks", 0))
 	if cooldown > 0:
 		_cooldowns[key] = int(state.get("tick", 0)) + cooldown

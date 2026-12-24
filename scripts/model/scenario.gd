@@ -8,10 +8,20 @@ extends RefCounted
 ## Dialoge), Effekte sind typisierte Regeln auf der [Economy]. Rein und
 ## headless testbar.
 
+const EPOCHS: Array[String] = ["Bronzezeit", "Eisenzeit", "Mittelalter", "Renaissance"]
+
 var _def: Dictionary = {}
 var _fired: Dictionary = {}        # event_id -> true (Events feuern einmalig)
 var _quests_done: Dictionary = {}  # quest_id -> true (Auftraege schliessen einmalig ab)
 var completed: bool = false
+## Hauptziele werden der Reihe nach erfuellt ("goals"); kurze Szenarien haben
+## nur eines ("goal").
+var stage: int = 0
+var start_tick: int = 0        # Kapitelbeginn: Zug-Bedingungen zaehlen ab hier
+var stage_start_tick: int = 0
+## Hergestellte Waren zu Kapitel- und Zielbeginn (Ware -> Menge).
+var start_produced: Dictionary = {}
+var stage_start_produced: Dictionary = {}
 
 static func from_def(def: Dictionary) -> Scenario:
 	var scenario := Scenario.new()
@@ -22,11 +32,33 @@ func display_name() -> String:
 	return _def.get("display_name", "Freies Spiel")
 
 func goal_description() -> String:
-	return _def.get("goal", {}).get("description", "")
+	return current_goal().get("description", "")
+
+func goals() -> Array:
+	return _def.get("goals", [_def.get("goal", {})])
+
+func current_goal() -> Dictionary:
+	return goals()[mini(stage, goals().size() - 1)]
+
+## Schnappschuss mit Zaehlern ab Kapitel- und Zielbeginn.
+func local_state(state: Dictionary) -> Dictionary:
+	var local := state.duplicate()
+	local["tick"] = int(state.get("tick", 0)) - start_tick
+	local["stage"] = stage
+	local["produced"] = _since(state, stage_start_produced)
+	local["produced_chapter"] = _since(state, start_produced)
+	local["stage_ticks"] = int(state.get("tick", 0)) - stage_start_tick
+	return local
 
 ## Zaehlbarer Fortschritt des Ziels ({"current", "target"} oder {}).
 func goal_progress(state: Dictionary) -> Dictionary:
-	return TriggerEval.progress(_def.get("goal", {}).get("trigger", {}), state)
+	return TriggerEval.progress(current_goal().get("trigger", {}), state)
+
+static func _since(state: Dictionary, base: Dictionary) -> Dictionary:
+	var made: Dictionary = {}
+	for id in state.get("produced", {}):
+		made[id] = int(state["produced"][id]) - int(base.get(id, 0))
+	return made
 
 ## Start-Bestand (StringName -> int).
 func start_stock() -> Dictionary:
@@ -42,6 +74,9 @@ func start_buildings() -> Array:
 		buildings.append({"id": StringName(entry.get("id", "")), "workers": int(entry.get("workers", 0))})
 	return buildings
 
+func start_population() -> int:
+	return int(_def.get("start", {}).get("population", 0))
+
 ## Szenario-spezifische Gegner-Anpassung (M12): wird ueber die Standard-
 ## Konfiguration aus enemy.json gelegt (z. B. haertere Wellen bei Belagerung).
 func enemy_override() -> Dictionary:
@@ -50,6 +85,29 @@ func enemy_override() -> Dictionary:
 ## Kampagnen-Kapitel erscheinen nicht in der freien Szenario-Auswahl (M14).
 func campaign_only() -> bool:
 	return _def.get("campaign_only", false)
+
+## Tempo-Vorgaben des Szenarios (Arbeitsgang, Mahlzeit, Abstand der Auftritte).
+func pace(key: String, fallback: int) -> int:
+	return int(_def.get("pace", {}).get(key, fallback))
+
+## Figuren, die von sich aus auftreten (leer = alle).
+func cast() -> Array:
+	return _def.get("cast", [])
+
+## Zeitalter 1..4; ohne Angabe sind alle Techniken offen.
+func epoch() -> int:
+	return int(_def.get("epoch", 4))
+
+func epoch_name() -> String:
+	return EPOCHS[epoch() - 1] if _def.has("epoch") else ""
+
+## Beginnt mit diesem Kapitel ein neues Zeitalter?
+func new_age() -> bool:
+	return _def.get("new_age", false)
+
+## Welt-Seed; ohne Angabe jedes Mal eine neue Landschaft.
+func start_seed() -> int:
+	return int(_def.get("start", {}).get("seed", randi()))
 
 ## Zu Beginn bereits erforschte Technologien.
 ## Saison, in der das Szenario beginnt (Standard Fruehling, M-Startsaison).
@@ -110,12 +168,22 @@ func quest_states() -> Array:
 ## Zielpruefung mit Flanke: true genau in dem Moment, in dem das Ziel
 ## erstmals erreicht wird; danach bleibt [member completed] gesetzt.
 func check_goal(state: Dictionary) -> bool:
-	if completed:
-		return false
-	if TriggerEval.met(_def.get("goal", {}).get("trigger", {}), state):
+	return not finish_goal(state).is_empty() and completed
+
+## Schliesst das aktuelle Hauptziel ab, sobald es erfuellt ist, und rueckt zum
+## naechsten vor. Rueckgabe: das erreichte Ziel oder {}.
+func finish_goal(state: Dictionary) -> Dictionary:
+	if completed or not TriggerEval.met(current_goal().get("trigger", {}), state):
+		return {}
+	var done := current_goal()
+	if stage + 1 >= goals().size():
 		completed = true
-		return true
-	return false
+	else:
+		stage += 1
+		stage_start_tick = start_tick + int(state.get("tick", 0))
+		for id in state.get("produced", {}):
+			stage_start_produced[id] = int(stage_start_produced.get(id, 0)) + int(state["produced"][id])
+	return done
 
 ## Wendet Event-Effekte auf die Wirtschaft an (Regel-Typen: stock_add,
 ## stock_multiply, satisfaction_add). Rueckgabe: veraenderte Ressourcen-IDs.
@@ -132,15 +200,17 @@ static func apply_effects(effects: Array, economy: Economy) -> Array:
 				changed.append(resource)
 			"satisfaction_add":
 				economy.satisfaction = clampi(economy.satisfaction + int(effect.get("amount", 0)), 0, 100)
-			"wave", "dialogue":
-				pass  # behandelt der Controller (Kampfsystem bzw. Dialogsystem)
+			"wave", "dialogue", "flag", "units", "desert":
+				pass  # behandelt der Controller
 			_:
 				push_warning("Scenario: unbekannter Effekt-Typ '%s'" % effect.get("type", ""))
 	return changed
 
 ## Serialisiert Feuer-Status, Auftraege und Zielerreichung fuer den Spielstand.
 func to_dict() -> Dictionary:
-	return {"fired": _fired.keys(), "quests": _quests_done.keys(), "completed": completed}
+	return {"fired": _fired.keys(), "quests": _quests_done.keys(), "completed": completed,
+		"stage": stage, "start_tick": start_tick, "stage_start_tick": stage_start_tick,
+		"start_produced": start_produced.duplicate(), "stage_start_produced": stage_start_produced.duplicate()}
 
 func from_dict(d: Dictionary) -> void:
 	_fired.clear()
@@ -150,3 +220,8 @@ func from_dict(d: Dictionary) -> void:
 	for id in d.get("quests", []):
 		_quests_done[String(id)] = true
 	completed = bool(d.get("completed", false))
+	stage = int(d.get("stage", 0))
+	start_tick = int(d.get("start_tick", 0))
+	stage_start_tick = int(d.get("stage_start_tick", 0))
+	start_produced = d.get("start_produced", {}).duplicate()
+	stage_start_produced = d.get("stage_start_produced", {}).duplicate()

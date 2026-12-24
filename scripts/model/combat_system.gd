@@ -83,6 +83,7 @@ var _enemy_unit_type: StringName = &""
 var _wave_units: Array = []  # Einheiten-Mix der Angriffswellen (zyklisch)
 var _wave_interval: int = 0
 var _wave_size: int = 0
+var _keep_repair: int = 0  # alle n Ticks heilt der eigene Bergfried um 1 (0 = nie)
 var _next_id: int = 1
 var _rng := RandomNumberGenerator.new()
 
@@ -199,6 +200,7 @@ func _read_enemy_cfg(enemy_cfg: Dictionary) -> void:
 		_wave_units.append(_enemy_unit_type)
 	_wave_interval = int(enemy_cfg.get("wave_interval_ticks", 0))
 	_wave_size = int(enemy_cfg.get("wave_size", 0))
+	_keep_repair = int(enemy_cfg.get("keep_repair_ticks", 0))
 
 ## Fuegt eine Einheit hinzu (auch Rekrutierung). Rueckgabe: die Einheit
 ## oder null bei unbekanntem Typ.
@@ -274,6 +276,18 @@ func player_unit_count() -> int:
 			count += 1
 	return count
 
+## Feinde, die gerade gegen die Siedlung marschieren.
+func attacker_count() -> int:
+	return units.filter(func(u: Unit) -> bool:
+		return u.faction == FACTION_ENEMY and u.stance == STANCE_ASSAULT and u.hp > 0).size()
+
+## Verteidiger des feindlichen Bergfrieds laufen davon (Folge von Entscheidungen).
+func desert(count: int) -> void:
+	for unit in units.duplicate():
+		if count > 0 and unit.faction == FACTION_ENEMY and unit.stance == STANCE_GUARD:
+			units.erase(unit)
+			count -= 1
+
 ## Ein Kampfschritt. Rueckgabe: Ereignisliste fuer den Controller
 ## (z. B. {"type": "wave"}, {"type": "unit_killed", ...}, {"type": "victory"}).
 func tick() -> Array:
@@ -283,6 +297,9 @@ func tick() -> Array:
 	var events: Array = []
 	if _wave_interval > 0 and _wave_size > 0 and tick_count % _wave_interval == 0:
 		_spawn_wave(events)
+	if _keep_repair > 0 and tick_count % _keep_repair == 0:
+		var own: Dictionary = keeps[FACTION_PLAYER]
+		own["hp"] = mini(own["max_hp"], own["hp"] + 1)
 	_ensure_grid_covers_action()
 	for unit in units:
 		if unit.hp > 0:
@@ -429,11 +446,13 @@ func _spawn_wave(events: Array) -> void:
 	events.append({"type": "wave", "size": _wave_size})
 
 ## Welle ausloesen (auch fuer Szenario-Events wie "Krieg", M12).
-func force_wave(size: int) -> void:
-	if _wave_units.is_empty():
+## [param types] ersetzt den ueblichen Einheiten-Mix.
+func force_wave(size: int, types: Array = []) -> void:
+	var mix := _wave_units if types.is_empty() else types
+	if mix.is_empty():
 		return
 	for i in size:
-		add_unit(_wave_units[(tick_count + i) % _wave_units.size()], FACTION_ENEMY,
+		add_unit(StringName(mix[(tick_count + i) % mix.size()]), FACTION_ENEMY,
 			keeps[FACTION_ENEMY]["cell"], STANCE_ASSAULT, keeps[FACTION_PLAYER]["cell"])
 
 ## Entfernt Gefallene endgueltig (tot ist tot, Spez. Abschnitt 2).

@@ -1,72 +1,588 @@
 {
 	"id": "kampagne_04_muenze",
-	"display_name": "Kampagne 4: Markt und Münze",
-	"description": "60 Goldstücke für die Krone — Grimbald hat bereits vier Tabellen.",
+	"display_name": "Markt und Münze",
+	"description": "Wer Mauern hat, braucht Geld. Wer Geld hat, bekommt Besuch von Vogt Grimbald.",
 	"campaign_only": true,
+	"epoch": 2,
+	"new_age": false,
+	"pace": {
+		"work_interval": 8,
+		"food_interval": 64,
+		"settler_interval": 75,
+		"dialogue_gap": 150,
+		"research_factor": 4,
+		"expectations": 2
+	},
+	"cast": [
+		"steuervogt",
+		"barde",
+		"metzger",
+		"hirtin",
+		"schmied",
+		"baumeister",
+		"wirtin",
+		"fischer"
+	],
 	"start": {
+		"seed": 362,
+		"population": 60,
+		"season": "spring",
+		"settlement_type": "iron",
 		"stock": {
-			"wood": 40,
-			"stone": 25,
-			"bread": 25
+			"wood": 140,
+			"stone": 120,
+			"bread": 180,
+			"iron": 40
 		},
-		"researched": [ "stonemasonry", "mining" ],
+		"researched": [
+			"stonemasonry",
+			"fishing",
+			"irrigation",
+			"husbandry",
+			"mining",
+			"smithing",
+			"fortification",
+			"archery"
+		],
 		"buildings": [
-			{ "id": "keep", "workers": 0 },
-			{ "id": "house", "workers": 0 },
-			{ "id": "house", "workers": 0 },
-			{ "id": "house", "workers": 0 },
-			{ "id": "woodcutter", "workers": 1 },
-			{ "id": "wheat_farm", "workers": 2 },
-			{ "id": "bakery", "workers": 1 },
-			{ "id": "gold_mine", "workers": 1 }
+			{
+				"id": "keep",
+				"workers": 0
+			},
+			{
+				"id": "house",
+				"workers": 0
+			},
+			{
+				"id": "house",
+				"workers": 0
+			},
+			{
+				"id": "house",
+				"workers": 0
+			},
+			{
+				"id": "house",
+				"workers": 0
+			},
+			{
+				"id": "house",
+				"workers": 0
+			},
+			{
+				"id": "house",
+				"workers": 0
+			},
+			{
+				"id": "house",
+				"workers": 0
+			},
+			{
+				"id": "house",
+				"workers": 0
+			},
+			{
+				"id": "house",
+				"workers": 0
+			},
+			{
+				"id": "house",
+				"workers": 0
+			},
+			{
+				"id": "house",
+				"workers": 0
+			},
+			{
+				"id": "house",
+				"workers": 0
+			},
+			{
+				"id": "house",
+				"workers": 0
+			},
+			{
+				"id": "house",
+				"workers": 0
+			},
+			{
+				"id": "house",
+				"workers": 0
+			},
+			{
+				"id": "house",
+				"workers": 0
+			},
+			{
+				"id": "woodcutter",
+				"workers": 1
+			},
+			{
+				"id": "woodcutter",
+				"workers": 1
+			},
+			{
+				"id": "woodcutter",
+				"workers": 1
+			},
+			{
+				"id": "woodcutter",
+				"workers": 1
+			},
+			{
+				"id": "wheat_farm",
+				"workers": 2
+			},
+			{
+				"id": "wheat_farm",
+				"workers": 2
+			},
+			{
+				"id": "wheat_farm",
+				"workers": 2
+			},
+			{
+				"id": "wheat_farm",
+				"workers": 2
+			},
+			{
+				"id": "bakery",
+				"workers": 2
+			},
+			{
+				"id": "bakery",
+				"workers": 2
+			},
+			{
+				"id": "bakery",
+				"workers": 2
+			},
+			{
+				"id": "quarry",
+				"workers": 2
+			},
+			{
+				"id": "quarry",
+				"workers": 1
+			},
+			{
+				"id": "iron_mine",
+				"workers": 1
+			},
+			{
+				"id": "smithy",
+				"workers": 1
+			},
+			{
+				"id": "fishing_hut",
+				"workers": 1
+			}
 		]
 	},
-	"goal": {
-		"description": "Bringt 60 Gold in die Truhe — der Steuerbote kennt kein Erbarmen.",
-		"trigger": { "type": "stock_at_least", "resource": "gold", "amount": 60 }
-	},
+	"goals": [
+		{
+			"description": "Erforscht den Handel und baut einen Marktplatz.",
+			"trigger": {
+				"type": "building_at_least",
+				"building": "market",
+				"amount": 1
+			},
+			"reward": [
+				{
+					"type": "stock_add",
+					"resource": "gold",
+					"amount": 20
+				}
+			]
+		},
+		{
+			"description": "Verdient 400 Gold: durch Verkauf, Steuern oder eine Goldmine.",
+			"trigger": {
+				"type": "stock_at_least",
+				"resource": "gold",
+				"amount": 400
+			},
+			"reward": [
+				{
+					"type": "stock_add",
+					"resource": "wood",
+					"amount": 40
+				}
+			]
+		},
+		{
+			"description": "Eine Stadt entsteht: 90 Bewohner.",
+			"trigger": {
+				"type": "population_at_least",
+				"amount": 90
+			},
+			"reward": [
+				{
+					"type": "stock_add",
+					"resource": "bread",
+					"amount": 60
+				}
+			]
+		},
+		{
+			"description": "Beliefert den ersten Jahrmarkt: 500 Fleisch.",
+			"trigger": {
+				"type": "produced_at_least",
+				"resource": "meat",
+				"amount": 500
+			},
+			"reward": [
+				{
+					"type": "stock_add",
+					"resource": "gold",
+					"amount": 60
+				}
+			]
+		},
+		{
+			"description": "Versorgt die Stadt mit Käse: 350 Laibe.",
+			"trigger": {
+				"type": "produced_at_least",
+				"resource": "cheese",
+				"amount": 350
+			},
+			"reward": [
+				{
+					"type": "satisfaction_add",
+					"amount": 8
+				}
+			]
+		},
+		{
+			"description": "Haltet die Zufriedenheit bei 85, trotz Steuerprüfung.",
+			"trigger": {
+				"type": "all",
+				"of": [
+					{
+						"type": "satisfaction_at_least",
+						"amount": 85
+					},
+					{
+						"type": "stage_ticks",
+						"amount": 120
+					}
+				]
+			},
+			"reward": [
+				{
+					"type": "stock_add",
+					"resource": "gold",
+					"amount": 30
+				}
+			]
+		},
+		{
+			"description": "Zahlt der Krone ihren Zins: 2200 Gold in der Truhe.",
+			"trigger": {
+				"type": "stock_at_least",
+				"resource": "gold",
+				"amount": 2200
+			},
+			"reward": [
+				{
+					"type": "stock_add",
+					"resource": "gold",
+					"amount": -2000
+				}
+			]
+		}
+	],
 	"quests": [
 		{
-			"id": "handel",
-			"description": "Erforscht den Handel (Belohnung: 10 Gold).",
-			"trigger": { "type": "tech_researched", "tech": "trade" },
-			"reward": [ { "type": "stock_add", "resource": "gold", "amount": 10 } ]
+			"id": "goldmine",
+			"description": "Baut eine Goldmine auf einem Felsen im Hügelland (40 Gold).",
+			"trigger": {
+				"type": "building_at_least",
+				"building": "gold_mine",
+				"amount": 1
+			},
+			"reward": [
+				{
+					"type": "stock_add",
+					"resource": "gold",
+					"amount": 40
+				}
+			]
 		},
 		{
-			"id": "marktplatz",
-			"description": "Errichtet einen Marktplatz (Belohnung: 10 Gold).",
-			"trigger": { "type": "building_at_least", "building": "market", "amount": 1 },
-			"reward": [ { "type": "stock_add", "resource": "gold", "amount": 10 } ]
+			"id": "fleisch",
+			"description": "Liefert 50 Fleisch (30 Gold).",
+			"trigger": {
+				"type": "produced_at_least",
+				"resource": "meat",
+				"amount": 50,
+				"since": "chapter"
+			},
+			"reward": [
+				{
+					"type": "stock_add",
+					"resource": "gold",
+					"amount": 30
+				}
+			]
 		},
 		{
-			"id": "goldschmiede",
-			"description": "Erforscht die Goldschmiedekunst (Belohnung: 15 Gold).",
-			"trigger": { "type": "tech_researched", "tech": "goldsmithing" },
-			"reward": [ { "type": "stock_add", "resource": "gold", "amount": 15 } ]
+			"id": "zoll",
+			"description": "Baut zwei Tore, damit sich Zoll erheben lässt (40 Gold).",
+			"trigger": {
+				"type": "building_at_least",
+				"building": "gate",
+				"amount": 2
+			},
+			"reward": [
+				{
+					"type": "stock_add",
+					"resource": "gold",
+					"amount": 40
+				}
+			]
+		},
+		{
+			"id": "ruestung",
+			"description": "Schmiedet 15 Rüstungen für die Stadtwache (Zufriedenheit).",
+			"trigger": {
+				"type": "produced_at_least",
+				"resource": "armor",
+				"amount": 15,
+				"since": "chapter"
+			},
+			"reward": [
+				{
+					"type": "satisfaction_add",
+					"amount": 8
+				}
+			]
+		},
+		{
+			"id": "brauhaus",
+			"description": "Braut 100 Bier für die Händler (50 Gold).",
+			"trigger": {
+				"type": "produced_at_least",
+				"resource": "beer",
+				"amount": 100,
+				"since": "chapter"
+			},
+			"reward": [
+				{
+					"type": "stock_add",
+					"resource": "gold",
+					"amount": 50
+				}
+			]
 		}
 	],
 	"events": [
 		{
-			"id": "grimbald_auftritt",
-			"trigger": { "type": "tick_reached", "tick": 4 },
-			"message": "Vogt Grimbald rückt an — mit Schreibpult, Siegelwachs und einem Blick, der Rabatte verweigert.",
-			"effects": [ { "type": "dialogue", "npc": "steuervogt", "dialogue": "kampagne_steuern" } ]
+			"id": "grimbald",
+			"trigger": {
+				"type": "tick_reached",
+				"tick": 3
+			},
+			"message": "Vogt Grimbald rückt an, mit Schreibpult, Siegelwachs und einem Blick, der Rabatte verweigert.",
+			"effects": [
+				{
+					"type": "dialogue",
+					"npc": "steuervogt",
+					"dialogue": "kampagne_steuern"
+				}
+			]
 		},
 		{
-			"id": "handelsgesandter",
-			"trigger": { "type": "tick_reached", "tick": 95 },
-			"message": "Ein Handelsgesandter zahlt 10 Gold Wegzoll — freiwillig, was alle nervös macht.",
-			"effects": [ { "type": "stock_add", "resource": "gold", "amount": 10 } ]
+			"id": "gesandter",
+			"trigger": {
+				"type": "all",
+				"of": [
+					{
+						"type": "stage_reached",
+						"amount": 1
+					},
+					{
+						"type": "stage_ticks",
+						"amount": 80
+					}
+				]
+			},
+			"message": "Ein Handelsgesandter zahlt 25 Gold Wegzoll. Freiwillig, was alle nervös macht.",
+			"effects": [
+				{
+					"type": "stock_add",
+					"resource": "gold",
+					"amount": 25
+				}
+			]
 		},
 		{
-			"id": "strassenraeuber",
-			"trigger": { "type": "tick_reached", "tick": 140 },
-			"message": "Strassenräuber haben vom Gold gehört — und halten es für herrenlos!",
-			"effects": [ { "type": "wave", "size": 2 } ]
+			"id": "waffenhandel",
+			"trigger": {
+				"type": "all",
+				"of": [
+					{
+						"type": "stage_reached",
+						"amount": 2
+					},
+					{
+						"type": "stage_ticks",
+						"amount": 40
+					}
+				]
+			},
+			"message": "Händler in schwarzen Mänteln fragen in der Schmiede nach Mengenrabatt.",
+			"effects": [
+				{
+					"type": "dialogue",
+					"npc": "schmied",
+					"dialogue": "kap4_waffen"
+				}
+			]
+		},
+		{
+			"id": "raeuber",
+			"trigger": {
+				"type": "all",
+				"of": [
+					{
+						"type": "stage_reached",
+						"amount": 1
+					},
+					{
+						"type": "stage_ticks",
+						"amount": 200
+					}
+				]
+			},
+			"message": "Strassenräuber haben vom Gold gehört und halten es für herrenlos!",
+			"effects": [
+				{
+					"type": "wave",
+					"size": 5,
+					"units": [
+						"raider",
+						"bandit_archer"
+					]
+				}
+			]
+		},
+		{
+			"id": "embargo",
+			"trigger": {
+				"type": "all",
+				"of": [
+					{
+						"type": "stage_reached",
+						"amount": 4
+					},
+					{
+						"type": "stage_ticks",
+						"amount": 60
+					}
+				]
+			},
+			"message": "Die Nachbarstädte sperren die Strassen. Holz wird knapp, die Laune auch.",
+			"effects": [
+				{
+					"type": "satisfaction_add",
+					"amount": -10
+				},
+				{
+					"type": "stock_multiply",
+					"resource": "wood",
+					"factor": 0.7
+				}
+			]
+		},
+		{
+			"id": "pruefung",
+			"trigger": {
+				"type": "all",
+				"of": [
+					{
+						"type": "stage_reached",
+						"amount": 5
+					},
+					{
+						"type": "stage_ticks",
+						"amount": 10
+					}
+				]
+			},
+			"message": "Die Steuerprüfung zählt alles. Auch die Hühner. Auch die Prüfer.",
+			"effects": [
+				{
+					"type": "satisfaction_add",
+					"amount": -12
+				}
+			]
+		},
+		{
+			"id": "ueberfall",
+			"trigger": {
+				"type": "all",
+				"of": [
+					{
+						"type": "stage_reached",
+						"amount": 6
+					},
+					{
+						"type": "stage_ticks",
+						"amount": 150
+					}
+				]
+			},
+			"message": "Ein Überfall auf die Zinstruhe!",
+			"effects": [
+				{
+					"type": "wave",
+					"size": 10,
+					"units": [
+						"swordsman",
+						"raider",
+						"bandit_archer"
+					]
+				}
+			]
+		},
+		{
+			"id": "ueberfall_waffen",
+			"trigger": {
+				"type": "all",
+				"of": [
+					{
+						"type": "stage_reached",
+						"amount": 6
+					},
+					{
+						"type": "stage_ticks",
+						"amount": 170
+					},
+					{
+						"type": "flag",
+						"flag": "waffenhandel"
+					}
+				]
+			},
+			"message": "Die Angreifer tragen Klingen mit dem Stempel Eurer eigenen Schmiede.",
+			"effects": [
+				{
+					"type": "wave",
+					"size": 4,
+					"units": [
+						"swordsman"
+					]
+				}
+			]
 		}
 	],
 	"enemy": {
-		"wave_interval_ticks": 90,
-		"wave_size": 2
+		"keep_repair_ticks": 8,
+		"player_keep_hp": 160,
+		"wave_interval_ticks": 0,
+		"wave_size": 0,
+		"defenders": 4,
+		"keep_hp": 200
 	}
 }

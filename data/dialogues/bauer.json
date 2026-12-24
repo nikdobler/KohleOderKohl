@@ -1,21 +1,107 @@
 {
-	"npc": { "id": "bauer", "display_name": "Bauer Siegfried", "archetype": "schlauer Bauer", "icon": "npc_bauer" },
+	"npc": {
+		"id": "bauer",
+		"display_name": "Bauer Siegfried",
+		"archetype": "schlauer Bauer",
+		"icon": "npc_bauer"
+	},
 	"dialogues": [
 		{
-			"id": "intro", "trigger": { "type": "tick_reached", "tick": 45 }, "once": true, "priority": 4, "start": "start",
-			"nodes": { "start": { "text": "Siegfried, Bauer. Die Adligen nennen mich einfältig. Ich nenne sie 'Herr' und verkaufe ihnen krummes Gemüse zum Preis von geradem. Wer ist jetzt einfältig?" } }
+			"id": "kap1_winter",
+			"trigger": {
+				"type": "scripted"
+			},
+			"once": true,
+			"priority": 9,
+			"start": "start",
+			"nodes": {
+				"start": {
+					"text": "Siegfried hier. Der Boden ist hart wie Balduins Fladenbrot. Bis zum Frühling wächst nichts. Wer jetzt noch auf dem Feld steht, tut es aus Trotz. Schickt meine Leute in den Wald oder an den Steg, und haltet die Rationen im Auge.",
+					"choices": [
+						{
+							"text": "Halbe Rationen, falls es eng wird?",
+							"next": "halb"
+						},
+						{
+							"text": "Wir haben genug.",
+							"next": "genug"
+						}
+					]
+				},
+				"halb": {
+					"text": "Unter «Politik» könnt Ihr das einstellen. Die Leute werden schimpfen. Aber schimpfen kann nur, wer noch lebt. Alte Bauernregel. Sie reimt sich nicht, dafür stimmt sie."
+				},
+				"genug": {
+					"text": "Das hat mein Vetter in Moorheim auch gesagt. Der isst jetzt seine Schuhe. Sagt, die linken seien zarter."
+				}
+			}
 		},
 		{
-			"id": "weizen_knapp", "trigger": { "type": "stock_below", "resource": "wheat", "amount": 3 }, "requires_seen": "intro", "once": false, "cooldown_ticks": 120, "priority": 3, "start": "start",
-			"nodes": { "start": { "text": "Der Weizen ist knapp. Ich sage nur: Mehr Felder, weniger Fahnenmasten. Aber auf mich hört ja keiner — ich rieche zu sehr nach Erfahrung." } }
+			"id": "intro",
+			"trigger": {
+				"type": "tick_reached",
+				"tick": 45
+			},
+			"once": true,
+			"priority": 4,
+			"start": "start",
+			"nodes": {
+				"start": {
+					"text": "Siegfried, Bauer. Die Adligen nennen mich einfältig. Ich nenne sie 'Herr' und verkaufe ihnen krummes Gemüse zum Preis von geradem. Wer ist jetzt einfältig?"
+				}
+			}
 		},
 		{
-			"id": "erntezeit", "trigger": { "type": "season", "season": "autumn" }, "requires_seen": "intro", "once": false, "cooldown_ticks": 1200, "priority": 3, "start": "start",
-			"nodes": { "start": { "text": "Herbst! Jetzt geben die Felder alles — und ich auch. Wer jetzt nicht erntet, kauft im Winter krummes Gemüse. Von mir. Zum Preis von geradem." } }
+			"id": "weizen_knapp",
+			"trigger": {
+				"type": "stock_below",
+				"resource": "wheat",
+				"amount": 3
+			},
+			"requires_seen": "intro",
+			"once": false,
+			"cooldown_ticks": 120,
+			"priority": 3,
+			"start": "start",
+			"nodes": {
+				"start": {
+					"text": "Der Weizen ist knapp. Ich sage nur: Mehr Felder, weniger Fahnenmasten. Aber auf mich hört ja keiner — ich rieche zu sehr nach Erfahrung."
+				}
+			}
 		},
 		{
-			"id": "winterruhe", "trigger": { "type": "season", "season": "winter" }, "requires_seen": "intro", "once": false, "cooldown_ticks": 1200, "priority": 3, "start": "start",
-			"nodes": { "start": { "text": "Der Boden ist hart gefroren — die Felder ruhen, und ich offiziell auch. Hoffentlich habt Ihr den Speicher voll. Meiner ist es. Rein zufällig." } }
+			"id": "erntezeit",
+			"trigger": {
+				"type": "season",
+				"season": "autumn"
+			},
+			"requires_seen": "intro",
+			"once": false,
+			"cooldown_ticks": 1200,
+			"priority": 3,
+			"start": "start",
+			"nodes": {
+				"start": {
+					"text": "Herbst! Jetzt geben die Felder alles — und ich auch. Wer jetzt nicht erntet, kauft im Winter krummes Gemüse. Von mir. Zum Preis von geradem."
+				}
+			}
+		},
+		{
+			"id": "winterruhe",
+			"trigger": {
+				"type": "season",
+				"season": "winter"
+			},
+			"requires_seen": "intro",
+			"once": false,
+			"cooldown_ticks": 1200,
+			"priority": 3,
+			"start": "start",
+			"nodes": {
+				"start": {
+					"text": "Der Boden ist hart gefroren — die Felder ruhen, und ich offiziell auch. Hoffentlich habt Ihr den Speicher voll. Meiner ist es. Rein zufällig."
+				}
+			}
 		}
 	]
 }

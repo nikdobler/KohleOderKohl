@@ -32,6 +32,7 @@ var _game_speed: float = 1.0  # Zeit-Regler: Faktor auf den Haupt-Tick (M-Tagesz
 var _timer: Timer
 var _menu_open := false  # Menue/Geschichte haelt die Zeit an
 var _user_paused := false  # vom Spieler angehalten
+var _flags: Dictionary = {}  # Entscheidungen des Spielers: Merker -> true
 var _tutorial: Tutorial  # laufende Einfuehrung (null = keine)
 
 func _ready() -> void:
@@ -57,9 +58,57 @@ func _start_scenario(scenario_id: String) -> void:
 	_dialogue = DialogueSystem.from_defs(Database.dialogues)
 	_scenario = Scenario.from_def(Database.scenarios.get(scenario_id, {}))
 	_world = WorldMap.new()
-	_world.generate(randi(), MAP_SIZE, MAP_SIZE, Database.biomes)
+	_flags = {}
+	_world.generate(_scenario.start_seed(), MAP_SIZE, MAP_SIZE, Database.biomes)
 	_apply_scenario_start()
+	_apply_scenario_rules()
 	_setup_combat()
+
+## Tempo, Zeitalter und Besetzung des Szenarios (gelten auch nach dem Laden).
+func _apply_scenario_rules() -> void:
+	_economy.work_interval = _scenario.pace("work_interval", 1)
+	_economy.food_interval = _scenario.pace("food_interval", Economy.FOOD_INTERVAL)
+	_dialogue.min_gap = _scenario.pace("dialogue_gap", 0)
+	_dialogue.cast = _scenario.cast()
+	_economy.settler_interval = _scenario.pace("settler_interval", 0)
+	_economy.expectations = _scenario.pace("expectations", 0)
+	_research.duration_factor = _scenario.pace("research_factor", 1)
+	_research.max_epoch = _scenario.epoch()
+	_apply_research_bonuses()
+
+func _apply_research_bonuses() -> void:
+	var bonuses := _research.bonuses()
+	_economy.production_bonus = bonuses["production"]
+	_economy.housing_bonus = bonuses["housing"]
+	_economy.tax_factor = bonuses["tax"]
+
+## Kapitel auf der Siedlung des vorigen Kapitels beginnen. Liegt ein
+## Zeitalter dazwischen, bleiben die Mauern, nicht aber die Soldaten.
+func _continue_settlement(state: Dictionary, scenario_id: String) -> void:
+	_apply_game_state(state)
+	var soldiers: Array = _combat.units.filter(func(u: CombatSystem.Unit) -> bool:
+		return u.faction == CombatSystem.FACTION_PLAYER)
+	_scenario = Scenario.from_def(Database.scenarios.get(scenario_id, {}))
+	_scenario.start_tick = _economy.tick_count
+	_scenario.stage_start_tick = _economy.tick_count
+	for id in _economy.produced:
+		_scenario.start_produced[String(id)] = _economy.produced[id]
+	_scenario.stage_start_produced = _scenario.start_produced.duplicate()
+	_economy.season_offset = posmod(Calendar.season_start_tick(_scenario.start_season())
+		- _economy.tick_count, Calendar.SEASON_TICKS * Calendar.SEASONS.size())
+	_economy.settlement_type = _scenario.start_settlement_type()
+	# Zwischen den Kapiteln vergehen Jahre: Es bleibt, was in die Speicher passt.
+	var planned := _scenario.start_stock()
+	for resource_id in _economy.stock:
+		_economy.stock[resource_id] = mini(_economy.stock[resource_id], maxi(100, 2 * int(planned.get(resource_id, 0))))
+	if _scenario.new_age():
+		_economy.satisfaction = Economy.SATISFACTION_START
+		soldiers.clear()
+	_economy.reserved_population = soldiers.size()
+	_apply_scenario_rules()
+	_setup_combat()
+	for soldier: CombatSystem.Unit in soldiers:
+		_spawn_soldier(soldier.type_id)
 
 ## Luxusgueter aus resources.json ("luxury_mood") fuer die Economy.
 func _luxury_defs() -> Dictionary:
@@ -83,8 +132,11 @@ func _on_campaign_chapter_selected(chapter_id: String) -> void:
 	var chapter := _campaign.chapter(chapter_id)
 	if chapter.is_empty() or not _campaign.is_unlocked(chapter_id):
 		return
-	_campaign_chapter = chapter_id
+	var carried := _campaign.snapshot(chapter_id)
 	_start_scenario(String(chapter.get("scenario", "")))
+	if not carried.is_empty():
+		_continue_settlement(carried, String(chapter.get("scenario", "")))
+	_campaign_chapter = chapter_id  # erst jetzt: der alte Stand traegt noch das vorige Kapitel
 	EventBus.game_loaded.emit()
 	EventBus.dialogue_ended.emit()
 	if chapter_id == String(Database.tutorial.get("chapter", "")):
@@ -131,7 +183,7 @@ func _setup_combat() -> void:
 	var enemy_keep_cell := _world.nearest_free_cell(
 		player_keep_cell + Vector2i(int(offset[0]), int(offset[1])))
 	_combat.setup(Database.units,
-		{"cell": player_keep_cell, "hp": int(Database.get_building_def(&"keep").get("hp", 100))},
+		{"cell": player_keep_cell, "hp": int(enemy_cfg.get("player_keep_hp", Database.get_building_def(&"keep").get("hp", 100)))},
 		{"cell": enemy_keep_cell, "hp": int(enemy_cfg.get("keep_hp", 100))},
 		enemy_cfg, randi())
 	# Wachsendes Gitter (M-Unendlich): startet ueber beiden Bergfrieden und
@@ -186,6 +238,7 @@ func _apply_scenario_start() -> void:
 		building.set_workers(int(entries[i]["workers"]))
 		building.cell = slots[i] if i < slots.size() else Vector2i.ZERO
 		_economy.add_building(building)
+	_economy.population = _scenario.start_population()
 	for tech_id in _scenario.start_researched():
 		_research.grant(tech_id)
 
@@ -227,6 +280,8 @@ func _on_tick() -> void:
 	for resource_id in _economy.tick():
 		EventBus.stock_changed.emit(resource_id, _economy.get_stock(resource_id))
 	EventBus.satisfaction_changed.emit(_economy.satisfaction)
+	if _economy.settler_interval > 0:
+		_emit_housing()
 	_season_tick()
 	_daytime_tick()
 	_research_tick()
@@ -295,25 +350,43 @@ func _season_message(season: StringName) -> String:
 ## Daten-Regeln; "wave" loest Angriffswellen aus, "dialogue" laesst einen
 ## Charakter skriptgesteuert auftreten — M12/M14).
 func _scenario_tick() -> void:
-	for event in _scenario.pending_events(_game_snapshot()):
-		for resource_id in Scenario.apply_effects(event.get("effects", []), _economy):
-			EventBus.stock_changed.emit(resource_id, _economy.get_stock(resource_id))
-		_apply_controller_effects(event.get("effects", []))
-		EventBus.satisfaction_changed.emit(_economy.satisfaction)
+	for event in _scenario.pending_events(_scenario_snapshot()):
+		_apply_effects(event.get("effects", []))
 		EventBus.scenario_event.emit(String(event.get("message", "")))
 	_quest_tick()
-	if _scenario.check_goal(_game_snapshot()):
-		EventBus.scenario_event.emit("Ziel erreicht: %s" % _scenario.goal_description())
-		EventBus.scenario_state_changed.emit(_scenario_info())
-		if _campaign_chapter != "":
-			_complete_campaign_chapter()
+	if _dialogue.is_active():
+		return  # erst antworten, dann abrechnen
+	var goal := _scenario.finish_goal(_scenario_snapshot())
+	if goal.is_empty():
+		return
+	EventBus.scenario_event.emit("Ziel erreicht: %s" % goal.get("description", ""))
+	_apply_effects(goal.get("reward", []))
+	if _scenario.completed and _campaign_chapter != "":
+		_complete_campaign_chapter()
+
+## Folgen aus Ereignissen, Auftraegen, Zielen und Antworten.
+func _apply_effects(effects: Array) -> void:
+	for resource_id in Scenario.apply_effects(effects, _economy):
+		EventBus.stock_changed.emit(resource_id, _economy.get_stock(resource_id))
+	_apply_controller_effects(effects)
+	EventBus.satisfaction_changed.emit(_economy.satisfaction)
 
 ## Effekt-Typen, die Modelle ausserhalb der Wirtschaft brauchen.
 func _apply_controller_effects(effects: Array) -> void:
 	for effect in effects:
 		match String(effect.get("type", "")):
 			"wave":
-				_combat.force_wave(int(effect.get("size", 1)))
+				_combat.force_wave(int(effect.get("size", 1)), effect.get("units", []))
+				EventBus.combat_event.emit("Angriffswelle! %d Feinde im Anmarsch." % int(effect.get("size", 1)))
+			"flag":
+				_flags[String(effect["flag"])] = true
+			"units":
+				for i in int(effect.get("amount", 1)):
+					_spawn_soldier(StringName(effect["unit"]))
+				_economy.population += int(effect.get("amount", 1))
+				_sync_population()
+			"desert":
+				_combat.desert(int(effect.get("amount", 1)))
 			"dialogue":
 				_force_dialogue(String(effect.get("npc", "")), String(effect.get("dialogue", "")))
 
@@ -325,13 +398,11 @@ func _force_dialogue(npc_id: String, dialogue_id: String) -> void:
 
 ## Abgeschlossene Auftraege (Side-Quests, M14): Belohnung anwenden + melden.
 func _quest_tick() -> void:
-	var done := _scenario.pending_quests(_game_snapshot())
+	var done := _scenario.pending_quests(_scenario_snapshot())
 	if done.is_empty():
 		return
 	for quest in done:
-		for resource_id in Scenario.apply_effects(quest.get("reward", []), _economy):
-			EventBus.stock_changed.emit(resource_id, _economy.get_stock(resource_id))
-		EventBus.satisfaction_changed.emit(_economy.satisfaction)
+		_apply_effects(quest.get("reward", []))
 		EventBus.scenario_event.emit("Auftrag erledigt: %s" % String(quest.get("description", "")))
 	EventBus.quest_state_changed.emit(_scenario.quest_states())
 
@@ -340,17 +411,25 @@ func _quest_tick() -> void:
 func _complete_campaign_chapter() -> void:
 	var chapter := _campaign.chapter(_campaign_chapter)
 	_campaign.complete(_campaign_chapter)
+	var next := _campaign.next_chapter_id(_campaign_chapter)
+	if next != "":
+		_campaign.store_snapshot(next, _game_state())
 	SaveManager.save_game(_campaign.to_dict(), campaign_save_path)
 	EventBus.campaign_state_changed.emit(_campaign.overview())
-	EventBus.story_shown.emit(String(chapter.get("title", "")), String(chapter.get("outro", "")),
-		_campaign.next_chapter_id(_campaign_chapter) != "")
+	EventBus.story_shown.emit(String(chapter.get("title", "")), 
+		_campaign.outro(_campaign_chapter, _scenario_snapshot()), next != "")
 
 func _scenario_info() -> Dictionary:
 	return {
 		"display_name": _scenario.display_name(),
 		"goal": _scenario.goal_description(),
 		"completed": _scenario.completed,
-		"progress": _scenario.goal_progress(_game_snapshot()),
+		"progress": _scenario.goal_progress(_scenario_snapshot()),
+		"stage": _scenario.stage + 1,
+		"stages": _scenario.goals().size(),
+		"epoch": _scenario.epoch_name(),
+		"chapter": _campaign_chapter,
+		"research_factor": _research.duration_factor,
 	}
 
 ## Prueft die Dialog-Trigger gegen den aktuellen Spielzustand.
@@ -363,11 +442,23 @@ func _check_dialogues() -> void:
 
 ## Weiterschalten bzw. Antwort waehlen; leeres Ergebnis == Dialog beendet.
 func _on_dialogue_advance(choice_index: int) -> void:
+	var choice := _dialogue.choice(choice_index)
+	if not _choice_allowed(choice):
+		return
+	_apply_effects(choice.get("effects", []))
 	var result := _dialogue.advance(choice_index)
 	if result.is_empty():
 		EventBus.dialogue_ended.emit()
 	else:
 		EventBus.dialogue_node_changed.emit(result["npc"], result["node"])
+
+## Manche Antworten muss man sich leisten koennen ("requires").
+func _choice_allowed(choice: Dictionary) -> bool:
+	return not choice.has("requires") or TriggerEval.met(choice["requires"], _game_snapshot())
+
+## Schnappschuss mit Zaehlern ab Kapitelbeginn.
+func _scenario_snapshot() -> Dictionary:
+	return _scenario.local_state(_game_snapshot())
 
 ## Neutraler Zustands-Schnappschuss fuer die Trigger-Auswertung
 ## (String-Schluessel, damit das Dialogsystem JSON-kompatibel bleibt).
@@ -384,14 +475,22 @@ func _game_snapshot() -> Dictionary:
 		var def_id := String(building.def_id)
 		buildings[def_id] = int(buildings.get(def_id, 0)) + 1
 		workers[def_id] = int(workers.get(def_id, 0)) + building.workers
+	var produced: Dictionary = {}
+	for key in _economy.produced:
+		produced[String(key)] = int(_economy.produced[key])
 	return {
 		"tick": _economy.tick_count,
+		"produced": produced,
 		"stock": stock,
 		"satisfaction": _economy.satisfaction,
 		"researched": researched,
 		"combat_status": String(_combat.status),
 		"buildings": buildings,
 		"workers": workers,
+		"population": _economy.residents(),
+		"soldiers": _combat.player_unit_count(),
+		"attackers": _combat.attacker_count(),
+		"flags": _flags,
 		"season": String(Calendar.season(_economy.season_tick())),
 	}
 
@@ -465,7 +564,7 @@ func _on_recruit(unit_type: StringName) -> void:
 		EventBus.combat_event.emit("Dieser Kriegertyp ist noch nicht verfügbar.")
 		return
 	if _economy.free_housing() <= 0:
-		EventBus.combat_event.emit("Kein Wohnraum für weitere Soldaten.")
+		EventBus.combat_event.emit("Niemand ist frei. Baut Häuser oder zieht Arbeiter ab.")
 		return
 	var cost := _typed_cost(Database.get_unit_def(unit_type).get("cost", {}))
 	for res in cost:
@@ -475,12 +574,15 @@ func _on_recruit(unit_type: StringName) -> void:
 	for res in cost:
 		_economy.stock[res] = _economy.get_stock(res) - cost[res]
 		EventBus.stock_changed.emit(res, _economy.get_stock(res))
+	_spawn_soldier(unit_type)
+	_sync_population()
+	EventBus.combat_state_changed.emit(_combat.snapshot())
+
+func _spawn_soldier(unit_type: StringName) -> void:
 	var keep_cell: Vector2i = _combat.keeps[CombatSystem.FACTION_PLAYER]["cell"]
 	var spawn_cell := _world.nearest_free_cell(keep_cell + Vector2i(1, 1))
 	_combat.add_unit(unit_type, CombatSystem.FACTION_PLAYER, spawn_cell,
 		_combat.player_stance, keep_cell)
-	_sync_population()
-	EventBus.combat_state_changed.emit(_combat.snapshot())
 
 ## Rekrutierbare Kriegertypen (M12): hat Kosten (= Spieler-Einheit) und die
 ## noetige FE ("requires_tech") ist erforscht.
@@ -500,12 +602,17 @@ func _on_stance_toggle() -> void:
 	_combat.toggle_player_stance()
 	EventBus.combat_state_changed.emit(_combat.snapshot())
 
+func _emit_housing() -> void:
+	EventBus.housing_changed.emit(_economy.residents(), _economy.housing_capacity(), _economy.free_housing())
+
 ## Soldaten belegen Wohnraum; Gefallene geben ihn frei (tot ist tot).
 func _sync_population() -> void:
 	var count := _combat.player_unit_count()
 	if count != _economy.reserved_population:
+		if count < _economy.reserved_population:
+			_economy.population -= _economy.reserved_population - count
 		_economy.reserved_population = count
-		EventBus.housing_changed.emit(_economy.assigned_workers() + count, _economy.housing_capacity())
+		_emit_housing()
 
 ## JSON-Kosten -> typisiert (StringName -> int).
 func _typed_cost(raw: Dictionary) -> Dictionary:
@@ -520,8 +627,7 @@ func _on_worker_change(def_id: StringName, delta: int) -> void:
 	if not _economy.try_change_workers(def_id, delta):
 		return
 	EventBus.building_state_changed.emit(def_id, _economy.workers_of(def_id), _economy.max_workers_of(def_id))
-	EventBus.housing_changed.emit(
-		_economy.assigned_workers() + _economy.reserved_population, _economy.housing_capacity())
+	_emit_housing()
 	_emit_workforce()
 	_check_tutorial()
 
@@ -563,6 +669,8 @@ func _apply_unlocks(result: Dictionary) -> void:
 		EventBus.stock_changed.emit(resource_id, _economy.get_stock(resource_id))
 	if not result["unlocked_buildings"].is_empty():
 		EventBus.build_options_changed.emit(_build_options())
+	_apply_research_bonuses()
+	_emit_housing()
 	_refresh_ranged_structures()  # z. B. Bogenschiessen ruestet Tuerme nach
 
 ## Baubare Gebaeude fuers Menue: hat Platzierungsregeln und ist erforscht.
@@ -610,8 +718,7 @@ func _on_build(def_id: StringName, cell: Vector2i) -> void:
 	if building.max_workers > 0:
 		EventBus.building_state_changed.emit(def_id, _economy.workers_of(def_id), _economy.max_workers_of(def_id))
 	if building.housing_capacity > 0:
-		EventBus.housing_changed.emit(
-			_economy.assigned_workers() + _economy.reserved_population, _economy.housing_capacity())
+		_emit_housing()
 	EventBus.buildings_changed.emit(_building_list())
 	_emit_market_state()
 	_emit_workforce()
@@ -660,8 +767,7 @@ func _on_demolish(cell: Vector2i) -> void:
 	# Letztes Gebaeude eines Typs weg -> 0/0 melden, HUD entfernt die Zeile.
 	if building.max_workers > 0 and _economy.max_workers_of(building.def_id) == 0:
 		EventBus.building_state_changed.emit(building.def_id, 0, 0)
-	EventBus.housing_changed.emit(
-		_economy.assigned_workers() + _economy.reserved_population, _economy.housing_capacity())
+	_emit_housing()
 	EventBus.buildings_changed.emit(_building_list())
 	_emit_market_state()
 	_emit_workforce()
@@ -680,7 +786,7 @@ func _can_demolish(cell: Vector2i) -> Dictionary:
 	if building.def_id == &"keep":
 		return {"ok": false, "reason": "Der Bergfried bleibt stehen."}
 	if building.housing_capacity > 0 \
-			and _economy.reserved_population > _economy.housing_capacity() - building.housing_capacity:
+			and _economy.reserved_population > _economy.housing_capacity() - _economy.housing_of(building):
 		return {"ok": false, "reason": "Zu wenig Wohnraum für die Soldaten."}
 	return {"ok": true, "reason": ""}
 
@@ -737,7 +843,12 @@ func _emit_market_state() -> void:
 
 ## Spielstand speichern (Wirtschaft + Forschung + Welt + Kampf -> SaveManager).
 func _on_save() -> void:
-	GameState.data = {
+	GameState.data = _game_state()
+	if SaveManager.save_game(GameState.to_dict()) == OK:
+		EventBus.game_saved.emit()
+
+func _game_state() -> Dictionary:
+	return {
 		"economy": _economy.to_dict(),
 		"research": _research.to_dict(),
 		"world": _world.to_dict(),
@@ -747,29 +858,38 @@ func _on_save() -> void:
 		"scenario_id": String(_scenario._def.get("id", DEFAULT_SCENARIO)),
 		"campaign_chapter": _campaign_chapter,
 		"game_speed": _game_speed,
+		"flags": _flags.duplicate(),
 	}
-	if SaveManager.save_game(GameState.to_dict()) == OK:
-		EventBus.game_saved.emit()
 
 ## Spielstand laden und Wirtschaft/Forschung/Welt/Kampf wiederherstellen.
 func _on_load() -> void:
 	_tutorial = null
 	_user_paused = false
 	GameState.from_dict(SaveManager.load_game())
+	_apply_game_state(GameState.data)
+	_sync_population()
+	# Erst game_loaded (UI raeumt alte dynamische Zeilen weg), dann Vollzustand.
+	# Ein laufender Dialog endet beim Laden (wird nicht mitgespeichert).
+	EventBus.game_loaded.emit()
+	EventBus.dialogue_ended.emit()
+	_emit_full_state()
+
+## Stellt alle Modelle aus einem Spielzustand wieder her.
+func _apply_game_state(state: Dictionary) -> void:
 	# Szenario-Definition zuerst (M12: Spielstand merkt sich das Szenario).
-	var scenario_id: String = GameState.data.get("scenario_id", DEFAULT_SCENARIO)
+	var scenario_id: String = state.get("scenario_id", DEFAULT_SCENARIO)
 	_scenario = Scenario.from_def(Database.scenarios.get(scenario_id, {}))
-	_campaign_chapter = String(GameState.data.get("campaign_chapter", ""))
-	_game_speed = float(GameState.data.get("game_speed", 1.0))
+	_campaign_chapter = String(state.get("campaign_chapter", ""))
+	_game_speed = float(state.get("game_speed", 1.0))
 	_apply_game_speed()
-	var economy_data: Dictionary = GameState.data.get("economy", {})
+	var economy_data: Dictionary = state.get("economy", {})
 	if not economy_data.is_empty():
 		_economy.from_dict(economy_data)
-	_research.from_dict(GameState.data.get("research", {}))
-	var world_data: Dictionary = GameState.data.get("world", {})
+	_research.from_dict(state.get("research", {}))
+	var world_data: Dictionary = state.get("world", {})
 	if not world_data.is_empty():
 		_world.from_dict(world_data, Database.biomes)
-	var combat_data: Dictionary = GameState.data.get("combat", {})
+	var combat_data: Dictionary = state.get("combat", {})
 	var enemy_cfg: Dictionary = Database.enemy.duplicate(true)
 	enemy_cfg.merge(_scenario.enemy_override(), true)
 	if combat_data.is_empty():
@@ -780,14 +900,10 @@ func _on_load() -> void:
 		var start := Rect2i(_world.building_slots(1)[0], Vector2i.ONE)
 		_combat.setup_grid_map(_world, start)
 		_combat.from_dict(combat_data, Database.units, enemy_cfg)
-	_dialogue.from_dict(GameState.data.get("dialogues", {}))
-	_scenario.from_dict(GameState.data.get("scenario", {}))
-	_sync_population()
-	# Erst game_loaded (UI raeumt alte dynamische Zeilen weg), dann Vollzustand.
-	# Ein laufender Dialog endet beim Laden (wird nicht mitgespeichert).
-	EventBus.game_loaded.emit()
-	EventBus.dialogue_ended.emit()
-	_emit_full_state()
+	_dialogue.from_dict(state.get("dialogues", {}))
+	_scenario.from_dict(state.get("scenario", {}))
+	_flags = state.get("flags", {}).duplicate()
+	_apply_scenario_rules()
 
 ## Gebaeudeliste der Siedlung fuer die Welt-Darstellung (Typ + Zelle).
 func _building_list() -> Array:
@@ -816,8 +932,7 @@ func _emit_full_state() -> void:
 		var typed := StringName(resource_id)
 		if _research.is_resource_unlocked(typed):
 			EventBus.stock_changed.emit(typed, _economy.get_stock(typed))
-	EventBus.housing_changed.emit(
-		_economy.assigned_workers() + _economy.reserved_population, _economy.housing_capacity())
+	_emit_housing()
 	EventBus.satisfaction_changed.emit(_economy.satisfaction)
 	_last_season = Calendar.season(_economy.season_tick())
 	EventBus.season_changed.emit(_last_season, Calendar.display(_economy.season_tick()))

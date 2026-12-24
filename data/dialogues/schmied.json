@@ -1,19 +1,145 @@
 {
-	"npc": { "id": "schmied", "display_name": "Schmied Eisenbart", "archetype": "wortkarger Schmied", "icon": "npc_schmied" },
+	"npc": {
+		"id": "schmied",
+		"display_name": "Schmied Eisenbart",
+		"archetype": "wortkarger Schmied",
+		"icon": "npc_schmied"
+	},
 	"dialogues": [
 		{
-			"id": "intro", "trigger": { "type": "tech_researched", "tech": "smithing" }, "once": true, "priority": 4, "start": "start",
+			"id": "kap4_waffen",
+			"trigger": {
+				"type": "scripted"
+			},
+			"once": true,
+			"priority": 9,
+			"start": "start",
 			"nodes": {
-				"start": { "text": "Eisenbart. Schmied. Ihr wollt Waffen? Gutes Eisen, gutes Feuer, wenig Gerede. Mehr braucht es nicht.", "choices": [
-					{ "text": "Wie viele Waffen schafft Ihr am Tag?", "next": "menge" },
-					{ "text": "Redet Ihr immer so wenig?", "next": "wenig" } ] },
-				"menge": { "text": "Genug. Wenn das Eisen reicht. Sorgt für die Mine, ich sorge für den Rest." },
-				"wenig": { "text": "Ja." }
+				"start": {
+					"text": "Eisenbart der Neunte. Vor der Schmiede stehen Händler in schwarzen Mänteln. Sie zahlen hundertfünfzig Gold für alles, was wir diesen Monat schmieden. Sie wollen nicht sagen, für wen. Sie haben es dreimal ungefragt nicht gesagt.",
+					"choices": [
+						{
+							"text": "Verkaufen. Gold ist Gold.",
+							"next": "ja",
+							"effects": [
+								{
+									"type": "stock_add",
+									"resource": "gold",
+									"amount": 150
+								},
+								{
+									"type": "flag",
+									"flag": "waffenhandel"
+								}
+							]
+						},
+						{
+							"text": "Unsere Klingen bleiben in Nebelfurt.",
+							"next": "nein",
+							"effects": [
+								{
+									"type": "satisfaction_add",
+									"amount": 6
+								},
+								{
+									"type": "stock_add",
+									"resource": "weapons",
+									"amount": 5
+								},
+								{
+									"type": "flag",
+									"flag": "kein_waffenhandel"
+								}
+							]
+						}
+					]
+				},
+				"ja": {
+					"text": "Bar bezahlt. Schwere Münzen, frisch geprägt. Ich habe unseren Stempel in jede Klinge geschlagen, Ehre dem Handwerk. Jetzt, wo ich darüber nachdenke, war das vielleicht nicht klug."
+				},
+				"nein": {
+					"text": "Gut. Ich hätte es gemacht, aber ich hätte schlecht geschlafen. Hier sind fünf Klingen, die ich schon beiseitegelegt hatte. Für den Fall, dass Ihr Ja sagt. Oder Nein. Ich bin gern vorbereitet."
+				}
 			}
 		},
 		{
-			"id": "eisen_knapp", "trigger": { "type": "stock_below", "resource": "iron", "amount": 2 }, "requires_seen": "intro", "once": false, "cooldown_ticks": 150, "priority": 3, "start": "start",
-			"nodes": { "start": { "text": "Kein Eisen. Hammer kalt. Schmied unglücklich. Drei Sätze — mehr Drama kriegt Ihr von mir nicht." } }
+			"id": "kap3_eisen",
+			"trigger": {
+				"type": "scripted"
+			},
+			"once": true,
+			"priority": 9,
+			"start": "start",
+			"nodes": {
+				"start": {
+					"text": "Eisenbart. Der Name war zuerst da, dann der Beruf, dann der Bart. Bronze könnt Ihr vergessen. Eisen, das ist wie Bronze, nur mit Meinung. Bringt mir Erz und Holz, und ich mache Euch Klingen, die sogar Ritter Kunz richtig herum hält.",
+					"choices": [
+						{
+							"text": "Was braucht Ihr genau?",
+							"next": "bedarf"
+						},
+						{
+							"text": "Beeilt Euch.",
+							"next": "eile"
+						}
+					]
+				},
+				"bedarf": {
+					"text": "Schmiedekunst erforschen, Schmiede bauen, zwei Leute an den Amboss. Je Klinge zwei Eisen und ein Holz. Und niemand fasst meinen kleinen Hammer an. Der grosse ist mir egal."
+				},
+				"eile": {
+					"text": "Eisen kennt keine Eile. Eisen kennt heiss und kalt. Ihr klingt gerade nach kalt."
+				}
+			}
+		},
+		{
+			"id": "intro",
+			"trigger": {
+				"type": "tech_researched",
+				"tech": "smithing"
+			},
+			"once": true,
+			"priority": 4,
+			"start": "start",
+			"nodes": {
+				"start": {
+					"text": "Eisenbart. Schmied. Ihr wollt Waffen? Gutes Eisen, gutes Feuer, wenig Gerede. Mehr braucht es nicht.",
+					"choices": [
+						{
+							"text": "Wie viele Waffen schafft Ihr am Tag?",
+							"next": "menge"
+						},
+						{
+							"text": "Redet Ihr immer so wenig?",
+							"next": "wenig"
+						}
+					]
+				},
+				"menge": {
+					"text": "Genug. Wenn das Eisen reicht. Sorgt für die Mine, ich sorge für den Rest."
+				},
+				"wenig": {
+					"text": "Ja."
+				}
+			}
+		},
+		{
+			"id": "eisen_knapp",
+			"trigger": {
+				"type": "stock_below",
+				"resource": "iron",
+				"amount": 2
+			},
+			"requires_seen": "intro",
+			"once": false,
+			"cooldown_ticks": 150,
+			"priority": 3,
+			"start": "start",
+			"nodes": {
+				"start": {
+					"text": "Kein Eisen. Hammer kalt. Schmied unglücklich. Drei Sätze — mehr Drama kriegt Ihr von mir nicht."
+				}
+			}
 		}
 	]
 }

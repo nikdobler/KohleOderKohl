@@ -1,29 +1,131 @@
 {
-	"npc": { "id": "ritter", "display_name": "Ritter Kunz von Prahlfels", "archetype": "grosssprecherischer Ritter", "icon": "npc_ritter" },
+	"npc": {
+		"id": "ritter",
+		"display_name": "Ritter Kunz von Prahlfels",
+		"archetype": "grosssprecherischer Ritter",
+		"icon": "npc_ritter"
+	},
 	"dialogues": [
 		{
-			"id": "kampagne_wache", "trigger": { "type": "scripted" }, "once": true, "priority": 9, "start": "start",
+			"id": "kap8_kunz",
+			"trigger": {
+				"type": "scripted"
+			},
+			"once": true,
+			"priority": 9,
+			"start": "start",
 			"nodes": {
-				"start": { "text": "Kunz von Prahlfels, zu Euren Diensten! Die Krone schickt mich — freiwillig, versteht sich. Zur Lage: Diese «Räuber» führen neue Klingen und alte Befehle. Bezahlt werden sie aus einer Schatulle mit schwarzem Siegel. Dreihundert Züge, sagt mein Kundschafter. Dann geht ihnen der Sold aus.", "choices": [
-					{ "text": "Dreihundert Züge? Dann bauen wir Mauern.", "next": "mauern" },
-					{ "text": "Und wo werdet Ihr stehen, Ritter?", "next": "vorne" } ] },
-				"mauern": { "text": "Kluger Zug! Mauern sind wie Rüstungen für Städte — und ich weiss viel über Rüstungen, meine hat vierzehn Schnallen. Baut auch einen Turm. Von Türmen aus sehen selbst Niederlagen ordentlich aus." },
-				"vorne": { "text": "Vorne! Immer vorne! Wobei «vorne» taktisch flexibel ist. Beim Buffet zum Beispiel bin ich stets vorne, und das ist erwiesenermassen die gefährlichste Stelle des Lagers." }
+				"start": {
+					"text": "Kunz von Prahlfels, der Zwölfte! Alle Kunze standen in Nebelfurt immer vorne, das ist aktenkundig, wir haben die Akten selbst geschrieben. Vierzig Bewaffnete, dann ziehen wir los. Und diesmal gehe ich wirklich vorne. Es hat mich noch nie jemand beim Wort genommen.",
+					"choices": [
+						{
+							"text": "Dann nehme ich Euch beim Wort.",
+							"next": "wort",
+							"effects": [
+								{
+									"type": "units",
+									"unit": "knight",
+									"amount": 1
+								}
+							]
+						},
+						{
+							"text": "Bleibt lieber bei den Kanonen.",
+							"next": "kanonen",
+							"effects": [
+								{
+									"type": "units",
+									"unit": "cannoneer",
+									"amount": 1
+								}
+							]
+						}
+					]
+				},
+				"wort": {
+					"text": "Oh. Gut. Hervorragend. Ich ziehe nur rasch die Rüstung an. Vierzehn Schnallen. Das kann dauern. Nein. Nein, ich bin fertig. Ich war schon fertig."
+				},
+				"kanonen": {
+					"text": "Eine reife Entscheidung! Kanonen brauchen Aufsicht. Man steht hinten, es knallt vorne. Meine Ahnen haben dreitausend Jahre auf diese Waffe gewartet."
+				}
 			}
 		},
 		{
-			"id": "intro", "trigger": { "type": "tick_reached", "tick": 60 }, "once": true, "priority": 4, "start": "start",
+			"id": "kampagne_wache",
+			"trigger": {
+				"type": "scripted"
+			},
+			"once": true,
+			"priority": 9,
+			"start": "start",
 			"nodes": {
-				"start": { "text": "Kunz von Prahlfels, Bezwinger von elf Turnieren! Nun ja — Teilnehmer von elf Turnieren. Bezwungen habe ich hauptsächlich das Buffet.", "choices": [
-					{ "text": "Wir brauchen Kämpfer, keine Esser.", "next": "kaempfer" },
-					{ "text": "Erzählt vom grössten Sieg.", "next": "sieg" } ] },
-				"kaempfer": { "text": "Ich kann beides! Nacheinander. Erst das Buffet, dann der Feind. Ein Ritter kämpft nie auf leeren Magen — das steht so im Kodex. Ganz hinten." },
-				"sieg": { "text": "Drei Räuber! Oder waren es Rehe? Es war neblig. Jedenfalls sind sie geflohen, und das zählt." }
+				"start": {
+					"text": "Kunz von Prahlfels, zu Euren Diensten! Schon mein Urahn stand in Nebelfurt an vorderster Front, sagt die Familienüberlieferung. Zur Lage: Jenseits der Furt sitzt eine Bande in einer eigenen Burg. Neue Klingen, alte Befehle, schwarzes Siegel auf der Soldkiste.",
+					"choices": [
+						{
+							"text": "Dann bauen wir Mauern.",
+							"next": "mauern"
+						},
+						{
+							"text": "Und wo werdet Ihr stehen, Ritter?",
+							"next": "vorne"
+						}
+					]
+				},
+				"mauern": {
+					"text": "Kluger Zug! Mauern sind wie Rüstungen für Städte, und ich weiss viel über Rüstungen, meine hat vierzehn Schnallen. Vergesst das Tor nicht. Mein Onkel hat einmal eine Burg ohne Tor gebaut. Sehr sicher. Sehr hungrig."
+				},
+				"vorne": {
+					"text": "Vorne! Immer vorne! Wobei «vorne» taktisch flexibel ist. Beim Buffet zum Beispiel bin ich stets vorne, und das ist erwiesenermassen die gefährlichste Stelle des Lagers."
+				}
 			}
 		},
 		{
-			"id": "sieg_kommentar", "trigger": { "type": "combat_status", "status": "victory" }, "requires_seen": "intro", "once": true, "priority": 3, "start": "start",
-			"nodes": { "start": { "text": "Der Feind ist besiegt! Genau wie ich es geplant hätte, wäre ich gefragt worden. Ich lasse das in meine Chronik schreiben — Kapitel zwölf: Siege, an denen ich fast beteiligt war." } }
+			"id": "intro",
+			"trigger": {
+				"type": "tick_reached",
+				"tick": 60
+			},
+			"once": true,
+			"priority": 4,
+			"start": "start",
+			"nodes": {
+				"start": {
+					"text": "Kunz von Prahlfels, Bezwinger von elf Turnieren! Nun ja — Teilnehmer von elf Turnieren. Bezwungen habe ich hauptsächlich das Buffet.",
+					"choices": [
+						{
+							"text": "Wir brauchen Kämpfer, keine Esser.",
+							"next": "kaempfer"
+						},
+						{
+							"text": "Erzählt vom grössten Sieg.",
+							"next": "sieg"
+						}
+					]
+				},
+				"kaempfer": {
+					"text": "Ich kann beides! Nacheinander. Erst das Buffet, dann der Feind. Ein Ritter kämpft nie auf leeren Magen — das steht so im Kodex. Ganz hinten."
+				},
+				"sieg": {
+					"text": "Drei Räuber! Oder waren es Rehe? Es war neblig. Jedenfalls sind sie geflohen, und das zählt."
+				}
+			}
+		},
+		{
+			"id": "sieg_kommentar",
+			"trigger": {
+				"type": "combat_status",
+				"status": "victory"
+			},
+			"requires_seen": "intro",
+			"once": true,
+			"priority": 3,
+			"start": "start",
+			"nodes": {
+				"start": {
+					"text": "Der Feind ist besiegt! Genau wie ich es geplant hätte, wäre ich gefragt worden. Ich lasse das in meine Chronik schreiben — Kapitel zwölf: Siege, an denen ich fast beteiligt war."
+				}
+			}
 		}
 	]
 }

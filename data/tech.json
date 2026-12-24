@@ -14,7 +14,8 @@
 			"resources": [
 				"stone"
 			]
-		}
+		},
+		"epoch": 1
 	},
 	"brewing": {
 		"id": "brewing",
@@ -34,7 +35,8 @@
 			"resources": [
 				"beer"
 			]
-		}
+		},
+		"epoch": 1
 	},
 	"fortification": {
 		"id": "fortification",
@@ -54,7 +56,8 @@
 				"gate"
 			],
 			"resources": []
-		}
+		},
+		"epoch": 2
 	},
 	"archery": {
 		"id": "archery",
@@ -70,7 +73,8 @@
 		"unlocks": {
 			"buildings": [],
 			"resources": []
-		}
+		},
+		"epoch": 2
 	},
 	"mining": {
 		"id": "mining",
@@ -92,7 +96,8 @@
 				"iron",
 				"gold"
 			]
-		}
+		},
+		"epoch": 2
 	},
 	"smithing": {
 		"id": "smithing",
@@ -114,7 +119,8 @@
 				"weapons",
 				"armor"
 			]
-		}
+		},
+		"epoch": 2
 	},
 	"goldsmithing": {
 		"id": "goldsmithing",
@@ -134,7 +140,8 @@
 			"resources": [
 				"jewelry"
 			]
-		}
+		},
+		"epoch": 3
 	},
 	"viticulture": {
 		"id": "viticulture",
@@ -154,7 +161,8 @@
 				"grapes",
 				"wine"
 			]
-		}
+		},
+		"epoch": 3
 	},
 	"husbandry": {
 		"id": "husbandry",
@@ -174,7 +182,8 @@
 				"pig",
 				"milk"
 			]
-		}
+		},
+		"epoch": 1
 	},
 	"processing": {
 		"id": "processing",
@@ -196,7 +205,8 @@
 				"meat",
 				"cheese"
 			]
-		}
+		},
+		"epoch": 2
 	},
 	"crossbow": {
 		"id": "crossbow",
@@ -213,7 +223,8 @@
 		"unlocks": {
 			"buildings": [],
 			"resources": []
-		}
+		},
+		"epoch": 3
 	},
 	"cannon": {
 		"id": "cannon",
@@ -229,7 +240,8 @@
 		"unlocks": {
 			"buildings": [],
 			"resources": []
-		}
+		},
+		"epoch": 4
 	},
 	"fishing": {
 		"id": "fishing",
@@ -246,7 +258,8 @@
 			"resources": [
 				"fish"
 			]
-		}
+		},
+		"epoch": 1
 	},
 	"trade": {
 		"id": "trade",
@@ -261,6 +274,281 @@
 				"market"
 			],
 			"resources": []
-		}
+		},
+		"epoch": 2
+	},
+	"irrigation": {
+		"id": "irrigation",
+		"display_name": "Bewässerung",
+		"epoch": 1,
+		"cost": {
+			"wood": 20,
+			"wheat": 20
+		},
+		"duration_ticks": 25,
+		"prerequisites": [],
+		"unlocks": {
+			"buildings": [],
+			"resources": []
+		},
+		"bonuses": [
+			{
+				"type": "production",
+				"buildings": [
+					"wheat_farm"
+				],
+				"factor": 1.25
+			}
+		],
+		"effect_text": "Weizenfelder +25 %"
+	},
+	"bronze_tools": {
+		"id": "bronze_tools",
+		"display_name": "Bronzeguss",
+		"epoch": 1,
+		"cost": {
+			"wood": 25,
+			"stone": 20
+		},
+		"duration_ticks": 30,
+		"prerequisites": [
+			"stonemasonry"
+		],
+		"unlocks": {
+			"buildings": [],
+			"resources": []
+		},
+		"bonuses": [
+			{
+				"type": "production",
+				"buildings": [
+					"woodcutter",
+					"quarry"
+				],
+				"factor": 1.25
+			}
+		],
+		"effect_text": "Holzfäller und Steinbrüche +25 %"
+	},
+	"plough": {
+		"id": "plough",
+		"display_name": "Eisenpflug",
+		"epoch": 2,
+		"cost": {
+			"wood": 30,
+			"iron": 20
+		},
+		"duration_ticks": 30,
+		"prerequisites": [
+			"smithing"
+		],
+		"unlocks": {
+			"buildings": [],
+			"resources": []
+		},
+		"bonuses": [
+			{
+				"type": "production",
+				"buildings": [
+					"wheat_farm",
+					"pig_farm",
+					"dairy_farm"
+				],
+				"factor": 1.25
+			}
+		],
+		"effect_text": "Felder und Viehzucht +25 %"
+	},
+	"roads": {
+		"id": "roads",
+		"display_name": "Strassenbau",
+		"epoch": 2,
+		"cost": {
+			"stone": 60
+		},
+		"duration_ticks": 30,
+		"prerequisites": [
+			"stonemasonry"
+		],
+		"unlocks": {
+			"buildings": [],
+			"resources": []
+		},
+		"bonuses": [
+			{
+				"type": "production",
+				"buildings": [
+					"bakery",
+					"butcher",
+					"cheesery",
+					"brewery"
+				],
+				"factor": 1.2
+			}
+		],
+		"effect_text": "Lebensmittelbetriebe +20 %"
+	},
+	"crop_rotation": {
+		"id": "crop_rotation",
+		"display_name": "Dreifelderwirtschaft",
+		"epoch": 3,
+		"cost": {
+			"wheat": 80,
+			"wood": 40
+		},
+		"duration_ticks": 35,
+		"prerequisites": [
+			"plough"
+		],
+		"unlocks": {
+			"buildings": [],
+			"resources": []
+		},
+		"bonuses": [
+			{
+				"type": "production",
+				"buildings": [
+					"wheat_farm",
+					"vineyard"
+				],
+				"factor": 1.3
+			}
+		],
+		"effect_text": "Felder und Weinberge +30 %"
+	},
+	"watermill": {
+		"id": "watermill",
+		"display_name": "Wassermühle",
+		"epoch": 3,
+		"cost": {
+			"wood": 90,
+			"stone": 60
+		},
+		"duration_ticks": 40,
+		"prerequisites": [
+			"roads"
+		],
+		"unlocks": {
+			"buildings": [],
+			"resources": []
+		},
+		"bonuses": [
+			{
+				"type": "production",
+				"buildings": [
+					"bakery"
+				],
+				"factor": 1.5
+			}
+		],
+		"effect_text": "Bäckereien +50 %"
+	},
+	"guilds": {
+		"id": "guilds",
+		"display_name": "Zunftordnung",
+		"epoch": 3,
+		"cost": {
+			"gold": 60,
+			"beer": 30
+		},
+		"duration_ticks": 40,
+		"prerequisites": [
+			"trade"
+		],
+		"unlocks": {
+			"buildings": [],
+			"resources": []
+		},
+		"bonuses": [
+			{
+				"type": "production",
+				"buildings": [
+					"smithy",
+					"armorer",
+					"jeweler",
+					"brewery",
+					"winery"
+				],
+				"factor": 1.4
+			}
+		],
+		"effect_text": "Handwerksbetriebe +40 %"
+	},
+	"architecture": {
+		"id": "architecture",
+		"display_name": "Baukunst",
+		"epoch": 4,
+		"cost": {
+			"stone": 200,
+			"gold": 80
+		},
+		"duration_ticks": 45,
+		"prerequisites": [
+			"watermill"
+		],
+		"unlocks": {
+			"buildings": [],
+			"resources": []
+		},
+		"bonuses": [
+			{
+				"type": "housing",
+				"amount": 2
+			}
+		],
+		"effect_text": "Zwei Plätze mehr je Wohnhaus"
+	},
+	"banking": {
+		"id": "banking",
+		"display_name": "Bankwesen",
+		"epoch": 4,
+		"cost": {
+			"gold": 150
+		},
+		"duration_ticks": 45,
+		"prerequisites": [
+			"guilds"
+		],
+		"unlocks": {
+			"buildings": [],
+			"resources": []
+		},
+		"bonuses": [
+			{
+				"type": "tax",
+				"factor": 1.5
+			}
+		],
+		"effect_text": "Steuereinnahmen +50 %"
+	},
+	"printing": {
+		"id": "printing",
+		"display_name": "Buchdruck",
+		"epoch": 4,
+		"cost": {
+			"iron": 60,
+			"wine": 30,
+			"gold": 60
+		},
+		"duration_ticks": 50,
+		"prerequisites": [
+			"guilds"
+		],
+		"unlocks": {
+			"buildings": [],
+			"resources": []
+		},
+		"bonuses": [
+			{
+				"type": "production",
+				"buildings": [
+					"quarry",
+					"iron_mine",
+					"gold_mine"
+				],
+				"factor": 1.3
+			}
+		],
+		"effect_text": "Bergwerke und Steinbrüche +30 %"
 	}
 }

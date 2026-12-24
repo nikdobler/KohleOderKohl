@@ -19,6 +19,7 @@ const _TRADE_LOT: int = 5
 const _WIDTH: int = 1240
 
 var stock: Dictionary = {}  # StringName -> int, vom HUD mitgefuehrt
+var research_factor: int = 1  # Tempo des Szenarios, fuer die Daueranzeige
 var _tabs: Dictionary = {}
 var _panel: PanelContainer
 var _scroll: ScrollContainer
@@ -132,6 +133,10 @@ func set_stock(id: StringName, amount: int) -> void:
 	if _affordable_mask() != before:
 		_refresh_costs()
 
+## Antwort im Dialog bezahlbar? (Bedingung "stock_at_least" oder keine.)
+func can_afford(requires: Dictionary) -> bool:
+	return requires.is_empty() or int(stock.get(StringName(requires["resource"]), 0)) >= int(requires["amount"])
+
 func _affordable_mask() -> Array:
 	var mask: Array = []
 	var defs: Dictionary = {"TabBuild": Database.buildings, "TabMilitary": Database.units,
@@ -193,7 +198,7 @@ static func building_tooltip(def: Dictionary) -> String:
 	if int(def.get("housing_capacity", 0)) > 0:
 		lines.append("Wohnraum für %d Leute" % int(def["housing_capacity"]))
 	if def.has("produces"):
-		lines.append("Jeder Arbeiter liefert je Zug: %s" % UiKit.amounts({def["produces"]: def.get("production_per_tick", 0)}))
+		lines.append("Jeder Arbeiter liefert je Arbeitsgang: %s" % UiKit.amounts({def["produces"]: def.get("production_per_tick", 0)}))
 	if def.has("consumes"):
 		lines.append("Verbraucht dafür: %s" % UiKit.amounts(def["consumes"]))
 	if int(def.get("max_workers", 0)) > 0:
@@ -295,6 +300,8 @@ func _tech_row(id: StringName, status: StringName) -> Control:
 	for unit in Database.units:
 		if String(Database.units[unit].get("requires_tech", "")) == String(id):
 			unlocks.append(Database.units[unit].get("display_name", unit))
+	if def.has("effect_text"):
+		unlocks.append(def["effect_text"])
 	column.add_child(UiKit.text(", ".join(unlocks), 18, UiKit.INK_SOFT))
 	line.add_child(column)
 	if status == Research.STATUS_RESEARCHED:
@@ -305,7 +312,10 @@ func _tech_row(id: StringName, status: StringName) -> Control:
 			if _tech_status.get(StringName(other)) != Research.STATUS_RESEARCHED:
 				needed.append(Database.get_tech_def(StringName(other)).get("display_name", other))
 		row.modulate = Color(1, 1, 1, 0.72)
-		var hint := UiKit.text("Braucht %s" % ", ".join(needed), 18, UiKit.RED)
+		var reason := "Braucht %s" % ", ".join(needed)
+		if needed.is_empty():
+			reason = "Kommt erst: %s" % Scenario.EPOCHS[int(def.get("epoch", 1)) - 1]
+		var hint := UiKit.text(reason, 18, UiKit.RED)
 		hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		line.add_child(hint)
 	else:
@@ -313,7 +323,7 @@ func _tech_row(id: StringName, status: StringName) -> Control:
 		side.add_theme_constant_override(&"separation", 2)
 		side.add_child(UiKit.cost_row(def.get("cost", {}), stock))
 		var b := UiKit.button("Erforschen", func() -> void: EventBus.research_requested.emit(id),
-			"Kosten: %s\nDauer: %d Züge" % [UiKit.amounts(def.get("cost", {})), int(def.get("duration_ticks", 0))])
+			"Kosten: %s\nDauer: %d Züge" % [UiKit.amounts(def.get("cost", {})), int(def.get("duration_ticks", 0)) * research_factor])
 		b.disabled = status == Research.STATUS_RESEARCHING
 		if b.disabled:
 			b.text = "läuft"

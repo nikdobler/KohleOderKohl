@@ -1,13 +1,72 @@
 {
-	"npc": { "id": "jaeger", "display_name": "Jäger Waldemar", "archetype": "einsilbiger Jäger", "icon": "npc_jaeger" },
+	"npc": {
+		"id": "jaeger",
+		"display_name": "Jäger Waldemar",
+		"archetype": "einsilbiger Jäger",
+		"icon": "npc_jaeger"
+	},
 	"dialogues": [
 		{
-			"id": "intro", "trigger": { "type": "tick_reached", "tick": 75 }, "once": true, "priority": 4, "start": "start",
-			"nodes": { "start": { "text": "Waldemar. Ich lebe im Wald, Ihr fällt ihn. Wir werden noch viel Freude miteinander haben. Lasst die alten Eichen stehen, dann bleibt das Wild — und ich bleibe freundlich. Relativ." } }
+			"id": "kap2_raeuber",
+			"trigger": {
+				"type": "scripted"
+			},
+			"once": true,
+			"priority": 9,
+			"start": "start",
+			"nodes": {
+				"start": {
+					"text": "Waldemar. Ich war auf der Pirsch, und der Wald war voll. Nicht mit Wild. Bewaffnete, ein halbes Dutzend, mit neuen Speeren. Neue Speere, und keiner davon kann sie halten. Wer kauft Trotteln so gutes Zeug?",
+					"choices": [
+						{
+							"text": "Wann greifen sie an?",
+							"next": "wann"
+						},
+						{
+							"text": "Ihr habt gut beobachtet.",
+							"next": "lob"
+						}
+					]
+				},
+				"wann": {
+					"text": "Sobald sie sich geeinigt haben, wo vorne ist. Ich schätze, Euch bleibt noch Zeit für fünf Bewaffnete. Unter «Truppen» könnt Ihr sie anwerben, jeder braucht aber ein Bett."
+				},
+				"lob": {
+					"text": "Ich beobachte seit dreissig Jahren Wildschweine. Räuber sind einfacher. Sie grunzen weniger, sind aber auch weniger klug."
+				}
+			}
 		},
 		{
-			"id": "wald_schwund", "trigger": { "type": "stock_at_least", "resource": "wood", "amount": 150 }, "requires_seen": "intro", "once": true, "priority": 2, "start": "start",
-			"nodes": { "start": { "text": "Hundertfünfzig Stämme im Lager. Ich habe heute ein Reh getroffen, das mich ansah wie einen Vermieter. Denkt an die Aufforstung, Herr. Der Wald vergisst nichts." } }
+			"id": "intro",
+			"trigger": {
+				"type": "tick_reached",
+				"tick": 75
+			},
+			"once": true,
+			"priority": 4,
+			"start": "start",
+			"nodes": {
+				"start": {
+					"text": "Waldemar. Ich lebe im Wald, Ihr fällt ihn. Wir werden noch viel Freude miteinander haben. Lasst die alten Eichen stehen, dann bleibt das Wild — und ich bleibe freundlich. Relativ."
+				}
+			}
+		},
+		{
+			"id": "wald_schwund",
+			"trigger": {
+				"type": "stock_at_least",
+				"resource": "wood",
+				"amount": 150
+			},
+			"requires_seen": "intro",
+			"once": true,
+			"priority": 2,
+			"start": "start",
+			"nodes": {
+				"start": {
+					"text": "Hundertfünfzig Stämme im Lager. Ich habe heute ein Reh getroffen, das mich ansah wie einen Vermieter. Denkt an die Aufforstung, Herr. Der Wald vergisst nichts."
+				}
+			}
 		}
 	]
 }

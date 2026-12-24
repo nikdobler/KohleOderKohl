@@ -1,0 +1,738 @@
+{
+	"id": "kampagne_08_klausel",
+	"display_name": "Klausel neun",
+	"description": "Kein Hof mehr, keine Maske mehr. Die letzte Rechnung wird aufgemacht.",
+	"campaign_only": true,
+	"epoch": 4,
+	"new_age": false,
+	"pace": {
+		"work_interval": 8,
+		"food_interval": 64,
+		"settler_interval": 75,
+		"dialogue_gap": 150,
+		"research_factor": 4,
+		"expectations": 6
+	},
+	"cast": [
+		"ritter",
+		"schmied",
+		"baumeister",
+		"wirtin",
+		"gaukler",
+		"henker",
+		"winzer"
+	],
+	"start": {
+		"seed": 362,
+		"population": 136,
+		"season": "summer",
+		"settlement_type": "renaissance",
+		"stock": {
+			"wood": 360,
+			"stone": 340,
+			"bread": 450,
+			"gold": 300,
+			"iron": 200,
+			"wine": 100,
+			"weapons": 80,
+			"armor": 40,
+			"beer": 100
+		},
+		"researched": [
+			"stonemasonry",
+			"fishing",
+			"irrigation",
+			"bronze_tools",
+			"husbandry",
+			"brewing",
+			"processing",
+			"mining",
+			"smithing",
+			"fortification",
+			"archery",
+			"trade",
+			"plough",
+			"roads",
+			"crop_rotation",
+			"watermill",
+			"guilds",
+			"viticulture",
+			"crossbow",
+			"goldsmithing",
+			"printing",
+			"architecture",
+			"banking"
+		],
+		"buildings": [
+			{
+				"id": "keep",
+				"workers": 0
+			},
+			{
+				"id": "house",
+				"workers": 0
+			},
+			{
+				"id": "house",
+				"workers": 0
+			},
+			{
+				"id": "house",
+				"workers": 0
+			},
+			{
+				"id": "house",
+				"workers": 0
+			},
+			{
+				"id": "house",
+				"workers": 0
+			},
+			{
+				"id": "house",
+				"workers": 0
+			},
+			{
+				"id": "house",
+				"workers": 0
+			},
+			{
+				"id": "house",
+				"workers": 0
+			},
+			{
+				"id": "house",
+				"workers": 0
+			},
+			{
+				"id": "house",
+				"workers": 0
+			},
+			{
+				"id": "house",
+				"workers": 0
+			},
+			{
+				"id": "house",
+				"workers": 0
+			},
+			{
+				"id": "house",
+				"workers": 0
+			},
+			{
+				"id": "house",
+				"workers": 0
+			},
+			{
+				"id": "house",
+				"workers": 0
+			},
+			{
+				"id": "house",
+				"workers": 0
+			},
+			{
+				"id": "house",
+				"workers": 0
+			},
+			{
+				"id": "house",
+				"workers": 0
+			},
+			{
+				"id": "house",
+				"workers": 0
+			},
+			{
+				"id": "house",
+				"workers": 0
+			},
+			{
+				"id": "house",
+				"workers": 0
+			},
+			{
+				"id": "house",
+				"workers": 0
+			},
+			{
+				"id": "house",
+				"workers": 0
+			},
+			{
+				"id": "house",
+				"workers": 0
+			},
+			{
+				"id": "woodcutter",
+				"workers": 1
+			},
+			{
+				"id": "woodcutter",
+				"workers": 1
+			},
+			{
+				"id": "woodcutter",
+				"workers": 1
+			},
+			{
+				"id": "woodcutter",
+				"workers": 1
+			},
+			{
+				"id": "woodcutter",
+				"workers": 1
+			},
+			{
+				"id": "woodcutter",
+				"workers": 1
+			},
+			{
+				"id": "woodcutter",
+				"workers": 1
+			},
+			{
+				"id": "wheat_farm",
+				"workers": 2
+			},
+			{
+				"id": "wheat_farm",
+				"workers": 2
+			},
+			{
+				"id": "wheat_farm",
+				"workers": 2
+			},
+			{
+				"id": "wheat_farm",
+				"workers": 2
+			},
+			{
+				"id": "wheat_farm",
+				"workers": 2
+			},
+			{
+				"id": "wheat_farm",
+				"workers": 2
+			},
+			{
+				"id": "wheat_farm",
+				"workers": 2
+			},
+			{
+				"id": "wheat_farm",
+				"workers": 2
+			},
+			{
+				"id": "wheat_farm",
+				"workers": 2
+			},
+			{
+				"id": "bakery",
+				"workers": 2
+			},
+			{
+				"id": "bakery",
+				"workers": 2
+			},
+			{
+				"id": "bakery",
+				"workers": 2
+			},
+			{
+				"id": "bakery",
+				"workers": 2
+			},
+			{
+				"id": "bakery",
+				"workers": 2
+			},
+			{
+				"id": "bakery",
+				"workers": 2
+			},
+			{
+				"id": "quarry",
+				"workers": 2
+			},
+			{
+				"id": "quarry",
+				"workers": 2
+			},
+			{
+				"id": "iron_mine",
+				"workers": 2
+			},
+			{
+				"id": "iron_mine",
+				"workers": 2
+			},
+			{
+				"id": "smithy",
+				"workers": 2
+			},
+			{
+				"id": "armorer",
+				"workers": 2
+			},
+			{
+				"id": "fishing_hut",
+				"workers": 2
+			},
+			{
+				"id": "brewery",
+				"workers": 2
+			},
+			{
+				"id": "brewery",
+				"workers": 2
+			},
+			{
+				"id": "dairy_farm",
+				"workers": 2
+			},
+			{
+				"id": "cheesery",
+				"workers": 1
+			},
+			{
+				"id": "gold_mine",
+				"workers": 2
+			},
+			{
+				"id": "vineyard",
+				"workers": 2
+			},
+			{
+				"id": "vineyard",
+				"workers": 2
+			},
+			{
+				"id": "winery",
+				"workers": 2
+			},
+			{
+				"id": "market",
+				"workers": 0
+			}
+		]
+	},
+	"goals": [
+		{
+			"description": "Erforscht die Kanonengiesserei.",
+			"trigger": {
+				"type": "tech_researched",
+				"tech": "cannon"
+			},
+			"reward": [
+				{
+					"type": "stock_add",
+					"resource": "iron",
+					"amount": 60
+				}
+			]
+		},
+		{
+			"description": "Ganz Nebelfurt rückt zusammen: 175 Bewohner.",
+			"trigger": {
+				"type": "population_at_least",
+				"amount": 175
+			},
+			"reward": [
+				{
+					"type": "satisfaction_add",
+					"amount": 8
+				}
+			]
+		},
+		{
+			"description": "Giesst Geschütze und Kugeln: 1600 Eisen.",
+			"trigger": {
+				"type": "produced_at_least",
+				"resource": "iron",
+				"amount": 1600
+			},
+			"reward": [
+				{
+					"type": "units",
+					"unit": "cannoneer",
+					"amount": 4
+				}
+			]
+		},
+		{
+			"description": "Lasst niemanden hungern: 4000 Brote für die Belagerung.",
+			"trigger": {
+				"type": "stock_at_least",
+				"resource": "bread",
+				"amount": 4000
+			},
+			"reward": [
+				{
+					"type": "stock_add",
+					"resource": "bread",
+					"amount": -2500
+				},
+				{
+					"type": "satisfaction_add",
+					"amount": 8
+				}
+			]
+		},
+		{
+			"description": "Sammelt das grösste Heer, das Nebelfurt je sah: 40 Bewaffnete.",
+			"trigger": {
+				"type": "soldiers_at_least",
+				"amount": 40
+			},
+			"reward": [
+				{
+					"type": "satisfaction_add",
+					"amount": 6
+				}
+			]
+		},
+		{
+			"description": "Brecht den grossen Ansturm.",
+			"trigger": {
+				"type": "all",
+				"of": [
+					{
+						"type": "stage_ticks",
+						"amount": 520
+					},
+					{
+						"type": "attackers_below",
+						"amount": 1
+					}
+				]
+			},
+			"reward": [
+				{
+					"type": "satisfaction_add",
+					"amount": 12
+				}
+			]
+		},
+		{
+			"description": "Erobert den Bergfried des Schwarzen Ratgebers.",
+			"trigger": {
+				"type": "combat_status",
+				"status": "victory"
+			},
+			"reward": [
+				{
+					"type": "dialogue",
+					"npc": "boesewicht",
+					"dialogue": "kap8_ende"
+				}
+			]
+		},
+		{
+			"description": "Entscheidet, was aus Klausel sieben wird.",
+			"trigger": {
+				"type": "flag",
+				"flag": "ende"
+			},
+			"reward": []
+		}
+	],
+	"quests": [
+		{
+			"id": "kanoniere",
+			"description": "Baut drei Eisenminen für Kanonenkugeln (100 Gold).",
+			"trigger": {
+				"type": "building_at_least",
+				"building": "iron_mine",
+				"amount": 3
+			},
+			"reward": [
+				{
+					"type": "stock_add",
+					"resource": "gold",
+					"amount": 100
+				}
+			]
+		},
+		{
+			"id": "moral",
+			"description": "Haltet die Zufriedenheit bei 90 (100 Brot).",
+			"trigger": {
+				"type": "satisfaction_at_least",
+				"amount": 90
+			},
+			"reward": [
+				{
+					"type": "stock_add",
+					"resource": "bread",
+					"amount": 100
+				}
+			]
+		},
+		{
+			"id": "bastion",
+			"description": "Baut 8 Wachtürme (120 Stein).",
+			"trigger": {
+				"type": "building_at_least",
+				"building": "tower",
+				"amount": 8
+			},
+			"reward": [
+				{
+					"type": "stock_add",
+					"resource": "stone",
+					"amount": 120
+				}
+			]
+		},
+		{
+			"id": "grossstadt",
+			"description": "Nebelfurt zählt 180 Bewohner (150 Gold).",
+			"trigger": {
+				"type": "population_at_least",
+				"amount": 180
+			},
+			"reward": [
+				{
+					"type": "stock_add",
+					"resource": "gold",
+					"amount": 150
+				}
+			]
+		},
+		{
+			"id": "siegeswein",
+			"description": "Keltert 200 Wein für die Siegesfeier (Zufriedenheit).",
+			"trigger": {
+				"type": "produced_at_least",
+				"resource": "wine",
+				"amount": 200,
+				"since": "chapter"
+			},
+			"reward": [
+				{
+					"type": "satisfaction_add",
+					"amount": 10
+				}
+			]
+		}
+	],
+	"events": [
+		{
+			"id": "endspiel",
+			"trigger": {
+				"type": "tick_reached",
+				"tick": 3
+			},
+			"message": "Ein letzter Bote des Schwarzen Ratgebers überbringt ein letztes Angebot.",
+			"effects": [
+				{
+					"type": "dialogue",
+					"npc": "boesewicht",
+					"dialogue": "kampagne_endspiel"
+				}
+			]
+		},
+		{
+			"id": "kunz_enkel",
+			"trigger": {
+				"type": "all",
+				"of": [
+					{
+						"type": "stage_reached",
+						"amount": 4
+					},
+					{
+						"type": "stage_ticks",
+						"amount": 20
+					}
+				]
+			},
+			"message": "Ein Kunz von Prahlfels reitet ein. Es ist nicht derselbe. Man merkt es nicht.",
+			"effects": [
+				{
+					"type": "dialogue",
+					"npc": "ritter",
+					"dialogue": "kap8_kunz"
+				}
+			]
+		},
+		{
+			"id": "ueberlaeufer",
+			"trigger": {
+				"type": "all",
+				"of": [
+					{
+						"type": "stage_reached",
+						"amount": 5
+					},
+					{
+						"type": "stage_ticks",
+						"amount": 5
+					},
+					{
+						"type": "flag",
+						"flag": "vertrag_gedruckt"
+					}
+				]
+			},
+			"message": "Die Söldner des Ratgebers haben das Flugblatt gelesen. Vier legen die Waffen nieder.",
+			"effects": [
+				{
+					"type": "desert",
+					"amount": 4
+				}
+			]
+		},
+		{
+			"id": "ansturm1",
+			"trigger": {
+				"type": "all",
+				"of": [
+					{
+						"type": "stage_reached",
+						"amount": 5
+					},
+					{
+						"type": "stage_ticks",
+						"amount": 10
+					}
+				]
+			},
+			"message": "Der grosse Ansturm! Die Trommeln hört man bis Moorheim.",
+			"effects": [
+				{
+					"type": "wave",
+					"size": 14,
+					"units": [
+						"swordsman",
+						"crossbowman",
+						"raider"
+					]
+				}
+			]
+		},
+		{
+			"id": "ansturm2",
+			"trigger": {
+				"type": "all",
+				"of": [
+					{
+						"type": "stage_reached",
+						"amount": 5
+					},
+					{
+						"type": "stage_ticks",
+						"amount": 170
+					}
+				]
+			},
+			"message": "Schwarze Ritter in Dreierreihen!",
+			"effects": [
+				{
+					"type": "wave",
+					"size": 14,
+					"units": [
+						"knight",
+						"swordsman",
+						"crossbowman"
+					]
+				}
+			]
+		},
+		{
+			"id": "ansturm3",
+			"trigger": {
+				"type": "all",
+				"of": [
+					{
+						"type": "stage_reached",
+						"amount": 5
+					},
+					{
+						"type": "stage_ticks",
+						"amount": 340
+					}
+				]
+			},
+			"message": "Er wirft seine Leibwache in die Schlacht!",
+			"effects": [
+				{
+					"type": "wave",
+					"size": 16,
+					"units": [
+						"knight",
+						"cannoneer",
+						"knight",
+						"crossbowman"
+					]
+				}
+			]
+		},
+		{
+			"id": "moorheim_ende",
+			"trigger": {
+				"type": "all",
+				"of": [
+					{
+						"type": "stage_reached",
+						"amount": 5
+					},
+					{
+						"type": "stage_ticks",
+						"amount": 60
+					},
+					{
+						"type": "flag",
+						"flag": "moorheim"
+					}
+				]
+			},
+			"message": "Moorheims Hörner, zum dritten Mal in drei Zeitaltern! Sechs Ritter.",
+			"effects": [
+				{
+					"type": "units",
+					"unit": "knight",
+					"amount": 6
+				}
+			]
+		},
+		{
+			"id": "gnade_ende",
+			"trigger": {
+				"type": "all",
+				"of": [
+					{
+						"type": "stage_reached",
+						"amount": 6
+					},
+					{
+						"type": "stage_ticks",
+						"amount": 30
+					},
+					{
+						"type": "flag",
+						"flag": "gnade"
+					}
+				]
+			},
+			"message": "Die Nachfahren des begnadigten Hauptmanns kennen einen Seiteneingang. Vier Wachen verschwinden lautlos.",
+			"effects": [
+				{
+					"type": "desert",
+					"amount": 4
+				}
+			]
+		}
+	],
+	"enemy": {
+		"keep_repair_ticks": 8,
+		"player_keep_hp": 280,
+		"wave_interval_ticks": 0,
+		"wave_size": 0,
+		"defenders": 16,
+		"keep_hp": 600,
+		"unit": "knight"
+	}
+}

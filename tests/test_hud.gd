@@ -1,6 +1,6 @@
 extends RefCounted
-## Spielt Kapitel 1 ueber die echte Oberflaeche: nur sichtbare Knoepfe und nur
-## das, was die Einfuehrung verlangt. Am Ende muss das Kapitel geschafft sein.
+## Spielt den Anfang von Kapitel 1 ueber die echte Oberflaeche: nur sichtbare
+## Knoepfe und nur, was die Einfuehrung verlangt. Das muss fuer das erste Ziel reichen.
 
 const _SAVE := "user://test_campaign.json"
 const _MAX_TICKS := 400
@@ -58,7 +58,7 @@ func _play_chapter_one() -> void:
 	if not _controller._tutorial.current().is_empty():
 		_failures.append("Einfuehrung endet nicht")
 	var ticks := 0
-	while not _controller._scenario.completed and ticks < _MAX_TICKS:
+	while _controller._scenario.stage == 0 and ticks < _MAX_TICKS:
 		_controller._on_tick()
 		ticks += 1
 		while _controller._dialogue.is_active():
@@ -67,11 +67,9 @@ func _play_chapter_one() -> void:
 				_failures.append("Dialog ohne Antwortknopf")
 				return
 			(choices.get_child(0) as Button).pressed.emit()
-	if not _controller._scenario.completed:
-		_failures.append("Kapitel 1 nach %d Zuegen nicht geschafft (Brot: %d)" % [ticks, _controller._economy.get_stock(&"bread")])
-	elif not _hud._story.visible:
-		_failures.append("Kapitelabschluss zeigt keine Geschichte")
-	print("  Kapitel 1 ueber die Oberflaeche geschafft nach %d Zuegen" % ticks)
+	if _controller._scenario.stage == 0:
+		_failures.append("Erstes Ziel nach %d Zuegen nicht geschafft (Brot: %d)" % [ticks, _controller._economy.get_stock(&"bread")])
+	print("  Erstes Ziel ueber die Oberflaeche geschafft nach %d Zuegen" % ticks)
 
 func _free_cell(def_id: StringName) -> Vector2i:
 	var keep: Vector2i = _controller._economy.buildings[0].cell

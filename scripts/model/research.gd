@@ -18,6 +18,11 @@ var _defs: Dictionary = {}                 # StringName -> typisierte Def
 var _locking_tech_building: Dictionary = {}  # Gebaeude-ID -> Tech-ID
 var _locking_tech_resource: Dictionary = {}  # Ressourcen-ID -> Tech-ID
 var researched: Array = []                 # Array[StringName]
+## Zeitalter 1..4 (Bronzezeit bis Renaissance): spaetere Techniken sind gesperrt.
+## Freie Szenarien kennen keine Sperre.
+var max_epoch: int = 4
+## Forschungsdauer-Faktor (die Kampagne laeuft gemaechlicher).
+var duration_factor: int = 1
 ## Zeitbasierte Forschung (M12): genau ein aktives Projekt.
 var active: StringName = &""
 var progress_ticks: int = 0
@@ -57,7 +62,27 @@ func status(id: StringName) -> StringName:
 		return STATUS_RESEARCHED
 	if active == id:
 		return STATUS_RESEARCHING
-	return STATUS_AVAILABLE if prerequisites_met(id) else STATUS_LOCKED
+	return STATUS_AVAILABLE if prerequisites_met(id) and epoch_reached(id) else STATUS_LOCKED
+
+func epoch_reached(id: StringName) -> bool:
+	return int(_defs.get(id, {}).get("epoch", 1)) <= max_epoch
+
+## Summe aller Boni der erforschten Techniken:
+## {"production": {Gebaeude: Faktor}, "housing": int, "tax": float}.
+func bonuses() -> Dictionary:
+	var total := {"production": {}, "housing": 0, "tax": 1.0}
+	for id in researched:
+		for bonus: Dictionary in _defs[id]["bonuses"]:
+			match String(bonus["type"]):
+				"production":
+					for building in bonus["buildings"]:
+						var key := StringName(building)
+						total["production"][key] = float(total["production"].get(key, 1.0)) * float(bonus["factor"])
+				"housing":
+					total["housing"] += int(bonus["amount"])
+				"tax":
+					total["tax"] *= float(bonus["factor"])
+	return total
 
 ## Startet ein zeitbasiertes Forschungsprojekt (M12): prueft wie
 ## [method try_research] und zieht die Kosten sofort ab; abgeschlossen wird
@@ -70,6 +95,8 @@ func start_research(id: StringName, economy: Economy) -> Dictionary:
 		return _failure("Unbekannte Technologie.")
 	if is_researched(id):
 		return _failure("Bereits erforscht.")
+	if not epoch_reached(id):
+		return _failure("Dafür ist die Zeit noch nicht reif.")
 	if not prerequisites_met(id):
 		return _failure("Voraussetzungen fehlen.")
 	var cost := get_cost(id)
@@ -92,7 +119,7 @@ func tick_research() -> Dictionary:
 	if active == &"":
 		return {}
 	progress_ticks += 1
-	if progress_ticks < int(_defs[active]["duration_ticks"]):
+	if progress_ticks < duration(active):
 		return {}
 	var done := active
 	active = &""
@@ -104,7 +131,7 @@ func tick_research() -> Dictionary:
 func progress_ratio() -> float:
 	if active == &"":
 		return 0.0
-	return clampf(float(progress_ticks) / float(maxi(1, int(_defs[active]["duration_ticks"]))), 0.0, 1.0)
+	return clampf(float(progress_ticks) / float(maxi(1, duration(active))), 0.0, 1.0)
 
 func _completed(id: StringName) -> Dictionary:
 	return {
@@ -114,6 +141,9 @@ func _completed(id: StringName) -> Dictionary:
 		"unlocked_buildings": _defs[id]["unlock_buildings"],
 		"unlocked_resources": _defs[id]["unlock_resources"],
 	}
+
+func duration(id: StringName) -> int:
+	return int(_defs[id]["duration_ticks"]) * duration_factor
 
 ## Kosten einer Technologie (StringName -> int).
 func get_cost(id: StringName) -> Dictionary:
@@ -192,7 +222,8 @@ func to_dict() -> Dictionary:
 	var out: Array = []
 	for id in researched:
 		out.append(String(id))
-	return {"researched": out, "active": String(active), "progress_ticks": progress_ticks}
+	return {"researched": out, "active": String(active), "progress_ticks": progress_ticks,
+		"max_epoch": max_epoch}
 
 ## Stellt den Forschungsstand wieder her (unbekannte IDs werden ignoriert).
 func from_dict(d: Dictionary) -> void:
@@ -201,6 +232,7 @@ func from_dict(d: Dictionary) -> void:
 		var typed := StringName(id)
 		if _defs.has(typed):
 			researched.append(typed)
+	max_epoch = int(d.get("max_epoch", 4))
 	active = StringName(d.get("active", ""))
 	if not _defs.has(active) or is_researched(active):
 		active = &""
@@ -230,4 +262,6 @@ func _typed_def(raw: Dictionary) -> Dictionary:
 		"unlock_buildings": unlock_buildings,
 		"unlock_resources": unlock_resources,
 		"duration_ticks": int(raw.get("duration_ticks", 0)),
+		"epoch": int(raw.get("epoch", 1)),
+		"bonuses": raw.get("bonuses", []),
 	}

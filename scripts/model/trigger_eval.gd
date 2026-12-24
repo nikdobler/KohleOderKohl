@@ -6,7 +6,8 @@ extends RefCounted
 ## Bedingungs-Schema und diese eine Auswertung. Der Zustands-Schnappschuss
 ## kommt vom Controller (String-Schluessel, JSON-kompatibel): {"tick": int,
 ## "stock": {String: int}, "satisfaction": int, "researched": [String],
-## "combat_status": String, "buildings": {String: int}, "workers": {String: int}}.
+## "combat_status": String, "buildings": {String: int}, "workers": {String: int}},
+## in Szenarien zusaetzlich "population", "soldiers", "attackers", "flags", "stage", "stage_ticks".
 ## Neue Bedingungstypen = neuer match-Zweig.
 
 static func met(trigger: Dictionary, state: Dictionary) -> bool:
@@ -36,6 +37,18 @@ static func met(trigger: Dictionary, state: Dictionary) -> bool:
 		"workers_at_least":
 			return int(state.get("workers", {}).get(trigger.get("building", ""), 0)) \
 				>= int(trigger.get("amount", 0))
+		"population_at_least", "soldiers_at_least", "stage_ticks", "stage_reached":
+			return int(state.get(_counter(trigger), 0)) >= int(trigger.get("amount", 0))
+		"attackers_below":
+			return int(state.get("attackers", 0)) < int(trigger.get("amount", 0))
+		"produced_at_least":
+			return _produced(state, trigger) >= int(trigger.get("amount", 0))
+		"flag":
+			return state.get("flags", {}).has(trigger.get("flag", ""))
+		"no_flag":
+			return not state.get("flags", {}).has(trigger.get("flag", ""))
+		"all":
+			return trigger.get("of", []).all(func(part: Dictionary) -> bool: return met(part, state))
 		"scripted":
 			return false  # feuert nie von selbst — nur per force_start (Kampagne, M14)
 		"season":
@@ -57,7 +70,20 @@ static func progress(trigger: Dictionary, state: Dictionary) -> Dictionary:
 		"building_at_least":
 			return {"current": int(state.get("buildings", {}).get(trigger.get("building", ""), 0)),
 				"target": int(trigger.get("amount", 0))}
+		"produced_at_least":
+			return {"current": _produced(state, trigger), "target": int(trigger.get("amount", 0))}
+		"population_at_least", "soldiers_at_least", "stage_ticks":
+			return {"current": int(state.get(_counter(trigger), 0)), "target": int(trigger.get("amount", 0))}
 	return {}
+
+## Zaehlerfeld im Schnappschuss: "population_at_least" -> "population".
+static func _counter(trigger: Dictionary) -> String:
+	return String(trigger["type"]).trim_suffix("_at_least").trim_suffix("_reached")
+
+## Seit Zielbeginn hergestellt, mit "since": "chapter" seit Kapitelbeginn.
+static func _produced(state: Dictionary, trigger: Dictionary) -> int:
+	var key := "produced_chapter" if trigger.get("since", "") == "chapter" else "produced"
+	return int(state.get(key, {}).get(trigger.get("resource", ""), 0))
 
 static func _stock(state: Dictionary, trigger: Dictionary) -> int:
 	return int(state.get("stock", {}).get(trigger.get("resource", ""), 0))

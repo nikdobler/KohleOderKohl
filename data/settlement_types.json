@@ -4,10 +4,62 @@
 		"heartland": {
 			"display_name": "Kernland",
 			"building_variants": {
-				"house": ["fachwerk", "strohdach", "stein"],
-				"woodcutter": ["blockhaus", "schindeldach"],
-				"wheat_farm": ["scheune", "speicher"],
-				"bakery": ["holzofen", "steinofen"]
+				"house": [
+					"fachwerk",
+					"strohdach",
+					"stein"
+				],
+				"woodcutter": [
+					"blockhaus",
+					"schindeldach"
+				],
+				"wheat_farm": [
+					"scheune",
+					"speicher"
+				],
+				"bakery": [
+					"holzofen",
+					"steinofen"
+				]
+			}
+		},
+		"bronze": {
+			"display_name": "Bronzezeit",
+			"building_variants": {
+				"keep": [
+					"bronze"
+				],
+				"house": [
+					"rundhuette",
+					"rundhuette",
+					"pfahlbau"
+				]
+			}
+		},
+		"iron": {
+			"display_name": "Eisenzeit",
+			"building_variants": {
+				"keep": [
+					"iron"
+				],
+				"house": [
+					"langhaus",
+					"langhaus",
+					"strohdach"
+				]
+			}
+		},
+		"renaissance": {
+			"display_name": "Renaissance",
+			"building_variants": {
+				"keep": [
+					"renaissance"
+				],
+				"house": [
+					"buergerhaus",
+					"arkaden",
+					"stein"
+				]
 			}
 		}
 	}

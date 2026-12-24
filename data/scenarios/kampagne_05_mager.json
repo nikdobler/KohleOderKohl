@@ -1,0 +1,626 @@
+{
+	"id": "kampagne_05_mager",
+	"display_name": "Das magere Jahr",
+	"description": "Mittelalter. Die Dächer sind neu, die Sorgen alt, und ein Mönch hat etwas gelesen.",
+	"campaign_only": true,
+	"epoch": 3,
+	"new_age": true,
+	"pace": {
+		"work_interval": 8,
+		"food_interval": 64,
+		"settler_interval": 75,
+		"dialogue_gap": 150,
+		"research_factor": 4,
+		"expectations": 4
+	},
+	"cast": [
+		"moench",
+		"bauer",
+		"muellerin",
+		"kraeuterfrau",
+		"gaukler",
+		"henker",
+		"baumeister",
+		"adlige"
+	],
+	"start": {
+		"seed": 362,
+		"population": 76,
+		"season": "autumn",
+		"settlement_type": "heartland",
+		"stock": {
+			"wood": 200,
+			"stone": 160,
+			"bread": 260,
+			"gold": 120,
+			"iron": 60,
+			"beer": 40
+		},
+		"researched": [
+			"stonemasonry",
+			"fishing",
+			"irrigation",
+			"bronze_tools",
+			"husbandry",
+			"brewing",
+			"processing",
+			"mining",
+			"smithing",
+			"fortification",
+			"archery",
+			"trade",
+			"plough",
+			"roads"
+		],
+		"buildings": [
+			{
+				"id": "keep",
+				"workers": 0
+			},
+			{
+				"id": "house",
+				"workers": 0
+			},
+			{
+				"id": "house",
+				"workers": 0
+			},
+			{
+				"id": "house",
+				"workers": 0
+			},
+			{
+				"id": "house",
+				"workers": 0
+			},
+			{
+				"id": "house",
+				"workers": 0
+			},
+			{
+				"id": "house",
+				"workers": 0
+			},
+			{
+				"id": "house",
+				"workers": 0
+			},
+			{
+				"id": "house",
+				"workers": 0
+			},
+			{
+				"id": "house",
+				"workers": 0
+			},
+			{
+				"id": "house",
+				"workers": 0
+			},
+			{
+				"id": "house",
+				"workers": 0
+			},
+			{
+				"id": "house",
+				"workers": 0
+			},
+			{
+				"id": "house",
+				"workers": 0
+			},
+			{
+				"id": "house",
+				"workers": 0
+			},
+			{
+				"id": "house",
+				"workers": 0
+			},
+			{
+				"id": "house",
+				"workers": 0
+			},
+			{
+				"id": "house",
+				"workers": 0
+			},
+			{
+				"id": "house",
+				"workers": 0
+			},
+			{
+				"id": "house",
+				"workers": 0
+			},
+			{
+				"id": "house",
+				"workers": 0
+			},
+			{
+				"id": "woodcutter",
+				"workers": 1
+			},
+			{
+				"id": "woodcutter",
+				"workers": 1
+			},
+			{
+				"id": "woodcutter",
+				"workers": 1
+			},
+			{
+				"id": "woodcutter",
+				"workers": 1
+			},
+			{
+				"id": "woodcutter",
+				"workers": 1
+			},
+			{
+				"id": "wheat_farm",
+				"workers": 2
+			},
+			{
+				"id": "wheat_farm",
+				"workers": 2
+			},
+			{
+				"id": "wheat_farm",
+				"workers": 2
+			},
+			{
+				"id": "wheat_farm",
+				"workers": 2
+			},
+			{
+				"id": "wheat_farm",
+				"workers": 2
+			},
+			{
+				"id": "bakery",
+				"workers": 2
+			},
+			{
+				"id": "bakery",
+				"workers": 2
+			},
+			{
+				"id": "bakery",
+				"workers": 2
+			},
+			{
+				"id": "bakery",
+				"workers": 2
+			},
+			{
+				"id": "quarry",
+				"workers": 2
+			},
+			{
+				"id": "quarry",
+				"workers": 2
+			},
+			{
+				"id": "iron_mine",
+				"workers": 2
+			},
+			{
+				"id": "smithy",
+				"workers": 1
+			},
+			{
+				"id": "fishing_hut",
+				"workers": 2
+			},
+			{
+				"id": "brewery",
+				"workers": 2
+			},
+			{
+				"id": "dairy_farm",
+				"workers": 2
+			},
+			{
+				"id": "cheesery",
+				"workers": 1
+			},
+			{
+				"id": "market",
+				"workers": 0
+			}
+		]
+	},
+	"goals": [
+		{
+			"description": "Legt Vorräte für das magere Jahr an: 2000 Brote.",
+			"trigger": {
+				"type": "stock_at_least",
+				"resource": "bread",
+				"amount": 2000
+			},
+			"reward": [
+				{
+					"type": "satisfaction_add",
+					"amount": 6
+				}
+			]
+		},
+		{
+			"description": "Erforscht die Dreifelderwirtschaft.",
+			"trigger": {
+				"type": "tech_researched",
+				"tech": "crop_rotation"
+			},
+			"reward": [
+				{
+					"type": "stock_add",
+					"resource": "wheat",
+					"amount": 100
+				}
+			]
+		},
+		{
+			"description": "Übersteht die Hungersnot: Zufriedenheit 60 nach dem Winter.",
+			"trigger": {
+				"type": "all",
+				"of": [
+					{
+						"type": "satisfaction_at_least",
+						"amount": 60
+					},
+					{
+						"type": "stage_ticks",
+						"amount": 500
+					}
+				]
+			},
+			"reward": [
+				{
+					"type": "stock_add",
+					"resource": "gold",
+					"amount": 40
+				}
+			]
+		},
+		{
+			"description": "Erforscht die Wassermühle und die Zunftordnung.",
+			"trigger": {
+				"type": "all",
+				"of": [
+					{
+						"type": "tech_researched",
+						"tech": "watermill"
+					},
+					{
+						"type": "tech_researched",
+						"tech": "guilds"
+					}
+				]
+			},
+			"reward": [
+				{
+					"type": "satisfaction_add",
+					"amount": 8
+				}
+			]
+		},
+		{
+			"description": "Die Stadt blüht wieder: 112 Bewohner.",
+			"trigger": {
+				"type": "population_at_least",
+				"amount": 112
+			},
+			"reward": [
+				{
+					"type": "stock_add",
+					"resource": "wood",
+					"amount": 80
+				}
+			]
+		},
+		{
+			"description": "Fertigt 900 Schmuckstücke für die Reliquie des heiligen Nebulus.",
+			"trigger": {
+				"type": "produced_at_least",
+				"resource": "jewelry",
+				"amount": 900
+			},
+			"reward": []
+		}
+	],
+	"quests": [
+		{
+			"id": "kaese",
+			"description": "Reift 120 Käse (50 Gold).",
+			"trigger": {
+				"type": "produced_at_least",
+				"resource": "cheese",
+				"amount": 120,
+				"since": "chapter"
+			},
+			"reward": [
+				{
+					"type": "stock_add",
+					"resource": "gold",
+					"amount": 50
+				}
+			]
+		},
+		{
+			"id": "jubel",
+			"description": "Bringt die Zufriedenheit auf 90 (60 Gold).",
+			"trigger": {
+				"type": "satisfaction_at_least",
+				"amount": 90
+			},
+			"reward": [
+				{
+					"type": "stock_add",
+					"resource": "gold",
+					"amount": 60
+				}
+			]
+		},
+		{
+			"id": "felder",
+			"description": "Bestellt 9 Weizenfelder (80 Holz).",
+			"trigger": {
+				"type": "building_at_least",
+				"building": "wheat_farm",
+				"amount": 9
+			},
+			"reward": [
+				{
+					"type": "stock_add",
+					"resource": "wood",
+					"amount": 80
+				}
+			]
+		},
+		{
+			"id": "goldschmied",
+			"description": "Baut zwei Goldschmieden (Zufriedenheit).",
+			"trigger": {
+				"type": "building_at_least",
+				"building": "jeweler",
+				"amount": 2
+			},
+			"reward": [
+				{
+					"type": "satisfaction_add",
+					"amount": 8
+				}
+			]
+		},
+		{
+			"id": "mauern",
+			"description": "Umgebt die Stadt mit 24 Mauerstücken (80 Stein).",
+			"trigger": {
+				"type": "building_at_least",
+				"building": "wall",
+				"amount": 24
+			},
+			"reward": [
+				{
+					"type": "stock_add",
+					"resource": "stone",
+					"amount": 80
+				}
+			]
+		}
+	],
+	"events": [
+		{
+			"id": "chronik",
+			"trigger": {
+				"type": "tick_reached",
+				"tick": 5
+			},
+			"message": "Bruder Cellarius kommt mit einem Buch unter dem Arm. Es ist ausnahmsweise nicht das Weinbuch.",
+			"effects": [
+				{
+					"type": "dialogue",
+					"npc": "moench",
+					"dialogue": "kap5_chronik"
+				}
+			]
+		},
+		{
+			"id": "rechnung",
+			"trigger": {
+				"type": "all",
+				"of": [
+					{
+						"type": "stage_reached",
+						"amount": 1
+					},
+					{
+						"type": "stage_ticks",
+						"amount": 20
+					},
+					{
+						"type": "flag",
+						"flag": "pakt"
+					}
+				]
+			},
+			"message": "Ein Bote legt einen Vertrag auf den Tisch. Er ist zweitausend Jahre alt.",
+			"effects": [
+				{
+					"type": "dialogue",
+					"npc": "boesewicht",
+					"dialogue": "kap5_rechnung"
+				}
+			]
+		},
+		{
+			"id": "missernte",
+			"trigger": {
+				"type": "all",
+				"of": [
+					{
+						"type": "stage_reached",
+						"amount": 2
+					},
+					{
+						"type": "stage_ticks",
+						"amount": 5
+					}
+				]
+			},
+			"message": "Missernte! Mehltau in den Speichern, die Hälfte des Brotes ist verdorben.",
+			"effects": [
+				{
+					"type": "stock_multiply",
+					"resource": "bread",
+					"factor": 0.5
+				},
+				{
+					"type": "stock_multiply",
+					"resource": "wheat",
+					"factor": 0.4
+				},
+				{
+					"type": "satisfaction_add",
+					"amount": -15
+				}
+			]
+		},
+		{
+			"id": "buecher",
+			"trigger": {
+				"type": "all",
+				"of": [
+					{
+						"type": "stage_reached",
+						"amount": 2
+					},
+					{
+						"type": "stage_ticks",
+						"amount": 150
+					}
+				]
+			},
+			"message": "Vogt Grimbald sperrt die Tür zu, bevor er spricht.",
+			"effects": [
+				{
+					"type": "dialogue",
+					"npc": "steuervogt",
+					"dialogue": "kap5_buecher"
+				}
+			]
+		},
+		{
+			"id": "moorheim_korn",
+			"trigger": {
+				"type": "all",
+				"of": [
+					{
+						"type": "stage_reached",
+						"amount": 2
+					},
+					{
+						"type": "stage_ticks",
+						"amount": 250
+					},
+					{
+						"type": "flag",
+						"flag": "moorheim"
+					}
+				]
+			},
+			"message": "Wagen aus Moorheim! «Einmal habt Ihr uns durchgefüttert.» 150 Brote.",
+			"effects": [
+				{
+					"type": "stock_add",
+					"resource": "bread",
+					"amount": 150
+				}
+			]
+		},
+		{
+			"id": "fieber",
+			"trigger": {
+				"type": "all",
+				"of": [
+					{
+						"type": "stage_reached",
+						"amount": 4
+					},
+					{
+						"type": "stage_ticks",
+						"amount": 60
+					}
+				]
+			},
+			"message": "Sumpffieber geht um. Irmels Tee schmeckt so furchtbar, dass die Leute lieber gesund werden.",
+			"effects": [
+				{
+					"type": "satisfaction_add",
+					"amount": -14
+				}
+			]
+		},
+		{
+			"id": "banden",
+			"trigger": {
+				"type": "all",
+				"of": [
+					{
+						"type": "stage_reached",
+						"amount": 3
+					},
+					{
+						"type": "stage_ticks",
+						"amount": 120
+					}
+				]
+			},
+			"message": "Hungrige Söldner ziehen plündernd durchs Land.",
+			"effects": [
+				{
+					"type": "wave",
+					"size": 12,
+					"units": [
+						"swordsman",
+						"raider",
+						"bandit_archer"
+					]
+				}
+			]
+		},
+		{
+			"id": "pilger",
+			"trigger": {
+				"type": "all",
+				"of": [
+					{
+						"type": "stage_reached",
+						"amount": 5
+					},
+					{
+						"type": "stage_ticks",
+						"amount": 100
+					}
+				]
+			},
+			"message": "Pilger strömen herbei. Sie bringen Opfergaben und erstaunlich viel Durst mit.",
+			"effects": [
+				{
+					"type": "stock_add",
+					"resource": "gold",
+					"amount": 50
+				}
+			]
+		}
+	],
+	"enemy": {
+		"keep_repair_ticks": 8,
+		"player_keep_hp": 220,
+		"wave_interval_ticks": 0,
+		"wave_size": 0,
+		"defenders": 5,
+		"keep_hp": 240
+	}
+}

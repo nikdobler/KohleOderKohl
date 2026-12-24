@@ -1,13 +1,98 @@
 {
-	"npc": { "id": "muellerin", "display_name": "Müllerin Berta", "archetype": "resolute Müllerin", "icon": "npc_muellerin" },
+	"npc": {
+		"id": "muellerin",
+		"display_name": "Müllerin Berta",
+		"archetype": "resolute Müllerin",
+		"icon": "npc_muellerin"
+	},
 	"dialogues": [
 		{
-			"id": "intro", "trigger": { "type": "tick_reached", "tick": 70 }, "once": true, "priority": 4, "start": "start",
-			"nodes": { "start": { "text": "Berta. Ich mahle das Korn und gelegentlich Beschwerden. Wer mir krummes Getreide bringt, kriegt krummes Mehl. So einfach ist Gerechtigkeit." } }
+			"id": "kap2_moorheim",
+			"trigger": {
+				"type": "scripted"
+			},
+			"once": true,
+			"priority": 9,
+			"start": "start",
+			"nodes": {
+				"start": {
+					"text": "Berta von der Mühle, falls Ihr fragt. Draussen stehen Leute aus Moorheim. Der Winter hat ihnen den Speicher leergefressen. Sie bitten um fünfzig Brote. Zurückzahlen können sie nichts. Sie haben es wenigstens ehrlich gesagt.",
+					"choices": [
+						{
+							"text": "Gebt ihnen fünfzig Brote.",
+							"next": "ja",
+							"effects": [
+								{
+									"type": "stock_add",
+									"resource": "bread",
+									"amount": -50
+								},
+								{
+									"type": "satisfaction_add",
+									"amount": 6
+								},
+								{
+									"type": "flag",
+									"flag": "moorheim"
+								}
+							],
+							"requires": {
+								"type": "stock_at_least",
+								"resource": "bread",
+								"amount": 50
+							}
+						},
+						{
+							"text": "Wir haben selbst kaum genug.",
+							"next": "nein",
+							"effects": [
+								{
+									"type": "satisfaction_add",
+									"amount": -4
+								}
+							]
+						}
+					]
+				},
+				"ja": {
+					"text": "Der Älteste hat geweint und in eine Rinde geritzt, was sie Euch schulden. Ich habe gesagt, das vergesst ihr doch bis zum Herbst. Er hat gesagt: «Moorheim vergisst nie. Uns passiert sonst ja nichts.»"
+				},
+				"nein": {
+					"text": "Sie sind weitergezogen. Keiner hat geschimpft. Das war das Schlimmste daran."
+				}
+			}
 		},
 		{
-			"id": "brotsegen", "trigger": { "type": "stock_at_least", "resource": "bread", "amount": 60 }, "requires_seen": "intro", "once": true, "priority": 3, "start": "start",
-			"nodes": { "start": { "text": "Sechzig Brote! Die Bäckerei läuft, das Mehl fliesst. Wenn jetzt noch die Männer so zuverlässig wären wie mein Mühlrad, wäre das Leben perfekt." } }
+			"id": "intro",
+			"trigger": {
+				"type": "tick_reached",
+				"tick": 70
+			},
+			"once": true,
+			"priority": 4,
+			"start": "start",
+			"nodes": {
+				"start": {
+					"text": "Berta. Ich mahle das Korn und gelegentlich Beschwerden. Wer mir krummes Getreide bringt, kriegt krummes Mehl. So einfach ist Gerechtigkeit."
+				}
+			}
+		},
+		{
+			"id": "brotsegen",
+			"trigger": {
+				"type": "stock_at_least",
+				"resource": "bread",
+				"amount": 60
+			},
+			"requires_seen": "intro",
+			"once": true,
+			"priority": 3,
+			"start": "start",
+			"nodes": {
+				"start": {
+					"text": "Sechzig Brote! Die Bäckerei läuft, das Mehl fliesst. Wenn jetzt noch die Männer so zuverlässig wären wie mein Mühlrad, wäre das Leben perfekt."
+				}
+			}
 		}
 	]
 }

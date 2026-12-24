@@ -1,72 +1,563 @@
 {
 	"id": "kampagne_03_friede",
-	"display_name": "Kampagne 3: Der bewaffnete Friede",
-	"description": "300 Züge Ansturm bezahlter Klingen — Mauern, Türme, Nerven.",
+	"display_name": "Der bewaffnete Friede",
+	"description": "Jahrhunderte später: Eisen verändert alles, vor allem die Verhandlungen.",
 	"campaign_only": true,
+	"epoch": 2,
+	"new_age": true,
+	"pace": {
+		"work_interval": 8,
+		"food_interval": 64,
+		"settler_interval": 75,
+		"dialogue_gap": 150,
+		"research_factor": 4,
+		"expectations": 2
+	},
+	"cast": [
+		"baumeister",
+		"ritter",
+		"schmied",
+		"henker",
+		"bauer",
+		"jaeger"
+	],
 	"start": {
+		"seed": 362,
+		"population": 36,
+		"season": "spring",
+		"settlement_type": "iron",
 		"stock": {
-			"wood": 30,
-			"stone": 20,
-			"bread": 20
+			"wood": 90,
+			"stone": 80,
+			"bread": 120
 		},
-		"researched": [ "stonemasonry" ],
+		"researched": [
+			"stonemasonry",
+			"fishing",
+			"irrigation"
+		],
 		"buildings": [
-			{ "id": "keep", "workers": 0 },
-			{ "id": "house", "workers": 0 },
-			{ "id": "house", "workers": 0 },
-			{ "id": "house", "workers": 0 },
-			{ "id": "woodcutter", "workers": 1 },
-			{ "id": "wheat_farm", "workers": 2 },
-			{ "id": "bakery", "workers": 1 },
-			{ "id": "quarry", "workers": 1 }
+			{
+				"id": "keep",
+				"workers": 0
+			},
+			{
+				"id": "house",
+				"workers": 0
+			},
+			{
+				"id": "house",
+				"workers": 0
+			},
+			{
+				"id": "house",
+				"workers": 0
+			},
+			{
+				"id": "house",
+				"workers": 0
+			},
+			{
+				"id": "house",
+				"workers": 0
+			},
+			{
+				"id": "house",
+				"workers": 0
+			},
+			{
+				"id": "house",
+				"workers": 0
+			},
+			{
+				"id": "house",
+				"workers": 0
+			},
+			{
+				"id": "house",
+				"workers": 0
+			},
+			{
+				"id": "house",
+				"workers": 0
+			},
+			{
+				"id": "woodcutter",
+				"workers": 1
+			},
+			{
+				"id": "woodcutter",
+				"workers": 1
+			},
+			{
+				"id": "woodcutter",
+				"workers": 1
+			},
+			{
+				"id": "wheat_farm",
+				"workers": 2
+			},
+			{
+				"id": "wheat_farm",
+				"workers": 2
+			},
+			{
+				"id": "wheat_farm",
+				"workers": 2
+			},
+			{
+				"id": "bakery",
+				"workers": 2
+			},
+			{
+				"id": "bakery",
+				"workers": 2
+			},
+			{
+				"id": "quarry",
+				"workers": 2
+			},
+			{
+				"id": "fishing_hut",
+				"workers": 1
+			}
 		]
 	},
-	"goal": {
-		"description": "Übersteht 300 Züge gegen die bezahlten Klingen.",
-		"trigger": { "type": "tick_reached", "tick": 300 }
-	},
+	"goals": [
+		{
+			"description": "Erforscht den Festungsbau und baut 10 Mauerstücke.",
+			"trigger": {
+				"type": "building_at_least",
+				"building": "wall",
+				"amount": 10
+			},
+			"reward": [
+				{
+					"type": "stock_add",
+					"resource": "stone",
+					"amount": 30
+				}
+			]
+		},
+		{
+			"description": "Erforscht den Bergbau und fördert 350 Eisen.",
+			"trigger": {
+				"type": "produced_at_least",
+				"resource": "iron",
+				"amount": 350
+			},
+			"reward": [
+				{
+					"type": "stock_add",
+					"resource": "wood",
+					"amount": 40
+				}
+			]
+		},
+		{
+			"description": "Schmiedet 160 Waffen.",
+			"trigger": {
+				"type": "produced_at_least",
+				"resource": "weapons",
+				"amount": 160
+			},
+			"reward": [
+				{
+					"type": "satisfaction_add",
+					"amount": 6
+				}
+			]
+		},
+		{
+			"description": "Der Ruf des Eisens lockt Leute an: 66 Bewohner.",
+			"trigger": {
+				"type": "population_at_least",
+				"amount": 66
+			},
+			"reward": [
+				{
+					"type": "stock_add",
+					"resource": "wood",
+					"amount": 60
+				}
+			]
+		},
+		{
+			"description": "Hebt ein Heer aus: 14 Bewaffnete.",
+			"trigger": {
+				"type": "soldiers_at_least",
+				"amount": 14
+			},
+			"reward": [
+				{
+					"type": "stock_add",
+					"resource": "bread",
+					"amount": 60
+				}
+			]
+		},
+		{
+			"description": "Haltet drei Sturmangriffen stand.",
+			"trigger": {
+				"type": "all",
+				"of": [
+					{
+						"type": "stage_ticks",
+						"amount": 420
+					},
+					{
+						"type": "attackers_below",
+						"amount": 1
+					}
+				]
+			},
+			"reward": [
+				{
+					"type": "satisfaction_add",
+					"amount": 12
+				},
+				{
+					"type": "stock_add",
+					"resource": "iron",
+					"amount": 30
+				}
+			]
+		},
+		{
+			"description": "Nehmt die Räuberburg jenseits der Furt.",
+			"trigger": {
+				"type": "combat_status",
+				"status": "victory"
+			},
+			"reward": [
+				{
+					"type": "stock_add",
+					"resource": "gold",
+					"amount": 40
+				}
+			]
+		}
+	],
 	"quests": [
 		{
-			"id": "festungsbau",
-			"description": "Erforscht den Festungsbau (Belohnung: 10 Stein).",
-			"trigger": { "type": "tech_researched", "tech": "fortification" },
-			"reward": [ { "type": "stock_add", "resource": "stone", "amount": 10 } ]
+			"id": "turm",
+			"description": "Baut zwei Wachtürme (40 Stein).",
+			"trigger": {
+				"type": "building_at_least",
+				"building": "tower",
+				"amount": 2
+			},
+			"reward": [
+				{
+					"type": "stock_add",
+					"resource": "stone",
+					"amount": 40
+				}
+			]
 		},
 		{
-			"id": "mauerring",
-			"description": "Errichtet mindestens 3 Mauerstücke (Belohnung: 10 Holz).",
-			"trigger": { "type": "building_at_least", "building": "wall", "amount": 3 },
-			"reward": [ { "type": "stock_add", "resource": "wood", "amount": 10 } ]
+			"id": "bogen",
+			"description": "Erforscht das Bogenschiessen: Dann schiessen auch die Türme (30 Holz).",
+			"trigger": {
+				"type": "tech_researched",
+				"tech": "archery"
+			},
+			"reward": [
+				{
+					"type": "stock_add",
+					"resource": "wood",
+					"amount": 30
+				}
+			]
 		},
 		{
-			"id": "wachturm",
-			"description": "Baut einen Wachturm (Belohnung: 10 Stein).",
-			"trigger": { "type": "building_at_least", "building": "tower", "amount": 1 },
-			"reward": [ { "type": "stock_add", "resource": "stone", "amount": 10 } ]
+			"id": "pflug",
+			"description": "Erforscht den Eisenpflug (80 Weizen).",
+			"trigger": {
+				"type": "tech_researched",
+				"tech": "plough"
+			},
+			"reward": [
+				{
+					"type": "stock_add",
+					"resource": "wheat",
+					"amount": 80
+				}
+			]
+		},
+		{
+			"id": "strassen",
+			"description": "Erforscht den Strassenbau (Zufriedenheit).",
+			"trigger": {
+				"type": "tech_researched",
+				"tech": "roads"
+			},
+			"reward": [
+				{
+					"type": "satisfaction_add",
+					"amount": 10
+				}
+			]
+		},
+		{
+			"id": "bevoelkerung",
+			"description": "Nebelfurt zählt 55 Bewohner (60 Holz).",
+			"trigger": {
+				"type": "population_at_least",
+				"amount": 55
+			},
+			"reward": [
+				{
+					"type": "stock_add",
+					"resource": "wood",
+					"amount": 60
+				}
+			]
 		}
 	],
 	"events": [
 		{
-			"id": "kunz_auftritt",
-			"trigger": { "type": "tick_reached", "tick": 5 },
-			"message": "Ritter Kunz von Prahlfels reitet ein — das Pferd wirkt erleichtert, absteigen zu dürfen.",
-			"effects": [ { "type": "dialogue", "npc": "ritter", "dialogue": "kampagne_wache" } ]
+			"id": "kunz",
+			"trigger": {
+				"type": "tick_reached",
+				"tick": 3
+			},
+			"message": "Kunz von Prahlfels reitet ein. Das Pferd wirkt erleichtert, absteigen zu dürfen.",
+			"effects": [
+				{
+					"type": "dialogue",
+					"npc": "ritter",
+					"dialogue": "kampagne_wache"
+				}
+			]
 		},
 		{
-			"id": "kriegshorn",
-			"trigger": { "type": "tick_reached", "tick": 150 },
-			"message": "Ein Kriegshorn hallt über den Sumpf — die Klingen kommen in Rotten!",
-			"effects": [ { "type": "wave", "size": 3 } ]
+			"id": "spaeher",
+			"trigger": {
+				"type": "tick_reached",
+				"tick": 500
+			},
+			"message": "Späher am Waldrand. Sie zählen Eure Leute.",
+			"effects": [
+				{
+					"type": "wave",
+					"size": 2
+				}
+			]
 		},
 		{
-			"id": "letzter_ansturm",
-			"trigger": { "type": "tick_reached", "tick": 250 },
-			"message": "Der letzte Ansturm! Wer das übersteht, hat den Frieden verdient.",
-			"effects": [ { "type": "wave", "size": 4 } ]
+			"id": "eisen",
+			"trigger": {
+				"type": "all",
+				"of": [
+					{
+						"type": "stage_reached",
+						"amount": 1
+					},
+					{
+						"type": "stage_ticks",
+						"amount": 30
+					}
+				]
+			},
+			"message": "Aus der neuen Mine dringt Gehämmer, dann Gesang, dann beides.",
+			"effects": [
+				{
+					"type": "dialogue",
+					"npc": "schmied",
+					"dialogue": "kap3_eisen"
+				}
+			]
+		},
+		{
+			"id": "hauptmann",
+			"trigger": {
+				"type": "all",
+				"of": [
+					{
+						"type": "stage_reached",
+						"amount": 4
+					},
+					{
+						"type": "stage_ticks",
+						"amount": 40
+					}
+				]
+			},
+			"message": "Die Wache hat einen Räuberhauptmann im Schilf aufgegriffen.",
+			"effects": [
+				{
+					"type": "dialogue",
+					"npc": "henker",
+					"dialogue": "kap3_hauptmann"
+				}
+			]
+		},
+		{
+			"id": "sturm1",
+			"trigger": {
+				"type": "all",
+				"of": [
+					{
+						"type": "stage_reached",
+						"amount": 5
+					},
+					{
+						"type": "stage_ticks",
+						"amount": 5
+					}
+				]
+			},
+			"message": "Der erste Sturm!",
+			"effects": [
+				{
+					"type": "wave",
+					"size": 6
+				}
+			]
+		},
+		{
+			"id": "sturm2",
+			"trigger": {
+				"type": "all",
+				"of": [
+					{
+						"type": "stage_reached",
+						"amount": 5
+					},
+					{
+						"type": "stage_ticks",
+						"amount": 150
+					}
+				]
+			},
+			"message": "Der zweite Sturm! Sie haben Leitern dabei. Kurze.",
+			"effects": [
+				{
+					"type": "wave",
+					"size": 8
+				}
+			]
+		},
+		{
+			"id": "sturm3",
+			"trigger": {
+				"type": "all",
+				"of": [
+					{
+						"type": "stage_reached",
+						"amount": 5
+					},
+					{
+						"type": "stage_ticks",
+						"amount": 300
+					}
+				]
+			},
+			"message": "Der dritte Sturm! Alles, was der Sold hergibt.",
+			"effects": [
+				{
+					"type": "wave",
+					"size": 10,
+					"units": [
+						"raider",
+						"swordsman",
+						"bandit_archer"
+					]
+				}
+			]
+		},
+		{
+			"id": "wiedersehen",
+			"trigger": {
+				"type": "all",
+				"of": [
+					{
+						"type": "stage_reached",
+						"amount": 6
+					},
+					{
+						"type": "stage_ticks",
+						"amount": 10
+					}
+				]
+			},
+			"message": "Am Rand des Schlachtfelds steht ein Mann in Schwarz und macht sich Notizen.",
+			"effects": [
+				{
+					"type": "dialogue",
+					"npc": "boesewicht",
+					"dialogue": "kap3_wiedersehen"
+				}
+			]
+		},
+		{
+			"id": "gnade_lohn",
+			"trigger": {
+				"type": "all",
+				"of": [
+					{
+						"type": "stage_reached",
+						"amount": 6
+					},
+					{
+						"type": "stage_ticks",
+						"amount": 60
+					},
+					{
+						"type": "flag",
+						"flag": "gnade"
+					}
+				]
+			},
+			"message": "Der begnadigte Hauptmann hält Wort: Zwei Wachen der Burg laufen über.",
+			"effects": [
+				{
+					"type": "desert",
+					"amount": 2
+				},
+				{
+					"type": "units",
+					"unit": "swordsman",
+					"amount": 2
+				}
+			]
+		},
+		{
+			"id": "moorheim_hilfe",
+			"trigger": {
+				"type": "all",
+				"of": [
+					{
+						"type": "stage_reached",
+						"amount": 5
+					},
+					{
+						"type": "stage_ticks",
+						"amount": 60
+					},
+					{
+						"type": "flag",
+						"flag": "moorheim"
+					}
+				]
+			},
+			"message": "Hörner im Nebel! Moorheim schickt drei Schwertkämpfer. «Für das Brot unserer Ahnen!»",
+			"effects": [
+				{
+					"type": "units",
+					"unit": "swordsman",
+					"amount": 3
+				}
+			]
 		}
 	],
 	"enemy": {
-		"wave_interval_ticks": 60,
-		"wave_size": 2
+		"keep_repair_ticks": 8,
+		"player_keep_hp": 160,
+		"wave_interval_ticks": 0,
+		"wave_size": 0,
+		"defenders": 7,
+		"keep_hp": 200
 	}
 }

@@ -11,6 +11,7 @@ extends RefCounted
 
 var _def: Dictionary = {}
 var _completed: Dictionary = {}  # chapter_id -> true
+var _snapshots: Dictionary = {}  # chapter_id -> Spielzustand zu Kapitelbeginn
 
 static func from_def(def: Dictionary) -> Campaign:
 	var campaign := Campaign.new()
@@ -77,9 +78,27 @@ func overview() -> Array:
 
 ## Serialisiert nur den Fortschritt — die Definition kommt aus /data.
 func to_dict() -> Dictionary:
-	return {"completed": _completed.keys()}
+	return {"completed": _completed.keys(), "snapshots": _snapshots}
 
 func from_dict(d: Dictionary) -> void:
 	_completed.clear()
 	for id in d.get("completed", []):
 		_completed[String(id)] = true
+	_snapshots = d.get("snapshots", {})
+
+## Merkt sich die Siedlung am Kapitelende als Ausgangslage des naechsten Kapitels.
+func store_snapshot(chapter_id: String, state: Dictionary) -> void:
+	_snapshots[chapter_id] = state
+
+## Ausgangslage eines Kapitels; {} = Start laut Szenario.
+func snapshot(chapter_id: String) -> Dictionary:
+	return _snapshots.get(chapter_id, {})
+
+## Abspann eines Kapitels samt Absaetzen, die von Entscheidungen abhaengen.
+func outro(chapter_id: String, state: Dictionary) -> String:
+	var entry := chapter(chapter_id)
+	var parts: Array = [String(entry.get("outro", ""))]
+	for part: Dictionary in entry.get("outro_parts", []):
+		if TriggerEval.met(part["trigger"], state):
+			parts.append(part["text"])
+	return "\n\n".join(parts)

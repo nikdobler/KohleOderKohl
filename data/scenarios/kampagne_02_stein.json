@@ -1,69 +1,487 @@
 {
 	"id": "kampagne_02_stein",
-	"display_name": "Kampagne 2: Stein auf Stein",
-	"description": "Steinmetzkunst erforschen, 30 Stein brechen — und die ersten «Besucher» abwehren.",
+	"display_name": "Stein auf Stein",
+	"description": "Holz überzeugt niemanden. Ein Dorf braucht ein Fundament, und die ersten Neider sind unterwegs.",
 	"campaign_only": true,
+	"epoch": 1,
+	"new_age": false,
+	"pace": {
+		"work_interval": 8,
+		"food_interval": 64,
+		"settler_interval": 75,
+		"dialogue_gap": 150,
+		"research_factor": 4,
+		"expectations": 0
+	},
+	"cast": [
+		"baumeister",
+		"bauer",
+		"steinmetz",
+		"jaeger",
+		"hanfbauer",
+		"moench",
+		"muellerin"
+	],
 	"start": {
+		"seed": 362,
+		"population": 24,
+		"season": "spring",
+		"settlement_type": "bronze",
 		"stock": {
-			"wood": 25,
-			"bread": 15
+			"wood": 60,
+			"bread": 60
 		},
-		"researched": [],
+		"researched": [
+			"fishing"
+		],
 		"buildings": [
-			{ "id": "keep", "workers": 0 },
-			{ "id": "house", "workers": 0 },
-			{ "id": "house", "workers": 0 },
-			{ "id": "woodcutter", "workers": 1 },
-			{ "id": "wheat_farm", "workers": 2 },
-			{ "id": "bakery", "workers": 1 }
+			{
+				"id": "keep",
+				"workers": 0
+			},
+			{
+				"id": "house",
+				"workers": 0
+			},
+			{
+				"id": "house",
+				"workers": 0
+			},
+			{
+				"id": "house",
+				"workers": 0
+			},
+			{
+				"id": "house",
+				"workers": 0
+			},
+			{
+				"id": "house",
+				"workers": 0
+			},
+			{
+				"id": "house",
+				"workers": 0
+			},
+			{
+				"id": "house",
+				"workers": 0
+			},
+			{
+				"id": "woodcutter",
+				"workers": 1
+			},
+			{
+				"id": "woodcutter",
+				"workers": 1
+			},
+			{
+				"id": "wheat_farm",
+				"workers": 2
+			},
+			{
+				"id": "wheat_farm",
+				"workers": 2
+			},
+			{
+				"id": "bakery",
+				"workers": 2
+			},
+			{
+				"id": "bakery",
+				"workers": 1
+			},
+			{
+				"id": "fishing_hut",
+				"workers": 1
+			}
 		]
 	},
-	"goal": {
-		"description": "Brecht 30 Stein für das Fundament von Nebelfurt.",
-		"trigger": { "type": "stock_at_least", "resource": "stone", "amount": 30 }
-	},
-	"quests": [
+	"goals": [
 		{
-			"id": "steinmetzkunst",
-			"description": "Erforscht die Steinmetzkunst (Belohnung: 10 Holz).",
-			"trigger": { "type": "tech_researched", "tech": "stonemasonry" },
-			"reward": [ { "type": "stock_add", "resource": "wood", "amount": 10 } ]
+			"description": "Erforscht die Steinmetzkunst und baut einen Steinbruch auf Fels.",
+			"trigger": {
+				"type": "building_at_least",
+				"building": "quarry",
+				"amount": 1
+			},
+			"reward": [
+				{
+					"type": "stock_add",
+					"resource": "wood",
+					"amount": 25
+				}
+			]
 		},
 		{
-			"id": "steinbruch",
-			"description": "Errichtet einen Steinbruch auf Fels (Belohnung: 5 Stein).",
-			"trigger": { "type": "building_at_least", "building": "quarry", "amount": 1 },
-			"reward": [ { "type": "stock_add", "resource": "stone", "amount": 5 } ]
+			"description": "Brecht 400 Stein.",
+			"trigger": {
+				"type": "produced_at_least",
+				"resource": "stone",
+				"amount": 400
+			},
+			"reward": [
+				{
+					"type": "satisfaction_add",
+					"amount": 5
+				}
+			]
+		},
+		{
+			"description": "Nebelfurt wächst: 32 Bewohner.",
+			"trigger": {
+				"type": "population_at_least",
+				"amount": 32
+			},
+			"reward": [
+				{
+					"type": "stock_add",
+					"resource": "bread",
+					"amount": 40
+				}
+			]
+		},
+		{
+			"description": "Erforscht die Braukunst und braut 300 Bier für das Richtfest.",
+			"trigger": {
+				"type": "produced_at_least",
+				"resource": "beer",
+				"amount": 300
+			},
+			"reward": [
+				{
+					"type": "satisfaction_add",
+					"amount": 15
+				}
+			]
+		},
+		{
+			"description": "Stellt eine Wache auf: 5 Bewaffnete.",
+			"trigger": {
+				"type": "soldiers_at_least",
+				"amount": 5
+			},
+			"reward": [
+				{
+					"type": "stock_add",
+					"resource": "bread",
+					"amount": 30
+				}
+			]
+		},
+		{
+			"description": "Schlagt die Räuberbande zurück.",
+			"trigger": {
+				"type": "all",
+				"of": [
+					{
+						"type": "stage_ticks",
+						"amount": 200
+					},
+					{
+						"type": "attackers_below",
+						"amount": 1
+					}
+				]
+			},
+			"reward": [
+				{
+					"type": "stock_add",
+					"resource": "stone",
+					"amount": 40
+				},
+				{
+					"type": "satisfaction_add",
+					"amount": 8
+				}
+			]
+		},
+		{
+			"description": "Schafft das Fundament für die Ewigkeit: 1400 Stein.",
+			"trigger": {
+				"type": "produced_at_least",
+				"resource": "stone",
+				"amount": 1400
+			},
+			"reward": []
+		}
+	],
+	"quests": [
+		{
+			"id": "bronzeguss",
+			"description": "Erforscht den Bronzeguss (40 Holz).",
+			"trigger": {
+				"type": "tech_researched",
+				"tech": "bronze_tools"
+			},
+			"reward": [
+				{
+					"type": "stock_add",
+					"resource": "wood",
+					"amount": 40
+				}
+			]
+		},
+		{
+			"id": "drei_brueche",
+			"description": "Betreibt drei Steinbrüche (40 Holz).",
+			"trigger": {
+				"type": "building_at_least",
+				"building": "quarry",
+				"amount": 3
+			},
+			"reward": [
+				{
+					"type": "stock_add",
+					"resource": "wood",
+					"amount": 40
+				}
+			]
 		},
 		{
 			"id": "gute_stimmung",
-			"description": "Haltet die Zufriedenheit über 60 (Belohnung: 10 Brot).",
-			"trigger": { "type": "satisfaction_at_least", "amount": 61 },
-			"reward": [ { "type": "stock_add", "resource": "bread", "amount": 10 } ]
+			"description": "Bringt die Zufriedenheit auf 85 (50 Brot).",
+			"trigger": {
+				"type": "satisfaction_at_least",
+				"amount": 85
+			},
+			"reward": [
+				{
+					"type": "stock_add",
+					"resource": "bread",
+					"amount": 50
+				}
+			]
+		},
+		{
+			"id": "schweine",
+			"description": "Baut eine Schweinezucht (Zufriedenheit).",
+			"trigger": {
+				"type": "building_at_least",
+				"building": "pig_farm",
+				"amount": 1
+			},
+			"reward": [
+				{
+					"type": "satisfaction_add",
+					"amount": 8
+				}
+			]
+		},
+		{
+			"id": "kornkammer",
+			"description": "Lagert 200 Weizen (40 Stein).",
+			"trigger": {
+				"type": "stock_at_least",
+				"resource": "wheat",
+				"amount": 200
+			},
+			"reward": [
+				{
+					"type": "stock_add",
+					"resource": "stone",
+					"amount": 40
+				}
+			]
 		}
 	],
 	"events": [
 		{
-			"id": "brocken_auftritt",
-			"trigger": { "type": "tick_reached", "tick": 3 },
-			"message": "Steinmetz Brocken klopft an — beziehungsweise: er klopft immer.",
-			"effects": [ { "type": "dialogue", "npc": "steinmetz", "dialogue": "kampagne_fels" } ]
+			"id": "brocken",
+			"trigger": {
+				"type": "tick_reached",
+				"tick": 3
+			},
+			"message": "Steinmetz Brocken klopft an. Er klopft immer.",
+			"effects": [
+				{
+					"type": "dialogue",
+					"npc": "steinmetz",
+					"dialogue": "kampagne_fels"
+				}
+			]
 		},
 		{
-			"id": "raeuber_wittern_beute",
-			"trigger": { "type": "tick_reached", "tick": 70 },
-			"message": "Räuber wittern Beute — eine Bande nähert sich Nebelfurt!",
-			"effects": [ { "type": "wave", "size": 2 } ]
+			"id": "moorheim",
+			"trigger": {
+				"type": "all",
+				"of": [
+					{
+						"type": "stage_reached",
+						"amount": 2
+					},
+					{
+						"type": "stage_ticks",
+						"amount": 40
+					}
+				]
+			},
+			"message": "Abgesandte aus Moorheim stehen am Zaun, mit leeren Körben.",
+			"effects": [
+				{
+					"type": "dialogue",
+					"npc": "muellerin",
+					"dialogue": "kap2_moorheim"
+				}
+			]
 		},
 		{
-			"id": "brockens_fund",
-			"trigger": { "type": "tick_reached", "tick": 110 },
-			"message": "Brocken findet eine Ader besten Kalksteins und «vergisst», sie zu berechnen: 5 Stein geschenkt.",
-			"effects": [ { "type": "stock_add", "resource": "stone", "amount": 5 } ]
+			"id": "ader",
+			"trigger": {
+				"type": "tick_reached",
+				"tick": 700
+			},
+			"message": "Brocken findet eine Ader besten Kalksteins und «vergisst», sie zu berechnen: 15 Stein.",
+			"effects": [
+				{
+					"type": "stock_add",
+					"resource": "stone",
+					"amount": 15
+				}
+			]
+		},
+		{
+			"id": "kundschafter",
+			"trigger": {
+				"type": "all",
+				"of": [
+					{
+						"type": "stage_reached",
+						"amount": 4
+					},
+					{
+						"type": "stage_ticks",
+						"amount": 5
+					}
+				]
+			},
+			"message": "Jäger Waldemar kommt gerannt. Waldemar rennt sonst nie.",
+			"effects": [
+				{
+					"type": "dialogue",
+					"npc": "jaeger",
+					"dialogue": "kap2_raeuber"
+				}
+			]
+		},
+		{
+			"id": "raeuber1",
+			"trigger": {
+				"type": "all",
+				"of": [
+					{
+						"type": "stage_reached",
+						"amount": 5
+					},
+					{
+						"type": "stage_ticks",
+						"amount": 5
+					}
+				]
+			},
+			"message": "Die Räuber sind da!",
+			"effects": [
+				{
+					"type": "wave",
+					"size": 3
+				}
+			]
+		},
+		{
+			"id": "raeuber2",
+			"trigger": {
+				"type": "all",
+				"of": [
+					{
+						"type": "stage_reached",
+						"amount": 5
+					},
+					{
+						"type": "stage_ticks",
+						"amount": 110
+					}
+				]
+			},
+			"message": "Eine zweite Rotte bricht aus dem Schilf!",
+			"effects": [
+				{
+					"type": "wave",
+					"size": 3
+				}
+			]
+		},
+		{
+			"id": "muenzen",
+			"trigger": {
+				"type": "all",
+				"of": [
+					{
+						"type": "stage_reached",
+						"amount": 6
+					},
+					{
+						"type": "stage_ticks",
+						"amount": 15
+					}
+				]
+			},
+			"message": "In den Taschen der Räuber stecken fremde Münzen mit schwarzem Siegel.",
+			"effects": []
+		},
+		{
+			"id": "moorheim_dank",
+			"trigger": {
+				"type": "all",
+				"of": [
+					{
+						"type": "stage_reached",
+						"amount": 6
+					},
+					{
+						"type": "stage_ticks",
+						"amount": 120
+					},
+					{
+						"type": "flag",
+						"flag": "moorheim"
+					}
+				]
+			},
+			"message": "Moorheim hat nichts vergessen: 60 Weizen und 40 Holz stehen vor dem Tor.",
+			"effects": [
+				{
+					"type": "stock_add",
+					"resource": "wheat",
+					"amount": 60
+				},
+				{
+					"type": "stock_add",
+					"resource": "wood",
+					"amount": 40
+				}
+			]
+		},
+		{
+			"id": "regenherbst",
+			"trigger": {
+				"type": "tick_reached",
+				"tick": 1900
+			},
+			"message": "Ein nasser Herbst. Ein Teil des Weizens schimmelt.",
+			"effects": [
+				{
+					"type": "stock_multiply",
+					"resource": "wheat",
+					"factor": 0.6
+				}
+			]
 		}
 	],
 	"enemy": {
-		"wave_interval_ticks": 120,
-		"wave_size": 1
+		"keep_repair_ticks": 8,
+		"player_keep_hp": 120,
+		"wave_interval_ticks": 0,
+		"wave_size": 0,
+		"defenders": 2
 	}
 }

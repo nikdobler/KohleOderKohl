@@ -1,19 +1,144 @@
 {
-	"npc": { "id": "henker", "display_name": "Henker Gnadenreich", "archetype": "arbeitsloser Henker", "icon": "npc_henker" },
+	"npc": {
+		"id": "henker",
+		"display_name": "Henker Gnadenreich",
+		"archetype": "arbeitsloser Henker",
+		"icon": "npc_henker"
+	},
 	"dialogues": [
 		{
-			"id": "intro", "trigger": { "type": "satisfaction_below", "amount": 25 }, "once": true, "priority": 4, "start": "start",
+			"id": "kap3_hauptmann",
+			"trigger": {
+				"type": "scripted"
+			},
+			"once": true,
+			"priority": 9,
+			"start": "start",
 			"nodes": {
-				"start": { "text": "Gnadenreich, Henker. Bei DER Volksstimmung dachte ich, ich stelle mich schon mal vor. Rein präventiv. Ich arbeite übrigens sauber, schnell und mit Kundenfeedback — na ja, mit kurzem Kundenfeedback.", "choices": [
-					{ "text": "Hier wird niemand geköpft.", "next": "pazifist" },
-					{ "text": "Was macht ein Henker in Friedenszeiten?", "next": "frieden" } ] },
-				"pazifist": { "text": "Löblich! Dann sattle ich um auf Holzhacken. Der Schwung ist derselbe, nur das Publikum ist enttäuschender." },
-				"frieden": { "text": "Gemüse schnitzen. Radieschen-Rosen, hauptsächlich. Die Handkante bleibt geschmeidig und niemand beschwert sich. Radieschen sind sehr gefasst." }
+				"start": {
+					"text": "Gnadenreich mein Name, Henker mein Amt, Ironie mein Schicksal. Wir haben den Hauptmann der Räuber. Er sagt, er sei nur angestellt. Er sagt auch, er habe eine Mutter. Das sagen alle, aber diese hier steht draussen und hat Kuchen dabei.",
+					"choices": [
+						{
+							"text": "Lasst ihn laufen. Er schuldet mir etwas.",
+							"next": "gnade",
+							"effects": [
+								{
+									"type": "flag",
+									"flag": "gnade"
+								},
+								{
+									"type": "satisfaction_add",
+									"amount": -4
+								}
+							]
+						},
+						{
+							"text": "Recht ist Recht. Waltet Eures Amtes.",
+							"next": "recht",
+							"effects": [
+								{
+									"type": "satisfaction_add",
+									"amount": 8
+								},
+								{
+									"type": "flag",
+									"flag": "haerte"
+								}
+							]
+						},
+						{
+							"text": "Was weiss er über seinen Auftraggeber?",
+							"next": "fragen"
+						}
+					]
+				},
+				"fragen": {
+					"text": "Er sagt, der Mann in Schwarz zahle pünktlich, blinzle nie und habe schon seinen Grossvater bezahlt. Und dessen Grossvater. «Derselbe Mann», sagt er. Ich habe ihm Wasser gegeben. Er meinte es ernst.",
+					"choices": [
+						{
+							"text": "Lasst ihn laufen. Er schuldet mir etwas.",
+							"next": "gnade",
+							"effects": [
+								{
+									"type": "flag",
+									"flag": "gnade"
+								},
+								{
+									"type": "satisfaction_add",
+									"amount": -4
+								}
+							]
+						},
+						{
+							"text": "Recht ist Recht. Waltet Eures Amtes.",
+							"next": "recht",
+							"effects": [
+								{
+									"type": "satisfaction_add",
+									"amount": 8
+								},
+								{
+									"type": "flag",
+									"flag": "haerte"
+								}
+							]
+						}
+					]
+				},
+				"gnade": {
+					"text": "Er hat Euch die Hand geküsst und mir auch. Mir küsst sonst nie jemand die Hand. Das Volk murrt ein wenig, es hatte schon Plätze reserviert. Der Kuchen war übrigens ausgezeichnet."
+				},
+				"recht": {
+					"text": "Es ging schnell. Das Volk ist zufrieden, die Mutter nicht. Den Kuchen hat sie wieder mitgenommen. Verständlich, aber schade."
+				}
 			}
 		},
 		{
-			"id": "aufschwung", "trigger": { "type": "satisfaction_at_least", "amount": 55 }, "requires_seen": "intro", "once": true, "priority": 2, "start": "start",
-			"nodes": { "start": { "text": "Die Stimmung steigt, mein Geschäft sinkt. Ich habe jetzt einen Gemüsestand. 'Zum letzten Schnitt'. Der Name war noch übrig." } }
+			"id": "intro",
+			"trigger": {
+				"type": "satisfaction_below",
+				"amount": 25
+			},
+			"once": true,
+			"priority": 4,
+			"start": "start",
+			"nodes": {
+				"start": {
+					"text": "Gnadenreich, Henker. Bei DER Volksstimmung dachte ich, ich stelle mich schon mal vor. Rein präventiv. Ich arbeite übrigens sauber, schnell und mit Kundenfeedback — na ja, mit kurzem Kundenfeedback.",
+					"choices": [
+						{
+							"text": "Hier wird niemand geköpft.",
+							"next": "pazifist"
+						},
+						{
+							"text": "Was macht ein Henker in Friedenszeiten?",
+							"next": "frieden"
+						}
+					]
+				},
+				"pazifist": {
+					"text": "Löblich! Dann sattle ich um auf Holzhacken. Der Schwung ist derselbe, nur das Publikum ist enttäuschender."
+				},
+				"frieden": {
+					"text": "Gemüse schnitzen. Radieschen-Rosen, hauptsächlich. Die Handkante bleibt geschmeidig und niemand beschwert sich. Radieschen sind sehr gefasst."
+				}
+			}
+		},
+		{
+			"id": "aufschwung",
+			"trigger": {
+				"type": "satisfaction_at_least",
+				"amount": 55
+			},
+			"requires_seen": "intro",
+			"once": true,
+			"priority": 2,
+			"start": "start",
+			"nodes": {
+				"start": {
+					"text": "Die Stimmung steigt, mein Geschäft sinkt. Ich habe jetzt einen Gemüsestand. 'Zum letzten Schnitt'. Der Name war noch übrig."
+				}
+			}
 		}
 	]
 }

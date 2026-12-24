@@ -122,6 +122,12 @@ area, e.g.:
 (this only works if the suite script itself calls `.run()` and prints/exits — otherwise add it to `_SUITES` in
 `tests/test_runner.gd` temporarily, or write a small throwaway probe script under a scratch dir).
 
+Play the whole campaign automatically and measure its length (about 15 s; second argument 0..2 = which answers):
+```
+HOME=$(mktemp -d) /Applications/Godot_4.8.app/Contents/MacOS/Godot --headless --path . --script res://tools/play_campaign.gd -- "" 0
+```
+Run it after every change to costs, production, waves or chapters. December 2026: 5.2 to 5.4 hours at speed 1x.
+
 Validate a JSON data file after editing it (fast sanity check before touching Godot):
 ```
 python3 -c "import json; json.load(open('data/buildings.json')); print('OK')"
@@ -163,6 +169,14 @@ policy, market), `menu.gd` (title/pause menu, chapters, scenarios). Buttons come
 space bar = pause). Frames `assets/ui_*.png` come from `tools/art/ui.py`, icons `ui_*` from the art pipeline.
 The introduction is data (`data/tutorial.json`, model `Tutorial`); its `highlight` is the node name of a control.
 `tests/test_hud.gd` plays chapter 1 through the real buttons.
+
+**Campaign**: eight chapters, two per age (Bronze Age to Renaissance), on ONE growing settlement: at the end of a chapter
+`Campaign.store_snapshot` keeps the whole game state, the next chapter continues from it (`_continue_settlement`); the
+scenario's own `start` block is only the fallback. A campaign scenario has `goals` (one after the other), `pace` (slower
+economy, settlers, expectations), `cast` (who may speak spontaneously), `epoch` (locks later techs). Decisions are
+dialogue choices with `effects`, usually `{"type": "flag"}`; events, goals and `outro_parts` ask for them with the triggers
+`flag`/`no_flag`. Use `produced_at_least` for goods that are also consumed. Age buildings are building variants
+(`data/settlement_types.json`). Free scenarios have none of this and keep the fast pace.
 
 **World generation is boundless and stateless ("M-Unendlich")** — `scripts/model/world_map.gd` is the central
 example to read before touching terrain/placement code:

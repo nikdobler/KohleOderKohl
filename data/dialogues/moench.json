@@ -1,19 +1,140 @@
 {
-	"npc": { "id": "moench", "display_name": "Bruder Cellarius", "archetype": "betrunkener Mönch", "icon": "npc_moench" },
+	"npc": {
+		"id": "moench",
+		"display_name": "Bruder Cellarius",
+		"archetype": "betrunkener Mönch",
+		"icon": "npc_moench"
+	},
 	"dialogues": [
 		{
-			"id": "intro", "trigger": { "type": "tech_researched", "tech": "brewing" }, "once": true, "priority": 4, "start": "start",
+			"id": "kap7_vertrag",
+			"trigger": {
+				"type": "scripted"
+			},
+			"once": true,
+			"priority": 9,
+			"start": "start",
 			"nodes": {
-				"start": { "text": "Bruder Cellarius, zuständig für Keller und Seelenheil — in dieser Reihenfolge. Ich höre, Ihr braut jetzt? Der Herr wirkt auf wundersamen Wegen.", "choices": [
-					{ "text": "Das Bier ist für die Arbeiter.", "next": "arbeiter" },
-					{ "text": "Trinkt Ihr nicht ein wenig viel, Bruder?", "next": "viel" } ] },
-				"arbeiter": { "text": "Natürlich, natürlich. Ich prüfe nur die Qualität. Vor jeder Lieferung. Und danach. Und dazwischen einmal aus Gründlichkeit." },
-				"viel": { "text": "Ich trinke in Massen! Äh — massvoll. Die Betonung ist Auslegungssache, wie so vieles in der Schrift." }
+				"start": {
+					"text": "Cellarius, siebzehnter meines Namens. Wir haben den ganzen Vertrag gefunden, zwölf Tafeln, Bronze, sehr klein beschriftet. Klausel sieben: Er lebt, solange ein einziger Nebelfurter ihm etwas schuldet und es nicht weiss. Die Presse steht bereit. Was tun wir?",
+					"choices": [
+						{
+							"text": "Druckt ihn. Jeder soll ihn lesen.",
+							"next": "drucken",
+							"effects": [
+								{
+									"type": "flag",
+									"flag": "vertrag_gedruckt"
+								},
+								{
+									"type": "satisfaction_add",
+									"amount": 6
+								}
+							]
+						},
+						{
+							"text": "Schliesst ihn weg. Das gäbe eine Panik.",
+							"next": "weg",
+							"effects": [
+								{
+									"type": "stock_add",
+									"resource": "gold",
+									"amount": 120
+								},
+								{
+									"type": "flag",
+									"flag": "vertrag_geheim"
+								}
+							]
+						}
+					]
+				},
+				"drucken": {
+					"text": "Sechshundert Exemplare, mit Register und Lesehilfe. Schon steht ein Schuster auf dem Markt und erklärt Klausel vier. Falsch, aber leidenschaftlich. So beginnt Bildung."
+				},
+				"weg": {
+					"text": "Er liegt im Keller hinter dem Achtundneunziger, dort schaut nur einer nach, und der bin ich. Ein Unbekannter hat uns übrigens hundertzwanzig Gold gespendet. Seltsam. Heute Morgen schon, bevor wir entschieden haben."
+				}
 			}
 		},
 		{
-			"id": "bier_leer", "trigger": { "type": "stock_below", "resource": "beer", "amount": 2 }, "requires_seen": "intro", "once": false, "cooldown_ticks": 180, "priority": 3, "start": "start",
-			"nodes": { "start": { "text": "Das Bier ist aus! Ich habe nachgesehen. Mehrfach. Persönlich. Das nenne ich Hingabe — Ihr würdet es vermutlich anders nennen." } }
+			"id": "kap5_chronik",
+			"trigger": {
+				"type": "scripted"
+			},
+			"once": true,
+			"priority": 9,
+			"start": "start",
+			"nodes": {
+				"start": {
+					"text": "Bruder Cellarius, Hüter der Bibliothek und des Kellers, in wechselnder Reihenfolge. Ich habe die alten Chroniken gelesen. Alle. Seht Ihr diesen Mann hier am Rand? Bronzezeit. Hier wieder: Eisenzeit. Und dieses Bild ist drei Wochen alt.",
+					"choices": [
+						{
+							"text": "Das ist derselbe Mann.",
+							"next": "derselbe"
+						},
+						{
+							"text": "Wie viel habt Ihr getrunken, Bruder?",
+							"next": "wein"
+						}
+					]
+				},
+				"derselbe": {
+					"text": "Derselbe Mantel, dasselbe Lächeln, derselbe Tintenfleck am Daumen. Und immer steht irgendwo «Klausel sieben». Ich suche weiter. Ihr sorgt inzwischen für Brot, denn die Bauern sagen, das Jahr wird mager."
+				},
+				"wein": {
+					"text": "Genau genug, um es zu glauben, und zu wenig, um es zu erfinden. Schaut selbst: derselbe Tintenfleck, über tausend Jahre. Niemand kleckst so lange aus Zufall."
+				}
+			}
+		},
+		{
+			"id": "intro",
+			"trigger": {
+				"type": "tech_researched",
+				"tech": "brewing"
+			},
+			"once": true,
+			"priority": 4,
+			"start": "start",
+			"nodes": {
+				"start": {
+					"text": "Bruder Cellarius, zuständig für Keller und Seelenheil — in dieser Reihenfolge. Ich höre, Ihr braut jetzt? Der Herr wirkt auf wundersamen Wegen.",
+					"choices": [
+						{
+							"text": "Das Bier ist für die Arbeiter.",
+							"next": "arbeiter"
+						},
+						{
+							"text": "Trinkt Ihr nicht ein wenig viel, Bruder?",
+							"next": "viel"
+						}
+					]
+				},
+				"arbeiter": {
+					"text": "Natürlich, natürlich. Ich prüfe nur die Qualität. Vor jeder Lieferung. Und danach. Und dazwischen einmal aus Gründlichkeit."
+				},
+				"viel": {
+					"text": "Ich trinke in Massen! Äh — massvoll. Die Betonung ist Auslegungssache, wie so vieles in der Schrift."
+				}
+			}
+		},
+		{
+			"id": "bier_leer",
+			"trigger": {
+				"type": "stock_below",
+				"resource": "beer",
+				"amount": 2
+			},
+			"requires_seen": "intro",
+			"once": false,
+			"cooldown_ticks": 180,
+			"priority": 3,
+			"start": "start",
+			"nodes": {
+				"start": {
+					"text": "Das Bier ist aus! Ich habe nachgesehen. Mehrfach. Persönlich. Das nenne ich Hingabe — Ihr würdet es vermutlich anders nennen."
+				}
+			}
 		}
 	]
 }

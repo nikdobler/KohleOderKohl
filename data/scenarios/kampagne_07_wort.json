@@ -1,0 +1,739 @@
+{
+	"id": "kampagne_07_wort",
+	"display_name": "Das gedruckte Wort",
+	"description": "Renaissance. Wer lesen kann, liest auch das Kleingedruckte.",
+	"campaign_only": true,
+	"epoch": 4,
+	"new_age": true,
+	"pace": {
+		"work_interval": 8,
+		"food_interval": 64,
+		"settler_interval": 75,
+		"dialogue_gap": 150,
+		"research_factor": 4,
+		"expectations": 6
+	},
+	"cast": [
+		"barde",
+		"moench",
+		"steuervogt",
+		"adlige",
+		"gaukler",
+		"baumeister",
+		"schmied",
+		"hanfbauer"
+	],
+	"start": {
+		"seed": 362,
+		"population": 116,
+		"season": "spring",
+		"settlement_type": "renaissance",
+		"stock": {
+			"wood": 300,
+			"stone": 300,
+			"bread": 380,
+			"gold": 250,
+			"iron": 140,
+			"wine": 60,
+			"weapons": 30,
+			"beer": 80
+		},
+		"researched": [
+			"stonemasonry",
+			"fishing",
+			"irrigation",
+			"bronze_tools",
+			"husbandry",
+			"brewing",
+			"processing",
+			"mining",
+			"smithing",
+			"fortification",
+			"archery",
+			"trade",
+			"plough",
+			"roads",
+			"crop_rotation",
+			"watermill",
+			"guilds",
+			"viticulture",
+			"crossbow",
+			"goldsmithing"
+		],
+		"buildings": [
+			{
+				"id": "keep",
+				"workers": 0
+			},
+			{
+				"id": "house",
+				"workers": 0
+			},
+			{
+				"id": "house",
+				"workers": 0
+			},
+			{
+				"id": "house",
+				"workers": 0
+			},
+			{
+				"id": "house",
+				"workers": 0
+			},
+			{
+				"id": "house",
+				"workers": 0
+			},
+			{
+				"id": "house",
+				"workers": 0
+			},
+			{
+				"id": "house",
+				"workers": 0
+			},
+			{
+				"id": "house",
+				"workers": 0
+			},
+			{
+				"id": "house",
+				"workers": 0
+			},
+			{
+				"id": "house",
+				"workers": 0
+			},
+			{
+				"id": "house",
+				"workers": 0
+			},
+			{
+				"id": "house",
+				"workers": 0
+			},
+			{
+				"id": "house",
+				"workers": 0
+			},
+			{
+				"id": "house",
+				"workers": 0
+			},
+			{
+				"id": "house",
+				"workers": 0
+			},
+			{
+				"id": "house",
+				"workers": 0
+			},
+			{
+				"id": "house",
+				"workers": 0
+			},
+			{
+				"id": "house",
+				"workers": 0
+			},
+			{
+				"id": "house",
+				"workers": 0
+			},
+			{
+				"id": "house",
+				"workers": 0
+			},
+			{
+				"id": "house",
+				"workers": 0
+			},
+			{
+				"id": "house",
+				"workers": 0
+			},
+			{
+				"id": "house",
+				"workers": 0
+			},
+			{
+				"id": "house",
+				"workers": 0
+			},
+			{
+				"id": "house",
+				"workers": 0
+			},
+			{
+				"id": "house",
+				"workers": 0
+			},
+			{
+				"id": "house",
+				"workers": 0
+			},
+			{
+				"id": "house",
+				"workers": 0
+			},
+			{
+				"id": "house",
+				"workers": 0
+			},
+			{
+				"id": "house",
+				"workers": 0
+			},
+			{
+				"id": "woodcutter",
+				"workers": 1
+			},
+			{
+				"id": "woodcutter",
+				"workers": 1
+			},
+			{
+				"id": "woodcutter",
+				"workers": 1
+			},
+			{
+				"id": "woodcutter",
+				"workers": 1
+			},
+			{
+				"id": "woodcutter",
+				"workers": 1
+			},
+			{
+				"id": "woodcutter",
+				"workers": 1
+			},
+			{
+				"id": "woodcutter",
+				"workers": 1
+			},
+			{
+				"id": "wheat_farm",
+				"workers": 2
+			},
+			{
+				"id": "wheat_farm",
+				"workers": 2
+			},
+			{
+				"id": "wheat_farm",
+				"workers": 2
+			},
+			{
+				"id": "wheat_farm",
+				"workers": 2
+			},
+			{
+				"id": "wheat_farm",
+				"workers": 2
+			},
+			{
+				"id": "wheat_farm",
+				"workers": 2
+			},
+			{
+				"id": "wheat_farm",
+				"workers": 2
+			},
+			{
+				"id": "wheat_farm",
+				"workers": 2
+			},
+			{
+				"id": "bakery",
+				"workers": 2
+			},
+			{
+				"id": "bakery",
+				"workers": 2
+			},
+			{
+				"id": "bakery",
+				"workers": 2
+			},
+			{
+				"id": "bakery",
+				"workers": 2
+			},
+			{
+				"id": "bakery",
+				"workers": 2
+			},
+			{
+				"id": "quarry",
+				"workers": 2
+			},
+			{
+				"id": "quarry",
+				"workers": 2
+			},
+			{
+				"id": "iron_mine",
+				"workers": 2
+			},
+			{
+				"id": "smithy",
+				"workers": 2
+			},
+			{
+				"id": "fishing_hut",
+				"workers": 2
+			},
+			{
+				"id": "brewery",
+				"workers": 2
+			},
+			{
+				"id": "brewery",
+				"workers": 2
+			},
+			{
+				"id": "dairy_farm",
+				"workers": 2
+			},
+			{
+				"id": "cheesery",
+				"workers": 1
+			},
+			{
+				"id": "gold_mine",
+				"workers": 2
+			},
+			{
+				"id": "vineyard",
+				"workers": 2
+			},
+			{
+				"id": "vineyard",
+				"workers": 2
+			},
+			{
+				"id": "winery",
+				"workers": 2
+			},
+			{
+				"id": "jeweler",
+				"workers": 1
+			},
+			{
+				"id": "market",
+				"workers": 0
+			}
+		]
+	},
+	"goals": [
+		{
+			"description": "Erforscht den Buchdruck.",
+			"trigger": {
+				"type": "tech_researched",
+				"tech": "printing"
+			},
+			"reward": [
+				{
+					"type": "satisfaction_add",
+					"amount": 8
+				}
+			]
+		},
+		{
+			"description": "Baut für die neue Zeit: Erforscht die Baukunst.",
+			"trigger": {
+				"type": "tech_researched",
+				"tech": "architecture"
+			},
+			"reward": [
+				{
+					"type": "stock_add",
+					"resource": "stone",
+					"amount": 80
+				}
+			]
+		},
+		{
+			"description": "Gelehrte, Händler, Schaulustige: 150 Bewohner.",
+			"trigger": {
+				"type": "population_at_least",
+				"amount": 150
+			},
+			"reward": [
+				{
+					"type": "stock_add",
+					"resource": "gold",
+					"amount": 80
+				}
+			]
+		},
+		{
+			"description": "Gründet die Bank von Nebelfurt: Bankwesen erforscht und 2500 Gold.",
+			"trigger": {
+				"type": "all",
+				"of": [
+					{
+						"type": "tech_researched",
+						"tech": "banking"
+					},
+					{
+						"type": "stock_at_least",
+						"resource": "gold",
+						"amount": 2500
+					}
+				]
+			},
+			"reward": [
+				{
+					"type": "stock_add",
+					"resource": "gold",
+					"amount": -2200
+				},
+				{
+					"type": "satisfaction_add",
+					"amount": 10
+				}
+			]
+		},
+		{
+			"description": "Verteidigt die Druckerei gegen die Schergen des Ratgebers.",
+			"trigger": {
+				"type": "all",
+				"of": [
+					{
+						"type": "stage_ticks",
+						"amount": 360
+					},
+					{
+						"type": "attackers_below",
+						"amount": 1
+					}
+				]
+			},
+			"reward": [
+				{
+					"type": "stock_add",
+					"resource": "weapons",
+					"amount": 20
+				}
+			]
+		},
+		{
+			"description": "Rüstet Euch für das Ende: 500 Waffen und 250 Rüstungen.",
+			"trigger": {
+				"type": "all",
+				"of": [
+					{
+						"type": "produced_at_least",
+						"resource": "weapons",
+						"amount": 500
+					},
+					{
+						"type": "produced_at_least",
+						"resource": "armor",
+						"amount": 250
+					}
+				]
+			},
+			"reward": []
+		}
+	],
+	"quests": [
+		{
+			"id": "festmusik",
+			"description": "Bringt die Zufriedenheit auf 90 (80 Gold).",
+			"trigger": {
+				"type": "satisfaction_at_least",
+				"amount": 90
+			},
+			"reward": [
+				{
+					"type": "stock_add",
+					"resource": "gold",
+					"amount": 80
+				}
+			]
+		},
+		{
+			"id": "kunst",
+			"description": "Stiftet 100 Schmuck für das neue Rathaus (Zufriedenheit).",
+			"trigger": {
+				"type": "produced_at_least",
+				"resource": "jewelry",
+				"amount": 100,
+				"since": "chapter"
+			},
+			"reward": [
+				{
+					"type": "satisfaction_add",
+					"amount": 12
+				}
+			]
+		},
+		{
+			"id": "weinhandel",
+			"description": "Keltert 250 Wein für den Export (120 Gold).",
+			"trigger": {
+				"type": "produced_at_least",
+				"resource": "wine",
+				"amount": 250,
+				"since": "chapter"
+			},
+			"reward": [
+				{
+					"type": "stock_add",
+					"resource": "gold",
+					"amount": 120
+				}
+			]
+		},
+		{
+			"id": "marmor",
+			"description": "Brecht 600 Stein für die Kuppel (100 Gold).",
+			"trigger": {
+				"type": "produced_at_least",
+				"resource": "stone",
+				"amount": 600,
+				"since": "chapter"
+			},
+			"reward": [
+				{
+					"type": "stock_add",
+					"resource": "gold",
+					"amount": 100
+				}
+			]
+		},
+		{
+			"id": "kanone",
+			"description": "Erforscht die Kanonengiesserei (60 Eisen).",
+			"trigger": {
+				"type": "tech_researched",
+				"tech": "cannon"
+			},
+			"reward": [
+				{
+					"type": "stock_add",
+					"resource": "iron",
+					"amount": 60
+				}
+			]
+		}
+	],
+	"events": [
+		{
+			"id": "lauterbach",
+			"trigger": {
+				"type": "tick_reached",
+				"tick": 4
+			},
+			"message": "Barde Lauterbach hat eine Maschine mitgebracht. Sie singt nicht. Er ist enttäuscht, sie nicht.",
+			"effects": [
+				{
+					"type": "dialogue",
+					"npc": "barde",
+					"dialogue": "kap7_presse"
+				}
+			]
+		},
+		{
+			"id": "vertrag",
+			"trigger": {
+				"type": "all",
+				"of": [
+					{
+						"type": "stage_reached",
+						"amount": 1
+					},
+					{
+						"type": "stage_ticks",
+						"amount": 60
+					}
+				]
+			},
+			"message": "Bruder Cellarius legt den alten Vertrag neben die Druckerpresse und räuspert sich.",
+			"effects": [
+				{
+					"type": "dialogue",
+					"npc": "moench",
+					"dialogue": "kap7_vertrag"
+				}
+			]
+		},
+		{
+			"id": "flugblatt",
+			"trigger": {
+				"type": "all",
+				"of": [
+					{
+						"type": "stage_reached",
+						"amount": 2
+					},
+					{
+						"type": "stage_ticks",
+						"amount": 80
+					},
+					{
+						"type": "flag",
+						"flag": "vertrag_gedruckt"
+					}
+				]
+			},
+			"message": "Flugblätter an jeder Tür: «Klausel sieben, was sie Euch verschweigen!»",
+			"effects": [
+				{
+					"type": "satisfaction_add",
+					"amount": 10
+				}
+			]
+		},
+		{
+			"id": "zensur",
+			"trigger": {
+				"type": "all",
+				"of": [
+					{
+						"type": "stage_reached",
+						"amount": 2
+					},
+					{
+						"type": "stage_ticks",
+						"amount": 80
+					},
+					{
+						"type": "no_flag",
+						"flag": "vertrag_gedruckt"
+					}
+				]
+			},
+			"message": "Gerüchte ersetzen, was niemand drucken durfte. Sie sind schlechter geschrieben.",
+			"effects": [
+				{
+					"type": "satisfaction_add",
+					"amount": -8
+				}
+			]
+		},
+		{
+			"id": "kurssturz",
+			"trigger": {
+				"type": "all",
+				"of": [
+					{
+						"type": "stage_reached",
+						"amount": 3
+					},
+					{
+						"type": "stage_ticks",
+						"amount": 100
+					}
+				]
+			},
+			"message": "Tulpenkrach! Grimbald hatte «nur ein wenig» investiert.",
+			"effects": [
+				{
+					"type": "stock_multiply",
+					"resource": "gold",
+					"factor": 0.8
+				},
+				{
+					"type": "satisfaction_add",
+					"amount": -6
+				}
+			]
+		},
+		{
+			"id": "schergen1",
+			"trigger": {
+				"type": "all",
+				"of": [
+					{
+						"type": "stage_reached",
+						"amount": 4
+					},
+					{
+						"type": "stage_ticks",
+						"amount": 10
+					}
+				]
+			},
+			"message": "Vermummte mit Fackeln! Sie wollen die Presse.",
+			"effects": [
+				{
+					"type": "wave",
+					"size": 10,
+					"units": [
+						"swordsman",
+						"crossbowman"
+					]
+				}
+			]
+		},
+		{
+			"id": "schergen2",
+			"trigger": {
+				"type": "all",
+				"of": [
+					{
+						"type": "stage_reached",
+						"amount": 4
+					},
+					{
+						"type": "stage_ticks",
+						"amount": 180
+					}
+				]
+			},
+			"message": "Schwere Reiterei, und dahinter ein Geschütz!",
+			"effects": [
+				{
+					"type": "wave",
+					"size": 9,
+					"units": [
+						"knight",
+						"cannoneer",
+						"swordsman"
+					]
+				}
+			]
+		},
+		{
+			"id": "enthuellt_hilfe",
+			"trigger": {
+				"type": "all",
+				"of": [
+					{
+						"type": "stage_reached",
+						"amount": 4
+					},
+					{
+						"type": "stage_ticks",
+						"amount": 60
+					},
+					{
+						"type": "flag",
+						"flag": "enthuellt"
+					}
+				]
+			},
+			"message": "Der König hat das Wappen nicht vergessen: vier Ritter der Krone treffen ein.",
+			"effects": [
+				{
+					"type": "units",
+					"unit": "knight",
+					"amount": 4
+				}
+			]
+		}
+	],
+	"enemy": {
+		"keep_repair_ticks": 8,
+		"player_keep_hp": 280,
+		"wave_interval_ticks": 0,
+		"wave_size": 0,
+		"defenders": 6,
+		"keep_hp": 320
+	}
+}

@@ -11,6 +11,16 @@ func run() -> Array:
 	for id in Database.buildings:
 		for prop in Database.buildings[id].get("props", []):
 			ids[StringName("feature_%s" % prop)] = true
+	for type: Dictionary in Database.settlement_types["types"].values():
+		for building in type["building_variants"]:
+			if type["display_name"] == "Kernland" and building != "house":
+				continue  # noch offen, siehe assets_gebaeudevarianten.md
+			for variant in type["building_variants"][building]:
+				ids[StringName("building_%s_%s" % [building, variant])] = true
+	for tab: Array in Drawer.TABS.values():
+		ids[tab[1]] = true
+	for id in ["home", "mood", "log", "menu"]:
+		ids[StringName("ui_%s" % id)] = true
 	for id in Database.animals:
 		ids[StringName("animal_%s" % id)] = true
 	for biome in Database.biomes.values():

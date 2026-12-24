@@ -626,3 +626,266 @@ def house_stein(k):
     bushlet(k, .3, -.4, .06)
     bushlet(k, -.3, -.42, .06)
     k.yard(("stone", "stone_light"), 35)
+
+
+# ---------------------------------------------------------- Zeitalter-Bauten
+def palisade(k, r, h, n, gap=()):
+    """Ring aus angespitzten Pfaehlen; gap = Winkelbereich des Tors."""
+    for i in range(n):
+        a = 2 * math.pi * i / n
+        if gap and gap[0] < a < gap[1]:
+            continue
+        x, y, hh = r * math.cos(a), r * math.sin(a), h * k.rng.uniform(.92, 1.08)
+        k.cyl((x, y, 0), (x, y, hh), .032, .03, "log", 7, .2)
+        k.cyl((x, y, hh), (x, y, hh + .06), .03, .003, "wood_light", 7, .1)
+
+
+def roundhouse(k, x, y, r, h, roof, door=True):
+    """Bronzezeitliche Rundhuette: Flechtwand mit Lehm, Kegeldach aus Reet."""
+    k.cyl((x, y, 0), (x, y, h), r, r, "plaster_old", 22, .04)
+    for i in range(18):
+        a = 2 * math.pi * i / 18
+        k.beam((x + r * math.cos(a), y + r * math.sin(a), 0), (x + r * math.cos(a), y + r * math.sin(a), h), .024, "wood")
+    for z in (.35, .75):
+        for i in range(18):
+            a, b = 2 * math.pi * i / 18, 2 * math.pi * (i + 1) / 18
+            k.beam((x + r * math.cos(a), y + r * math.sin(a), h * z), (x + r * math.cos(b), y + r * math.sin(b), h * z), .014, "wood_light")
+    if door:
+        k.box((x - .02, y - r - .01, h * .48), (.17, .06, h * .95), "wood_dark")
+        k.box((x - .02, y - r - .035, h * .42), (.11, .03, h * .8), "black", jitter=0)
+        k.box((x - .05, y - r - .05, h * .45), (.05, .015, h * .8), "cloth_red", (0, .1, 0), .05)
+    k.cone_roof((x, y, h - .04), r + .11, roof, "thatch", 16)
+    for i in range(3):
+        k.cyl((x, y, h + roof * (.86 + i * .05) - .04), (x, y, h + roof * (.9 + i * .05) - .04), .05 - i * .012, .045 - i * .012, "thatch_dark", 9)
+
+
+@asset("building_house_rundhuette", 176, 176, 44)
+def house_rundhuette(k):
+    roundhouse(k, 0, .03, .3, .24, .48)
+    k.log_pile(-.36, -.24, .2, 2, .024, .5)
+    k.pole_fence([(.2, -.44), (.45, -.4), (.46, -.1)], .11)
+    for i in range(6):
+        a = i * 1.05
+        k.ball((.24 + .06 * math.cos(a), -.36 + .06 * math.sin(a), .015), .022, "stone", .4, 4, 7)
+    k.ball((.24, -.36, .03), (.03, .03, .035), "glow", .5, glow=True)
+    k.cyl((-.12, -.4, 0), (-.12, -.4, .08), .035, .05, "shingle", 10)
+    k.yard(n=55)
+
+
+@asset("building_house_pfahlbau", 176, 176, 44)
+def house_pfahlbau(k):
+    for x in (-.3, 0, .3):
+        for y in (-.24, .24):
+            k.cyl((x, y, 0), (x, y, .17), .028, .028, "log", 7)
+    k.box((0, -.03, .18), (.76, .66, .035), "wood_light")
+    for i in range(9):
+        k.box((-.34 + i * .085, -.03, .2), (.075, .66, .015), "wood", jitter=.25)
+    k.plank_walls(.58, .42, .22, .2, (0, .03), "wood", True)
+    k.gable_roof(.62, .46, .42, .41, "thatch", .1, (0, .03), fill="wood")
+    k.door(.06, -.2, .2, .12, .19)
+    for i in range(4):                                       # Leiter
+        k.beam((.0, -.38 - i * .025, .16 - i * .045), (.14, -.38 - i * .025, .16 - i * .045), .016, "wood_light")
+    k.beam((0, -.34, .2), (0, -.47, 0), .02, "wood")
+    k.beam((.14, -.34, .2), (.14, -.47, 0), .02, "wood")
+    for i in range(3):                                       # Fische zum Trocknen
+        k.ball((-.26 + i * .07, -.33, .3), (.012, .014, .04), "iron", seg=7)
+    k.beam((-.31, -.33, .35), (-.07, -.33, .35), .012, "wood_dark")
+    k.beam((-.31, -.33, .2), (-.31, -.33, .35), .014, "wood_dark")
+    k.beam((-.07, -.33, .2), (-.07, -.33, .35), .014, "wood_dark")
+    k.yard(n=40)
+
+
+@asset("building_house_langhaus", 176, 176, 44)
+def house_langhaus(k):
+    k.stone_wall(.78, .5, .07)
+    k.plank_walls(.74, .46, .2, .07, col="wood_dark")
+    k.gable_roof(.8, .52, .44, .25, "thatch", .1, fill="wood")
+    k.moss_roof(.8, .6, .44, .27, 30)
+    for s in (-1, 1):                                        # gekreuzte Giebelhoelzer
+        k.beam((.46, -.05 * s, .62), (.46, .07 * s, .84), .022, "wood_light")
+    k.door(.02, -.24, .05, .13, .2)
+    k.window(-.22, -.235, .18, .07, shutters=False)
+    k.window(.24, -.235, .18, .07, shutters=False)
+    for i, c in enumerate(("cloth_red", "gold", "cloth_red")):  # Rundschilde
+        x = -.11 + i * .13 + (.05 if i > 1 else 0)
+        k.cyl((x, -.262, .235), (x, -.285, .235), .042, .042, c, 12, .04)
+        k.ball((x, -.288, .235), .014, "iron", seg=7)
+    k.barrel(-.36, -.36)
+    k.log_pile(.3, -.38, .2, 2, .024)
+    k.yard(n=45)
+
+
+@asset("building_house_buergerhaus", 176, 224, 44)
+def house_buergerhaus(k):
+    k.box((0, 0, .32), (.6, .54, .64), "cloth_sand", jitter=.02)
+    k.stone_row((-.3, -.275), (.3, -.275), .06)
+    k.stone_row((.305, -.27), (.305, .27), .06)
+    for z in (.32, .64):
+        k.box((0, 0, z), (.65, .59, .03), "stone_light")
+    for x in (-.3, .3):
+        for i in range(8):
+            k.box((x, -.27, .05 + i * .08), (.05 if i % 2 else .035, .03, .06), "stone_light")
+    k.box((0, 0, .75), (.6, .54, .2), "cloth_sand", jitter=.02)
+    # Stufengiebel zur Strasse
+    k.gable_roof(.58, .56, .3, .84, "shingle", .03, axis="y")
+    for i in range(5):
+        w = .64 - i * .125
+        k.box((0, -.285, .87 + i * .07), (w, .05, .075), "plaster", jitter=.03)
+        k.box((0, -.285, .912 + i * .07), (w + .02, .065, .014), "stone")
+    k.door(0, -.275, .03, .14, .22)
+    k.box((0, -.3, .285), (.24, .07, .025), "stone_light")
+    for x in (-.19, .19):
+        k.window(x, -.275, .19, .09, shutters=False)
+    for x in (-.18, 0, .18):
+        k.window(x, -.275, .49, .09, box=x == 0)
+        k.window(x, -.275, .76, .08, shutters=False)
+    k.window(0, -.315, 1.0, .07, shutters=False)
+    for z in (.19, .49, .76):
+        for y in (-.12, .12):
+            k.window(.305, y, z, .08, "x", False)
+    k.sign(.12, -.29, .3, "gold")
+    k.lantern(-.1, -.28, .27)
+    bushlet(k, .24, -.4, .06)
+    bushlet(k, -.24, -.4, .06)
+    k.yard(("stone", "stone_light"), 45)
+
+
+@asset("building_house_arkaden", 176, 208, 44)
+def house_arkaden(k):
+    k.box((0, .04, .16), (.66, .44, .32), "shingle", jitter=.03)
+    for i in range(4):                                       # Laubengang
+        k.cyl((-.3 + i * .2, -.28, 0), (-.3 + i * .2, -.28, .24), .026, .022, "stone_light", 10)
+        k.box((-.3 + i * .2, -.28, .25), (.07, .07, .03), "stone_light")
+    k.box((0, -.05, .29), (.72, .58, .05), "stone_light")
+    k.box((0, -.02, .46), (.68, .52, .3), "plaster", jitter=.02)
+    k.box((0, -.02, .62), (.74, .58, .03), "stone_light")
+    k.gable_roof(.7, .54, .24, .63, "shingle", .06)
+    k.door(0, -.18, .02, .12, .2)
+    for x in (-.24, 0, .24):
+        k.window(x, -.285, .46, .1, box=True)
+    k.window(.345, -.1, .46, .09, "x")
+    k.window(.345, .1, .46, .09, "x")
+    k.window(.335, .06, .17, .08, "x", False)
+    k.chimney(-.24, .1, .7, 1.0)
+    k.crate(.24, -.4, .08, fill="cloth_red")
+    k.crate(.36, -.36, .08, fill="gold")
+    k.sack(-.25, -.41, .08)
+    k.yard(("stone", "stone_light"), 45)
+
+
+@asset("building_keep_bronze", 240, 224, 60)
+def keep_bronze(k):
+    # Erdhuegel mit Palisade, darin Haeuptlingshalle
+    k.cyl((0, 0, 0), (0, 0, .1), .6, .52, "grass", 26, .05)
+    k.push((0, 0, .1))
+    palisade(k, .5, .24, 46, (4.45, 5.0))
+    k.push(scale=1.2)
+    roundhouse(k, -.02, .06, .28, .28, .56)
+    k.pop()
+    for sx in (-.17, .1):                                    # Torpfosten mit Hoernern
+        k.cyl((sx, -.5, 0), (sx, -.5, .42), .035, .03, "log", 8)
+        k.beam((sx, -.5, .4), (sx - .07, -.5, .5), .02, "white")
+        k.beam((sx, -.5, .4), (sx + .07, -.5, .5), .02, "white")
+    k.beam((-.2, -.5, .34), (.13, -.5, .34), .035, "wood_dark")
+    k.box((-.03, -.52, .27), (.12, .012, .13), "cloth_red", jitter=.04)
+    k.cyl((.31, -.22, 0), (.31, -.22, .1), .05, .05, "stone", 9)      # Feuerschale
+    k.ball((.31, -.22, .13), (.045, .045, .06), "glow", .5, glow=True)
+    k.pop()
+    for i in range(3):
+        k.box((-.03, -.58 - i * .05, .08 - i * .03), (.24, .06, .03), "wood_light")
+    for x, y in ((-.44, -.44), (.46, -.42)):                 # Findlinge
+        k.box((x, y, .13), (.1, .07, .28), "stone", (0, .06, .3), taper=.7)
+    k.yard(n=40, r=.6)
+
+
+@asset("building_keep_iron", 240, 272, 60)
+def keep_iron(k):
+    k.stone_wall(.96, .96, .2, col="stone_dark", row=.1)
+    for i in range(8):                                       # Balkenkoepfe im Trockenmauerwerk
+        t = -.42 + i * .12
+        k.box((t, -.49, .12), (.035, .03, .035), "wood_light")
+        k.box((.49, t, .12), (.03, .035, .035), "wood_light")
+    for i in range(12):
+        t = -.46 + i * .084
+        for x, y in ((t, -.46), (.46, t), (t, .46), (-.46, t)):
+            if abs(t + .04) > .1 or y != -.46:
+                k.cyl((x, y, .2), (x, y, .37 * k.rng.uniform(.95, 1.05)), .03, .028, "log", 7, .2)
+                k.cyl((x, y, .37), (x, y, .42), .028, .003, "wood_light", 7)
+    k.plank_walls(.56, .5, .4, .2, col="wood", log=True)
+    k.plank_walls(.64, .58, .24, .6, col="wood_dark")
+    k.gable_roof(.7, .64, .42, .84, "thatch", .08, fill="wood")
+    for s in (-1, 1):
+        k.beam((.42, -.05 * s, 1.2), (.42, .08 * s, 1.44), .026, "wood_light")
+    k.door(-.03, -.49, .02, .2, .3)
+    k.door(0, -.26, .2, .16, .26)
+    for x in (-.18, .18):
+        k.window(x, -.3, .72, .08, shutters=False)
+    k.window(.33, 0, .72, .08, "x", False)
+    for i, c in enumerate(("cloth_red", "gold", "cloth_red", "gold")):
+        x = -.36 + i * .17 + (.1 if i > 1 else 0)
+        k.cyl((x, -.49, .29), (x, -.515, .29), .05, .05, c, 12, .04)
+        k.ball((x, -.518, .29), .016, "iron", seg=7)
+    k.plank_walls(.2, .2, .6, .2, (.36, -.34), "wood")        # Wachturm
+    k.box((.36, -.34, .82), (.3, .3, .04), "wood_light")
+    k.pole_fence([], .1)
+    for x in (.24, .48):
+        for y in (-.46, -.22):
+            k.beam((x, y, .82), (x, y, 1.04), .024, "wood")
+    k.cone_roof((.36, -.34, 1.02), .22, .26, "thatch", 10)
+    k.beam((.36, -.34, 1.26), (.36, -.34, 1.5), .014, "wood_dark")
+    k.box((.44, -.34, 1.44), (.16, .008, .09), "cloth_red", jitter=.03)
+    k.yard(n=40, r=.6)
+
+
+@asset("building_keep_renaissance", 240, 304, 60)
+def keep_renaissance(k):
+    k.stone_wall(.92, .92, .14, col="stone", row=.07)
+    k.box((0, 0, .42), (.8, .8, .56), "plaster", jitter=.02)
+    k.box((0, 0, .85), (.8, .8, .3), "cloth_sand", jitter=.02)
+    for z in (.42, .7, 1.0):
+        k.box((0, 0, z), (.86, .86, .035), "stone_light")
+    for x in (-.4, .4):
+        for i in range(11):
+            k.box((x, -.4, .18 + i * .08), (.07 if i % 2 else .05, .04, .06), "stone_light")
+    for i in range(5):                                       # Wandpfeiler und Bogenfenster
+        t = -.32 + i * .16
+        if i != 2:
+            k.window(t, -.405, .3, .09, shutters=False)
+        k.window(t, -.405, .56, .09, box=i in (0, 4))
+        k.window(t, -.405, .85, .08, shutters=False)
+        k.window(.405, t, .3, .08, "x", False)
+        k.window(.405, t, .56, .08, "x", False)
+        k.window(.405, t, .85, .08, "x", False)
+    k.box((0, 0, 1.06), (.8, .8, .08), "stone_light", jitter=.02)      # Balustrade
+    for i in range(11):
+        t = -.4 + i * .08
+        k.cyl((t, -.41, 1.1), (t, -.41, 1.17), .014, .014, "white", 7)
+        k.cyl((.41, t, 1.1), (.41, t, 1.17), .014, .014, "white", 7)
+    k.box((0, -.41, 1.18), (.86, .04, .02), "stone_light")
+    k.box((.41, 0, 1.18), (.04, .86, .02), "stone_light")
+    k.cyl((0, 0, 1.1), (0, 0, 1.3), .25, .25, "plaster", 16, .03)      # Kuppel
+    for i in range(8):
+        a = -math.pi / 4 + (i - 3.5) * .42
+        k.box((.25 * math.cos(a), .25 * math.sin(a), 1.2), (.03, .06, .12), "glow", (0, 0, a), .05)
+    k.cyl((0, 0, 1.3), (0, 0, 1.33), .28, .28, "stone_light", 18)
+    for j in range(7):
+        a0, a1 = j * math.pi / 14, (j + 1) * math.pi / 14
+        k.cyl((0, 0, 1.33 + .27 * math.sin(a0)), (0, 0, 1.33 + .27 * math.sin(a1)), .27 * math.cos(a0), max(.02, .27 * math.cos(a1)), "shingle", 16, .1)
+    k.cyl((0, 0, 1.58), (0, 0, 1.68), .05, .05, "white", 10)
+    k.cone_roof((0, 0, 1.67), .07, .12, "slate", 8)
+    k.ball((0, 0, 1.81), .022, "gold", seg=9)
+    for i in range(4):                                       # Portal
+        k.box((0, -.5 - i * .045, .12 - i * .03), (.36, .05, .03), "stone_light")
+    k.door(0, -.41, .14, .17, .25)
+    for x in (-.14, .14):
+        k.cyl((x, -.47, .14), (x, -.47, .42), .024, .02, "white", 10)
+    k.box((0, -.46, .44), (.38, .1, .035), "stone_light")
+    k.gable_roof(.36, .08, .09, .455, "shingle", .01, (0, -.46), axis="y", fill="stone_light")
+    for x in (-.24, .24):
+        k.box((x, -.425, .6), (.075, .012, .24), "cloth_red", jitter=.05)
+        k.box((x, -.433, .63), (.03, .01, .045), "gold")
+    for x in (-.36, .36):
+        k.cyl((x, -.52, 0), (x, -.52, .07), .05, .06, "shingle", 10)
+        k.ball((x, -.52, .13), .07, "leaf_dark", .2)
+        k.leaves((x, -.52, .13), .075, ("leaf", "leaf_light"), 60, .02)
+    k.yard(("stone", "stone_light"), 50, .6)

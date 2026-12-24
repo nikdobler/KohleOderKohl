@@ -15,6 +15,7 @@ var _bars: Array = []  # erst nach dem Spielstart sichtbar
 var _resources_box: HFlowContainer
 var _resource_labels: Dictionary = {}
 var _housing_label: Label
+var _idle_label: Label
 var _mood_label: Label
 var _date_label: Label
 var _day_label: Label
@@ -22,7 +23,9 @@ var _weather_label: Label
 var _speed_box: HBoxContainer
 var _pause_button: Button
 var _speed_buttons: Array = []
+var _goal_card: PanelContainer
 var _goal_title: Label
+var _goal_stage: Label
 var _goal_text: Label
 var _goal_bar: ProgressBar
 var _goal_count: Label
@@ -45,6 +48,8 @@ var _result: Control
 var _result_title: Label
 var _result_text: Label
 var _combat_over := false
+var _chapter := ""  # laufendes Kapitel ("" = freies Szenario)
+var _retry_button: Button
 var _tutorial_panel: PanelContainer
 var _tutorial_text: Label
 var _tutorial_task: Label
@@ -80,9 +85,11 @@ func _connect_bus() -> void:
 	EventBus.game_loaded.connect(_on_game_loaded)
 	EventBus.game_saved.connect(func() -> void: _announce("System", "Spielstand gespeichert."))
 	EventBus.stock_changed.connect(_on_stock_changed)
-	EventBus.housing_changed.connect(func(assigned: int, capacity: int) -> void:
-		_housing_label.text = "%d / %d" % [assigned, capacity]
-		_housing_label.add_theme_color_override(&"font_color", UiKit.CREAM if assigned < capacity else UiKit.GOLD))
+	EventBus.housing_changed.connect(func(residents: int, capacity: int, idle: int) -> void:
+		_housing_label.text = "%d / %d" % [residents, capacity]
+		_housing_label.add_theme_color_override(&"font_color", UiKit.CREAM if residents < capacity else UiKit.GOLD)
+		_idle_label.text = "%d frei" % idle
+		_idle_label.add_theme_color_override(&"font_color", UiKit.GOLD if idle > 0 else Color("#d8c4a0")))
 	EventBus.satisfaction_changed.connect(func(value: int) -> void:
 		_mood_label.text = "%d %%" % value
 		_mood_label.add_theme_color_override(&"font_color", Color("#ff9a80") if value < 35 else UiKit.CREAM))
@@ -119,6 +126,11 @@ func _build_top_bar() -> void:
 	bar.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
 	add_child(bar)
 	_bars.append(bar)
+	# Bei vielen Waren wird die Leiste zweizeilig: Tafeln darunter ruecken mit.
+	bar.resized.connect(func() -> void:
+		for panel: Control in [_goal_card, _toasts, _log_panel]:
+			panel.offset_top = bar.size.y + 14
+			panel.offset_bottom = panel.offset_top)  # Hoehe bestimmt der Inhalt
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override(&"separation", 14)
 	bar.add_child(row)
@@ -127,8 +139,10 @@ func _build_top_bar() -> void:
 	_resources_box.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	_resources_box.add_theme_constant_override(&"h_separation", 14)
 	row.add_child(_resources_box)
-	_housing_label = _chip(row, &"ui_home", "Bewohner in Arbeit oder unter Waffen / Wohnplätze.\nMehr Wohnhäuser schaffen Platz.")
-	_mood_label = _chip(row, &"ui_mood", "Zufriedenheit. Sie steigt mit vollen Rationen und Genusswaren,\nsinkt bei Hunger, Steuern und Feinden vor dem Tor.")
+	_housing_label = _chip(row, &"ui_home", "Bewohner / Wohnplätze. «Frei» ist, wer noch keine Arbeit hat.\nIn der Kampagne ziehen neue Leute nach und nach zu, wenn ein Bett frei ist:\nje zufriedener das Volk, desto schneller.")
+	_idle_label = UiKit.label("", 19, UiKit.CREAM)
+	_housing_label.get_parent().add_child(_idle_label)
+	_mood_label = _chip(row, &"ui_mood", "Zufriedenheit. Sie steigt mit vollen Rationen und Genusswaren,\nsinkt bei Hunger, Steuern und Feinden vor dem Tor.\nIn späteren Zeitaltern erwarten die Leute mehr als Brot.")
 	var times := VBoxContainer.new()
 	times.alignment = BoxContainer.ALIGNMENT_CENTER
 	times.custom_minimum_size.x = 190
@@ -231,7 +245,8 @@ func _resource_tooltip(id: String) -> String:
 # --- Auftraege und Meldungen --------------------------------------------------
 
 func _build_goal_card() -> void:
-	var card := PanelContainer.new()
+	_goal_card = PanelContainer.new()
+	var card := _goal_card
 	card.position = Vector2(12, 80)
 	card.custom_minimum_size.x = 400
 	add_child(card)
@@ -243,6 +258,8 @@ func _build_goal_card() -> void:
 	_goal_title.add_theme_constant_override(&"line_spacing", -12)
 	_goal_title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	column.add_child(_goal_title)
+	_goal_stage = UiKit.label("", 19, UiKit.INK_SOFT, true)
+	column.add_child(_goal_stage)
 	_goal_text = UiKit.text("", 22)
 	column.add_child(_goal_text)
 	_goal_bar = ProgressBar.new()
@@ -262,6 +279,15 @@ func _on_scenario_state(info: Dictionary) -> void:
 	var goal: String = info.get("goal", "")
 	_goal_text.text = goal
 	_goal_text.visible = goal != ""
+	_chapter = info.get("chapter", "")
+	_drawer.research_factor = info.get("research_factor", 1)
+	var stage: Array = []
+	if info.get("epoch", "") != "":
+		stage.append(info["epoch"])
+	if info.get("stages", 1) > 1:
+		stage.append("Ziel %d von %d" % [info["stage"], info["stages"]])
+	_goal_stage.text = "  ·  ".join(stage)
+	_goal_stage.visible = not stage.is_empty()
 	var progress: Dictionary = info.get("progress", {})
 	_goal_bar.visible = not progress.is_empty() or info.get("completed", false)
 	if info.get("completed", false):
@@ -392,12 +418,13 @@ func _show_dialogue(npc: Dictionary, node: Dictionary) -> void:
 	if choices.is_empty():
 		_add_choice("Weiter", -1)
 	for i in choices.size():
-		_add_choice(choices[i].get("text", ""), i)
+		_add_choice(choices[i].get("text", ""), i, _drawer.can_afford(choices[i].get("requires", {})))
 
-func _add_choice(text: String, index: int) -> void:
+func _add_choice(text: String, index: int, enabled := true) -> void:
 	var b := UiKit.button(text, func() -> void: EventBus.dialogue_advance_requested.emit(index))
 	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	b.disabled = not enabled
 	_dialogue_choices.add_child(b)
 
 ## Abgedunkelter Vollbild-Rahmen mit Pergament in der Mitte.
@@ -458,6 +485,8 @@ func _build_result() -> void:
 	var row := HBoxContainer.new()
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	row.add_theme_constant_override(&"separation", 16)
+	_retry_button = UiKit.button("Kapitel neu beginnen", func() -> void: EventBus.campaign_chapter_selected.emit(_chapter))
+	row.add_child(_retry_button)
 	row.add_child(UiKit.button("Umschauen", func() -> void: _result.visible = false))
 	row.add_child(UiKit.button("Zum Menü", func() -> void:
 		_result.visible = false
@@ -466,8 +495,10 @@ func _build_result() -> void:
 
 func _on_combat_state(snapshot: Dictionary) -> void:
 	var over: bool = snapshot["status"] != &"active"
-	if over and not _combat_over:
+	# In der Kampagne geht es nach einem Sieg einfach weiter.
+	if over and not _combat_over and (_chapter == "" or snapshot["status"] == &"defeat"):
 		_result.visible = true
+		_retry_button.visible = _chapter != ""
 		if snapshot["status"] == &"victory":
 			_result_title.text = "Sieg!"
 			_result_text.text = "Der feindliche Bergfried ist gefallen. Die Chronisten schreiben bereits, und Ritter Kunz behauptet, er sei dabei gewesen."

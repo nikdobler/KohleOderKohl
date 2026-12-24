@@ -1,19 +1,109 @@
 {
-	"npc": { "id": "adlige", "display_name": "Freifrau von Zierlitz", "archetype": "versnobte Adlige", "icon": "npc_adlige" },
+	"npc": {
+		"id": "adlige",
+		"display_name": "Freifrau von Zierlitz",
+		"archetype": "versnobte Adlige",
+		"icon": "npc_adlige"
+	},
 	"dialogues": [
 		{
-			"id": "intro", "trigger": { "type": "tick_reached", "tick": 180 }, "once": true, "priority": 4, "start": "start",
+			"id": "kap6_beweis",
+			"trigger": {
+				"type": "scripted"
+			},
+			"once": true,
+			"priority": 9,
+			"start": "start",
 			"nodes": {
-				"start": { "text": "Von Zierlitz. Ich bin auf der Durchreise und Euer... Anwesen lag im Weg. Ist das dort hinten ein Bergfried oder ein ambitionierter Schuppen?", "choices": [
-					{ "text": "Das ist solide Handwerkskunst.", "next": "handwerk" },
-					{ "text": "Die Tür ist dort hinten, Freifrau.", "next": "tuer" } ] },
-				"handwerk": { "text": "Solide. Ja. Mein Pferdestall ist auch solide, und er hat immerhin Fresken. Aber ich will nicht unhöflich sein — dafür bin ich zu gut erzogen. Angeblich." },
-				"tuer": { "text": "Schlagfertig! Wie erfrischend ländlich. Ich bleibe vielleicht doch. Irgendwo muss man ja enttäuscht werden, warum nicht hier." }
+				"start": {
+					"text": "Zierlitz. Freifrau VON. Ich fand dies im Keller: ein Bohrer mit dem Wappen des Ratgebers. Wir könnten ihn dem König zeigen, vor allen Leuten, beim Dessert. Oder wir behalten ihn, und der Ratgeber zahlt fürs Schweigen. Ich bin für beides angezogen.",
+					"choices": [
+						{
+							"text": "Zeigt ihn dem König. Vor allen Leuten.",
+							"next": "zeigen",
+							"effects": [
+								{
+									"type": "satisfaction_add",
+									"amount": 10
+								},
+								{
+									"type": "flag",
+									"flag": "enthuellt"
+								}
+							]
+						},
+						{
+							"text": "Der Ratgeber soll zahlen. Dreihundert Gold.",
+							"next": "erpressen",
+							"effects": [
+								{
+									"type": "stock_add",
+									"resource": "gold",
+									"amount": 300
+								},
+								{
+									"type": "flag",
+									"flag": "erpresst"
+								}
+							]
+						}
+					]
+				},
+				"zeigen": {
+					"text": "Der König hat das Wappen erkannt, den Löffel sinken lassen und «So» gesagt. Nur «So». Der ganze Hof hat gehört, wie eine Laufbahn endete. Der Nachtisch war im Übrigen mässig."
+				},
+				"erpressen": {
+					"text": "Er hat gezahlt, ohne zu feilschen. Das beunruhigt mich. In meinen Kreisen feilscht nur der nicht, der sich das Geld ohnehin wiederholen will."
+				}
 			}
 		},
 		{
-			"id": "schmuck", "trigger": { "type": "stock_at_least", "resource": "jewelry", "amount": 5 }, "requires_seen": "intro", "once": true, "priority": 3, "start": "start",
-			"nodes": { "start": { "text": "Schmuck! Hier! Ich nehme alles zurück. Nun ja — das meiste. Der Bergfried bleibt ein Schuppen, aber ein Schuppen mit Niveau." } }
+			"id": "intro",
+			"trigger": {
+				"type": "tick_reached",
+				"tick": 180
+			},
+			"once": true,
+			"priority": 4,
+			"start": "start",
+			"nodes": {
+				"start": {
+					"text": "Von Zierlitz. Ich bin auf der Durchreise und Euer... Anwesen lag im Weg. Ist das dort hinten ein Bergfried oder ein ambitionierter Schuppen?",
+					"choices": [
+						{
+							"text": "Das ist solide Handwerkskunst.",
+							"next": "handwerk"
+						},
+						{
+							"text": "Die Tür ist dort hinten, Freifrau.",
+							"next": "tuer"
+						}
+					]
+				},
+				"handwerk": {
+					"text": "Solide. Ja. Mein Pferdestall ist auch solide, und er hat immerhin Fresken. Aber ich will nicht unhöflich sein — dafür bin ich zu gut erzogen. Angeblich."
+				},
+				"tuer": {
+					"text": "Schlagfertig! Wie erfrischend ländlich. Ich bleibe vielleicht doch. Irgendwo muss man ja enttäuscht werden, warum nicht hier."
+				}
+			}
+		},
+		{
+			"id": "schmuck",
+			"trigger": {
+				"type": "stock_at_least",
+				"resource": "jewelry",
+				"amount": 5
+			},
+			"requires_seen": "intro",
+			"once": true,
+			"priority": 3,
+			"start": "start",
+			"nodes": {
+				"start": {
+					"text": "Schmuck! Hier! Ich nehme alles zurück. Nun ja — das meiste. Der Bergfried bleibt ein Schuppen, aber ein Schuppen mit Niveau."
+				}
+			}
 		}
 	]
 }

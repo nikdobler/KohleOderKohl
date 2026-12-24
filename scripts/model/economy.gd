@@ -34,6 +34,23 @@ var buildings: Array[BuildingInstance] = []
 ## Zufriedenheit der Arbeiter, einfacher Wert 0..100 (M2).
 var satisfaction: int = SATISFACTION_START
 var tick_count: int = 0
+## Wirtschaftstempo: nur jeder n-te Tick ist ein Arbeitsgang bzw. eine Mahlzeit.
+## Die Kampagne laeuft gemaechlicher als die kurzen freien Szenarien.
+var work_interval: int = 1
+var food_interval: int = FOOD_INTERVAL
+## Zuzug: alle n Ticks (bei voller Zufriedenheit) kommt ein neuer Bewohner, wenn
+## ein Bett frei ist. 0 = Haeuser sind sofort voll (kurze Szenarien).
+var settler_interval: int = 0
+var produced: Dictionary = {}  # Ware -> insgesamt hergestellt (Auftraege zaehlen das)
+var population: int = 0  # nur mit Zuzug gefuehrt
+var _settler_progress: float = 0.0
+## Boni aus der Forschung (setzt der Controller aus [method Research.bonuses]).
+var production_bonus: Dictionary = {}  # Gebaeude-ID -> Faktor
+var housing_bonus: int = 0  # zusaetzliche Plaetze je Wohnhaus
+var tax_factor: float = 1.0
+## Ansprueche: Laune-Abzug je Mahlzeit. In spaeteren Zeitaltern reicht Brot allein
+## nicht mehr, es braucht Genusswaren.
+var expectations: int = 0
 ## Saison-Startversatz in Ticks (M-Startsaison): das Szenario kann in einer
 ## anderen Jahreszeit als Fruehling beginnen. Die Saison ist damit Funktion
 ## von (tick_count + season_offset); der Tag/Nacht-Zyklus bleibt unversetzt
@@ -168,8 +185,12 @@ func get_stock(resource_id: StringName) -> int:
 func housing_capacity() -> int:
 	var total := 0
 	for b in buildings:
-		total += b.housing_capacity
+		total += housing_of(b)
 	return total
+
+## Wohnplaetze eines Gebaeudes samt Forschungsbonus.
+func housing_of(b: BuildingInstance) -> int:
+	return b.housing_capacity + housing_bonus if b.housing_capacity > 0 else 0
 
 ## Summe aller zugeteilten Arbeiter.
 func assigned_workers() -> int:
@@ -178,9 +199,31 @@ func assigned_workers() -> int:
 		total += b.workers
 	return total
 
-## Freie Wohnplaetze (Kapazitaet minus Arbeiter minus Soldaten).
+## Wer einen Arbeitsplatz oder eine Waffe uebernehmen kann: ohne Zuzug zaehlt
+## jedes freie Bett, mit Zuzug nur, wer schon hier wohnt.
 func free_housing() -> int:
-	return housing_capacity() - assigned_workers() - reserved_population
+	var people := population if settler_interval > 0 else housing_capacity()
+	return people - assigned_workers() - reserved_population
+
+## Alle Bewohner (mit Zuzug auch die ohne Arbeit).
+func residents() -> int:
+	return population if settler_interval > 0 else assigned_workers() + reserved_population
+
+## Zufriedene Orte wachsen, elende schrumpfen (unter 25 Zufriedenheit).
+func _settle() -> void:
+	if settler_interval <= 0:
+		return
+	if satisfaction < 25:
+		_settler_progress -= 1.0
+	elif population < housing_capacity():
+		_settler_progress += satisfaction / 100.0
+	if _settler_progress >= settler_interval:
+		_settler_progress = 0.0
+		population += 1
+	elif _settler_progress <= -settler_interval:
+		_settler_progress = 0.0
+		if free_housing() > 0 or _remove_any_worker():
+			population -= 1
 
 ## Spielerregel fuer Arbeiterzuteilung (ein Schritt +1/-1 je Aufruf):
 ## respektiert max_workers UND freien Wohnraum; verteilt ueber Instanzen
@@ -214,9 +257,11 @@ func season_tick() -> int:
 func tick() -> Array:
 	tick_count += 1
 	var changed: Array = []
-	for b in buildings:
-		_produce(b, changed)
-	if tick_count % FOOD_INTERVAL == 0:
+	if tick_count % work_interval == 0:
+		for b in buildings:
+			_produce(b, changed)
+	_settle()
+	if tick_count % food_interval == 0:
 		_feed_workers(changed)
 	return changed
 
@@ -238,33 +283,35 @@ func _produce(b: BuildingInstance, changed: Array) -> void:
 		stock[res] = get_stock(res) - b.input_needed(res)
 		_mark_changed(changed, res)
 	b.production_carry += (b.production() * productivity() * season_factor
-		* b.weather_factor(current_weather))
+		* b.weather_factor(current_weather) * float(production_bonus.get(b.def_id, 1.0)))
 	var whole := int(b.production_carry)
 	if whole > 0:
 		b.production_carry -= whole
 		stock[b.produces] = get_stock(b.produces) + whole
+		produced[b.produces] = int(produced.get(b.produces, 0)) + whole
 		_mark_changed(changed, b.produces)
 
 ## Versorgung: jeder Bewohner (Arbeiter UND Soldat) isst gemaess Rationen-
 ## Politik. Laune-Bilanz aus Versorgung, Rationen, Arbeitszeit und Bedrohung.
 func _feed_workers(changed: Array) -> void:
-	var residents := assigned_workers() + reserved_population
-	if residents == 0:
+	var eaters := residents()
+	if eaters == 0:
 		threatened_since_feeding = false
 		return
-	var need := int(ceilf(residents * float(RATION_MULTIPLIERS[ration_level])))
+	var need := int(ceilf(eaters * float(RATION_MULTIPLIERS[ration_level])))
 	var eaten := mini(need, get_stock(FOOD_RESOURCE))
 	if eaten > 0:
 		stock[FOOD_RESOURCE] = get_stock(FOOD_RESOURCE) - eaten
 		_mark_changed(changed, FOOD_RESOURCE)
 	var delta := SATISFACTION_FED_GAIN if eaten == need else -SATISFACTION_HUNGER_LOSS
+	delta -= expectations
 	delta += int(RATION_MOOD[ration_level]) + int(WORK_MOOD[work_policy])
 	delta += int(TAX_MOOD[tax_level])
-	var tax_income := int(TAX_GOLD[tax_level]) * residents
+	var tax_income := int(int(TAX_GOLD[tax_level]) * eaters * tax_factor)
 	if tax_income > 0:
 		stock[&"gold"] = get_stock(&"gold") + tax_income
 		_mark_changed(changed, &"gold")
-	delta += _consume_luxuries(residents, changed)
+	delta += _consume_luxuries(eaters, changed)
 	if threatened_since_feeding:
 		delta -= THREAT_MOOD_LOSS
 		threatened_since_feeding = false
@@ -318,6 +365,8 @@ func to_dict() -> Dictionary:
 		"satisfaction": satisfaction,
 		"tick_count": tick_count,
 		"season_offset": season_offset,
+		"population": population,
+		"produced": produced.duplicate(),
 		"settlement_type": String(settlement_type),
 		"next_building_id": _next_building_id,
 		"reserved_population": reserved_population,
@@ -339,6 +388,10 @@ func from_dict(d: Dictionary) -> void:
 	satisfaction = clampi(int(d.get("satisfaction", SATISFACTION_START)), 0, 100)
 	tick_count = int(d.get("tick_count", 0))
 	season_offset = int(d.get("season_offset", 0))
+	population = int(d.get("population", 0))
+	produced.clear()
+	for key in d.get("produced", {}):
+		produced[StringName(key)] = int(d["produced"][key])
 	settlement_type = StringName(d.get("settlement_type", "heartland"))
 	_next_building_id = int(d.get("next_building_id", 1))
 	_ensure_building_ids()

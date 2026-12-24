@@ -1,45 +1,387 @@
 {
-	"npc": { "id": "boesewicht", "display_name": "Der Schwarze Ratgeber", "archetype": "archetypischer Bösewicht", "icon": "npc_boesewicht" },
+	"npc": {
+		"id": "boesewicht",
+		"display_name": "Der Schwarze Ratgeber",
+		"archetype": "archetypischer Bösewicht",
+		"icon": "npc_boesewicht"
+	},
 	"dialogues": [
 		{
-			"id": "kampagne_brief", "trigger": { "type": "scripted" }, "once": true, "priority": 9, "start": "start",
+			"id": "kap8_ende",
+			"trigger": {
+				"type": "scripted"
+			},
+			"once": true,
+			"priority": 9,
+			"start": "start",
 			"nodes": {
-				"start": { "text": "«An den neuen Herrn von Nebelfurt. Man berichtet mir, Ihr backt Brot. Entzückend. Ich habe gewettet, dass Euer Lehen bis zum Frühjahr wieder frei wird — enttäuscht mich nicht. Hochachtungsvoll, der Ratgeber der Krone.» Der Bote wartet nicht auf Antwort.", "choices": [
-					{ "text": "Den Brief ins Feuer. Weiterarbeiten.", "next": "feuer" },
-					{ "text": "Was hat er gewettet?", "next": "wette" } ] },
-				"feuer": { "text": "Der Brief brennt schlecht. Selbst das Papier ist von zäher, schwarzer Sorte. Aber er brennt." },
-				"wette": { "text": "Der Bote zuckt mit den Schultern: «Euer Lehen, Herrschaft. Er hat Euer Lehen gewettet. Gegen sich selbst.» Dann reitet er sehr schnell davon." }
+				"start": {
+					"text": "In den Trümmern sitzt er auf einer Bronzetafel und wirkt zum ersten Mal müde. «Dreitausend Jahre, und immer dieselbe Falte zwischen den Brauen. Nun denn. Die Tafel gehört Euch. Zerschlagt sie, und ich gehe. Oder unterschreibt sie. Dann geht Ihr nie.»",
+					"choices": [
+						{
+							"text": "Die Tafel zerschlagen.",
+							"next": "frei",
+							"effects": [
+								{
+									"type": "flag",
+									"flag": "ende"
+								},
+								{
+									"type": "flag",
+									"flag": "ende_frei"
+								}
+							]
+						},
+						{
+							"text": "Selbst unterschreiben. Nebelfurt braucht jemanden, der bleibt.",
+							"next": "ewig",
+							"effects": [
+								{
+									"type": "flag",
+									"flag": "ende"
+								},
+								{
+									"type": "flag",
+									"flag": "ende_ewig"
+								}
+							]
+						},
+						{
+							"text": "Klausel neun: Er arbeitet die Schuld ab. Im Kohlfeld.",
+							"next": "kohl",
+							"effects": [
+								{
+									"type": "flag",
+									"flag": "ende"
+								},
+								{
+									"type": "flag",
+									"flag": "ende_kohl"
+								}
+							]
+						}
+					]
+				},
+				"frei": {
+					"text": "Die Bronze bricht mit einem Ton, den man noch in Moorheim hört. Er atmet aus. Es ist das erste Mal, dass Ihr ihn atmen hört. Dann liegt da nur noch ein Mantel."
+				},
+				"ewig": {
+					"text": "Der Griffel ist kalt. Die Tafel auch. «Willkommen», sagt er leise, beinahe herzlich. Er wird durchsichtig wie Morgennebel, und Ihr merkt, dass Euch nicht mehr kalt ist. Euch wird nie wieder kalt sein."
+				},
+				"kohl": {
+					"text": "Er liest Klausel neun. Er liest sie noch einmal. «Das ist», sagt er, «wasserdicht.» In seiner Stimme liegt echte Bewunderung. Dann fragt er, wo die Hacke steht."
+				}
 			}
 		},
 		{
-			"id": "kampagne_spott", "trigger": { "type": "scripted" }, "once": true, "priority": 9, "start": "start",
+			"id": "kampagne_endspiel",
+			"trigger": {
+				"type": "scripted"
+			},
+			"once": true,
+			"priority": 9,
+			"start": "start",
 			"nodes": {
-				"start": { "text": "Aus dem Schatten des Weinkellers löst sich eine Gestalt: «Ein Jammer um den Wein. Guter Jahrgang, sagt man. Nun — der König trinkt ungern in Siedlungen, die brennen. Und Eure wird brennen. Ich habe da ein Gespür.»" }
+				"start": {
+					"text": "«Letzte Offerte», verliest der Bote. «Übergebt Nebelfurt, und Ihr erhaltet freies Geleit, eine Leibrente und ein hübsches Lehen. Irgendwo. Klausel sieben gilt wie besprochen, seit dreitausend Jahren.» Hinter der Furt ragt der schwarze Bergfried in den Nebel.",
+					"choices": [
+						{
+							"text": "Sagt ihm: Wir kommen. Mit allem.",
+							"next": "krieg"
+						},
+						{
+							"text": "Was für ein Lehen wäre das denn?",
+							"next": "lehen"
+						}
+					]
+				},
+				"krieg": {
+					"text": "Der Bote nickt langsam: «Er hat gesagt, das würdet Ihr sagen. Er hat sich trotzdem geärgert. Das Wachs vom Siegel hat er persönlich zerbissen.»"
+				},
+				"lehen": {
+					"text": "Der Bote blättert: «Hier steht ein Sumpf.» Pause. «Dieser Sumpf. Er bietet Euch Nebelfurt an. Euer eigenes.» Ja. Das Gespräch ist beendet."
+				}
 			}
 		},
 		{
-			"id": "kampagne_endspiel", "trigger": { "type": "scripted" }, "once": true, "priority": 9, "start": "start",
+			"id": "kap5_rechnung",
+			"trigger": {
+				"type": "scripted"
+			},
+			"once": true,
+			"priority": 9,
+			"start": "start",
 			"nodes": {
-				"start": { "text": "«Letzte Offerte», verliest der Bote. «Übergebt Nebelfurt, und Ihr erhaltet freies Geleit, eine Leibrente und ein hübsches Lehen. Irgendwo. Klausel sieben gilt wie besprochen.» Hinter der Furt ragt der schwarze Bergfried in den Nebel.", "choices": [
-					{ "text": "Sagt ihm: Wir kommen. Mit allem.", "next": "krieg" },
-					{ "text": "Was für ein Lehen wäre das denn?", "next": "lehen" } ] },
-				"krieg": { "text": "Der Bote nickt langsam: «Er hat gesagt, das würdet Ihr sagen. Er hat sich trotzdem geärgert. Das Wachs vom Siegel — er hat es persönlich zerbissen.»" },
-				"lehen": { "text": "Der Bote blättert: «Hier steht... ein Sumpf.» Pause. «Dieser Sumpf. Er bietet Euch Nebelfurt an. Euer eigenes—» Ja. Das Gespräch ist beendet." }
+				"start": {
+					"text": "«Ihr erinnert Euch gewiss nicht. Euer Vorfahr nahm einen Vorschuss: achtzig Holz, sechzig Brote. Mit Zins und Zinseszins über die Jahrhunderte sind das», ein Rascheln, «Nebelfurt. Ich nehme vorerst hundert Gold als Anzahlung.»",
+					"choices": [
+						{
+							"text": "Hier ist Euer Gold. Und jetzt geht.",
+							"next": "zahlen",
+							"effects": [
+								{
+									"type": "stock_add",
+									"resource": "gold",
+									"amount": -100
+								},
+								{
+									"type": "flag",
+									"flag": "bezahlt"
+								}
+							],
+							"requires": {
+								"type": "stock_at_least",
+								"resource": "gold",
+								"amount": 100
+							}
+						},
+						{
+							"text": "Kein Heller. Der Vertrag ist verjährt.",
+							"next": "nein",
+							"effects": [
+								{
+									"type": "satisfaction_add",
+									"amount": 4
+								},
+								{
+									"type": "wave",
+									"size": 5,
+									"units": [
+										"swordsman",
+										"raider"
+									]
+								}
+							]
+						}
+					]
+				},
+				"zahlen": {
+					"text": "Er zählt nicht nach. Er steckt das Gold ein und streicht im Vertrag eine Zeile durch. Eine von sehr vielen."
+				},
+				"nein": {
+					"text": "«Verjährt.» Er kostet das Wort wie Wein. «Meine Eintreiber lesen leider nicht.» Vom Waldrand her hört man, dass das stimmt."
+				}
 			}
 		},
 		{
-			"id": "intro", "trigger": { "type": "tick_reached", "tick": 200 }, "once": true, "priority": 4, "start": "start",
+			"id": "kap3_wiedersehen",
+			"trigger": {
+				"type": "scripted"
+			},
+			"once": true,
+			"priority": 9,
+			"start": "start",
 			"nodes": {
-				"start": { "text": "Man nennt mich den Schwarzen Ratgeber. Ich biete Euch Macht, Reichtum und einen sehr günstigen Pakt. Das Kleingedruckte ist... klein.", "choices": [
-					{ "text": "Kein Interesse an Pakten.", "next": "ablehnung" },
-					{ "text": "Wie klein genau?", "next": "kleingedruckt" } ] },
-				"ablehnung": { "text": "Wie tugendhaft. Langweilig, aber tugendhaft. Ich warte drüben im Schatten, falls Ihr es Euch anders überlegt. Ich habe Zeit. Sehr viel Zeit. Unheimlich viel." },
-				"kleingedruckt": { "text": "Winzig. Klausel sieben regelt die Seelenfrage, Klausel acht das Rückgaberecht. Es gibt kein Rückgaberecht — deshalb ist Klausel acht so kurz." }
+				"start": {
+					"text": "«Ein sauberer Sieg. Ich notiere: Mauern, zehn; Mut, unerwartet.» Der Mann in Schwarz klappt sein Buch zu. «Euer Vorfahr hatte dieselbe Falte zwischen den Brauen. Damals, am Steg.»",
+					"choices": [
+						{
+							"text": "Das war vor Jahrhunderten.",
+							"next": "alt"
+						},
+						{
+							"text": "Verschwindet aus meinem Land.",
+							"next": "weg"
+						}
+					]
+				},
+				"alt": {
+					"text": "«War es das? Man verliert den Überblick.» Er tritt in den Nebel zurück. Wo er stand, ist das Gras braun, und es bleibt braun."
+				},
+				"weg": {
+					"text": "«Euer Land. Reizend. Ihr wechselt so oft, Ihr Herren von Nebelfurt. Ich bleibe.» Dann ist nur noch Nebel da, und der war vorher schon da."
+				}
 			}
 		},
 		{
-			"id": "niederlage_spott", "trigger": { "type": "combat_status", "status": "defeat" }, "requires_seen": "intro", "once": true, "priority": 5, "start": "start",
-			"nodes": { "start": { "text": "Euer Bergfried ist gefallen. Wie bedauerlich. Mein Angebot steht übrigens noch — jetzt mit zehn Prozent Rabatt. Krisenpreise." } }
+			"id": "kap1_vorschuss",
+			"trigger": {
+				"type": "scripted"
+			},
+			"once": true,
+			"priority": 9,
+			"start": "start",
+			"nodes": {
+				"start": {
+					"text": "«Verzeiht die späte Stunde. Man nennt mich Ratgeber. Ich hörte, der Winter kommt und Eure Speicher sind, nun, luftig. Ich gewähre Euch einen Vorschuss: achtzig Holz und sechzig Brote, sofort. Ihr ritzt nur Euer Zeichen in diese Bronzetafel.»",
+					"choices": [
+						{
+							"text": "Unterzeichnen. Der Winter ist nah.",
+							"next": "ja",
+							"effects": [
+								{
+									"type": "stock_add",
+									"resource": "wood",
+									"amount": 80
+								},
+								{
+									"type": "stock_add",
+									"resource": "bread",
+									"amount": 60
+								},
+								{
+									"type": "flag",
+									"flag": "pakt"
+								}
+							]
+						},
+						{
+							"text": "Was steht in Klausel sieben?",
+							"next": "klausel"
+						},
+						{
+							"text": "Nebelfurt borgt nicht.",
+							"next": "nein",
+							"effects": [
+								{
+									"type": "satisfaction_add",
+									"amount": 10
+								},
+								{
+									"type": "flag",
+									"flag": "kein_pakt"
+								}
+							]
+						}
+					]
+				},
+				"klausel": {
+					"text": "«Eine Formalität. Solange jemand in Nebelfurt mir etwas schuldet, bleibe ich ihm als Ratgeber erhalten. Auf Dauer.» Er lächelt. «Auf sehr lange Dauer.»",
+					"choices": [
+						{
+							"text": "Dann unterzeichne ich eben.",
+							"next": "ja",
+							"effects": [
+								{
+									"type": "stock_add",
+									"resource": "wood",
+									"amount": 80
+								},
+								{
+									"type": "stock_add",
+									"resource": "bread",
+									"amount": 60
+								},
+								{
+									"type": "flag",
+									"flag": "pakt"
+								}
+							]
+						},
+						{
+							"text": "Nein. Behaltet Eure Tafel.",
+							"next": "nein",
+							"effects": [
+								{
+									"type": "satisfaction_add",
+									"amount": 10
+								},
+								{
+									"type": "flag",
+									"flag": "kein_pakt"
+								}
+							]
+						}
+					]
+				},
+				"ja": {
+					"text": "Der Griffel ist kalt. Die Tafel auch. Der Fremde verbeugt sich und geht über den Steg davon, in die falsche Richtung: aufs Wasser. Man hört es nicht platschen."
+				},
+				"nein": {
+					"text": "«Wie erfrischend.» Er klappt die Tafel zu. «Dann finde ich eben jemand anderen in Nebelfurt. Einer unterschreibt immer. Es muss ja nicht heute sein.» Hinter Euch murmelt das Dorf. Es klingt nach Stolz."
+				}
+			}
+		},
+		{
+			"id": "kampagne_brief",
+			"trigger": {
+				"type": "scripted"
+			},
+			"once": true,
+			"priority": 9,
+			"start": "start",
+			"nodes": {
+				"start": {
+					"text": "«An den neuen Herrn von Nebelfurt. Man berichtet mir, Ihr backt Brot. Entzückend. Ich habe gewettet, dass Euer Lehen bis zum Frühjahr wieder frei wird — enttäuscht mich nicht. Hochachtungsvoll, der Ratgeber der Krone.» Der Bote wartet nicht auf Antwort.",
+					"choices": [
+						{
+							"text": "Den Brief ins Feuer. Weiterarbeiten.",
+							"next": "feuer"
+						},
+						{
+							"text": "Was hat er gewettet?",
+							"next": "wette"
+						}
+					]
+				},
+				"feuer": {
+					"text": "Der Brief brennt schlecht. Selbst das Papier ist von zäher, schwarzer Sorte. Aber er brennt."
+				},
+				"wette": {
+					"text": "Der Bote zuckt mit den Schultern: «Euer Lehen, Herrschaft. Er hat Euer Lehen gewettet. Gegen sich selbst.» Dann reitet er sehr schnell davon."
+				}
+			}
+		},
+		{
+			"id": "kampagne_spott",
+			"trigger": {
+				"type": "scripted"
+			},
+			"once": true,
+			"priority": 9,
+			"start": "start",
+			"nodes": {
+				"start": {
+					"text": "Aus dem Schatten des Weinkellers löst sich eine Gestalt: «Ein Jammer um den Wein. Guter Jahrgang, sagt man. Nun — der König trinkt ungern in Siedlungen, die brennen. Und Eure wird brennen. Ich habe da ein Gespür.»"
+				}
+			}
+		},
+		{
+			"id": "intro",
+			"trigger": {
+				"type": "tick_reached",
+				"tick": 200
+			},
+			"once": true,
+			"priority": 4,
+			"start": "start",
+			"nodes": {
+				"start": {
+					"text": "Man nennt mich den Schwarzen Ratgeber. Ich biete Euch Macht, Reichtum und einen sehr günstigen Pakt. Das Kleingedruckte ist... klein.",
+					"choices": [
+						{
+							"text": "Kein Interesse an Pakten.",
+							"next": "ablehnung"
+						},
+						{
+							"text": "Wie klein genau?",
+							"next": "kleingedruckt"
+						}
+					]
+				},
+				"ablehnung": {
+					"text": "Wie tugendhaft. Langweilig, aber tugendhaft. Ich warte drüben im Schatten, falls Ihr es Euch anders überlegt. Ich habe Zeit. Sehr viel Zeit. Unheimlich viel."
+				},
+				"kleingedruckt": {
+					"text": "Winzig. Klausel sieben regelt die Seelenfrage, Klausel acht das Rückgaberecht. Es gibt kein Rückgaberecht — deshalb ist Klausel acht so kurz."
+				}
+			}
+		},
+		{
+			"id": "niederlage_spott",
+			"trigger": {
+				"type": "combat_status",
+				"status": "defeat"
+			},
+			"requires_seen": "intro",
+			"once": true,
+			"priority": 5,
+			"start": "start",
+			"nodes": {
+				"start": {
+					"text": "Euer Bergfried ist gefallen. Wie bedauerlich. Mein Angebot steht übrigens noch — jetzt mit zehn Prozent Rabatt. Krisenpreise."
+				}
+			}
 		}
 	]
 }

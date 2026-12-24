@@ -66,7 +66,7 @@ signal stock_changed(resource_id: StringName, amount: int)
 signal building_state_changed(def_id: StringName, workers: int, max_workers: int)
 
 ## Controller -> UI: Wohnraumbelegung hat sich geaendert.
-signal housing_changed(assigned: int, capacity: int)
+signal housing_changed(residents: int, capacity: int, idle: int)
 
 ## Controller -> UI: Arbeiterzufriedenheit (0..100) hat sich geaendert.
 signal satisfaction_changed(value: int)

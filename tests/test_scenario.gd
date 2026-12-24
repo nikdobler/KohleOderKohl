@@ -174,8 +174,9 @@ func _test_data_files_consistent(failures: Array) -> void:
 		for entry in buildings:
 			if not Database.buildings.has(entry.get("id", "")):
 				failures.append("Daten: Gebaeude '%s' fehlt (%s)" % [entry.get("id", ""), scenario_id])
-		if def.get("goal", {}).get("trigger", {}).is_empty():
-			failures.append("Daten: Ziel ohne Trigger (%s)" % scenario_id)
+		for goal in Scenario.from_def(def).goals():
+			if goal.get("trigger", {}).is_empty() or String(goal.get("description", "")).is_empty():
+				failures.append("Daten: Ziel ohne Trigger oder Text (%s)" % scenario_id)
 		for event in def.get("events", []):
 			if String(event.get("message", "")).is_empty():
 				failures.append("Daten: Event '%s' ohne Meldung (%s)" % [event.get("id", "?"), scenario_id])

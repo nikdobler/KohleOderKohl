@@ -1,0 +1,696 @@
+{
+	"id": "kampagne_06_verrat",
+	"display_name": "Wein und Verrat",
+	"description": "Der König kommt zum Fest. Eingefädelt hat es jemand, der nie durstig wirkt.",
+	"campaign_only": true,
+	"epoch": 3,
+	"new_age": false,
+	"pace": {
+		"work_interval": 8,
+		"food_interval": 64,
+		"settler_interval": 75,
+		"dialogue_gap": 150,
+		"research_factor": 4,
+		"expectations": 4
+	},
+	"cast": [
+		"winzer",
+		"wirtin",
+		"barde",
+		"gaukler",
+		"adlige",
+		"ritter",
+		"baumeister",
+		"metzger"
+	],
+	"start": {
+		"seed": 362,
+		"population": 96,
+		"season": "summer",
+		"settlement_type": "heartland",
+		"stock": {
+			"wood": 240,
+			"stone": 220,
+			"bread": 300,
+			"gold": 180,
+			"iron": 80,
+			"weapons": 20,
+			"beer": 60
+		},
+		"researched": [
+			"stonemasonry",
+			"fishing",
+			"irrigation",
+			"bronze_tools",
+			"husbandry",
+			"brewing",
+			"processing",
+			"mining",
+			"smithing",
+			"fortification",
+			"archery",
+			"trade",
+			"plough",
+			"roads",
+			"crop_rotation",
+			"watermill",
+			"guilds"
+		],
+		"buildings": [
+			{
+				"id": "keep",
+				"workers": 0
+			},
+			{
+				"id": "house",
+				"workers": 0
+			},
+			{
+				"id": "house",
+				"workers": 0
+			},
+			{
+				"id": "house",
+				"workers": 0
+			},
+			{
+				"id": "house",
+				"workers": 0
+			},
+			{
+				"id": "house",
+				"workers": 0
+			},
+			{
+				"id": "house",
+				"workers": 0
+			},
+			{
+				"id": "house",
+				"workers": 0
+			},
+			{
+				"id": "house",
+				"workers": 0
+			},
+			{
+				"id": "house",
+				"workers": 0
+			},
+			{
+				"id": "house",
+				"workers": 0
+			},
+			{
+				"id": "house",
+				"workers": 0
+			},
+			{
+				"id": "house",
+				"workers": 0
+			},
+			{
+				"id": "house",
+				"workers": 0
+			},
+			{
+				"id": "house",
+				"workers": 0
+			},
+			{
+				"id": "house",
+				"workers": 0
+			},
+			{
+				"id": "house",
+				"workers": 0
+			},
+			{
+				"id": "house",
+				"workers": 0
+			},
+			{
+				"id": "house",
+				"workers": 0
+			},
+			{
+				"id": "house",
+				"workers": 0
+			},
+			{
+				"id": "house",
+				"workers": 0
+			},
+			{
+				"id": "house",
+				"workers": 0
+			},
+			{
+				"id": "house",
+				"workers": 0
+			},
+			{
+				"id": "house",
+				"workers": 0
+			},
+			{
+				"id": "house",
+				"workers": 0
+			},
+			{
+				"id": "house",
+				"workers": 0
+			},
+			{
+				"id": "woodcutter",
+				"workers": 1
+			},
+			{
+				"id": "woodcutter",
+				"workers": 1
+			},
+			{
+				"id": "woodcutter",
+				"workers": 1
+			},
+			{
+				"id": "woodcutter",
+				"workers": 1
+			},
+			{
+				"id": "woodcutter",
+				"workers": 1
+			},
+			{
+				"id": "woodcutter",
+				"workers": 1
+			},
+			{
+				"id": "wheat_farm",
+				"workers": 2
+			},
+			{
+				"id": "wheat_farm",
+				"workers": 2
+			},
+			{
+				"id": "wheat_farm",
+				"workers": 2
+			},
+			{
+				"id": "wheat_farm",
+				"workers": 2
+			},
+			{
+				"id": "wheat_farm",
+				"workers": 2
+			},
+			{
+				"id": "wheat_farm",
+				"workers": 2
+			},
+			{
+				"id": "bakery",
+				"workers": 2
+			},
+			{
+				"id": "bakery",
+				"workers": 2
+			},
+			{
+				"id": "bakery",
+				"workers": 2
+			},
+			{
+				"id": "bakery",
+				"workers": 2
+			},
+			{
+				"id": "bakery",
+				"workers": 2
+			},
+			{
+				"id": "quarry",
+				"workers": 2
+			},
+			{
+				"id": "quarry",
+				"workers": 2
+			},
+			{
+				"id": "iron_mine",
+				"workers": 2
+			},
+			{
+				"id": "smithy",
+				"workers": 2
+			},
+			{
+				"id": "fishing_hut",
+				"workers": 2
+			},
+			{
+				"id": "brewery",
+				"workers": 2
+			},
+			{
+				"id": "brewery",
+				"workers": 2
+			},
+			{
+				"id": "dairy_farm",
+				"workers": 2
+			},
+			{
+				"id": "cheesery",
+				"workers": 1
+			},
+			{
+				"id": "gold_mine",
+				"workers": 1
+			},
+			{
+				"id": "market",
+				"workers": 0
+			}
+		]
+	},
+	"goals": [
+		{
+			"description": "Erforscht den Weinbau und keltert 150 Fass Wein.",
+			"trigger": {
+				"type": "produced_at_least",
+				"resource": "wine",
+				"amount": 150
+			},
+			"reward": [
+				{
+					"type": "satisfaction_add",
+					"amount": 6
+				}
+			]
+		},
+		{
+			"description": "Rüstet die Ehrengarde: 6 Ritter und Schützen mehr, insgesamt 16 Bewaffnete.",
+			"trigger": {
+				"type": "soldiers_at_least",
+				"amount": 16
+			},
+			"reward": [
+				{
+					"type": "stock_add",
+					"resource": "gold",
+					"amount": 40
+				}
+			]
+		},
+		{
+			"description": "Füllt den Festkeller: 1500 Fass Wein.",
+			"trigger": {
+				"type": "produced_at_least",
+				"resource": "wine",
+				"amount": 1500
+			},
+			"reward": [
+				{
+					"type": "satisfaction_add",
+					"amount": 8
+				}
+			]
+		},
+		{
+			"description": "Deckt die Festtafel: 600 Käse und 600 Fleisch.",
+			"trigger": {
+				"type": "all",
+				"of": [
+					{
+						"type": "produced_at_least",
+						"resource": "cheese",
+						"amount": 600
+					},
+					{
+						"type": "produced_at_least",
+						"resource": "meat",
+						"amount": 600
+					}
+				]
+			},
+			"reward": [
+				{
+					"type": "satisfaction_add",
+					"amount": 6
+				}
+			]
+		},
+		{
+			"description": "Schmückt die Stadt für den König: Zufriedenheit 90.",
+			"trigger": {
+				"type": "all",
+				"of": [
+					{
+						"type": "satisfaction_at_least",
+						"amount": 90
+					},
+					{
+						"type": "stage_ticks",
+						"amount": 60
+					}
+				]
+			},
+			"reward": [
+				{
+					"type": "stock_add",
+					"resource": "gold",
+					"amount": 60
+				}
+			]
+		},
+		{
+			"description": "Das Fest beginnt. Beschützt den König!",
+			"trigger": {
+				"type": "all",
+				"of": [
+					{
+						"type": "stage_ticks",
+						"amount": 420
+					},
+					{
+						"type": "attackers_below",
+						"amount": 1
+					}
+				]
+			},
+			"reward": [
+				{
+					"type": "satisfaction_add",
+					"amount": 15
+				}
+			]
+		},
+		{
+			"description": "Zeigt dem Hof, was Nebelfurt ist: 132 Bewohner.",
+			"trigger": {
+				"type": "population_at_least",
+				"amount": 132
+			},
+			"reward": []
+		}
+	],
+	"quests": [
+		{
+			"id": "kelterei",
+			"description": "Betreibt drei Keltereien (60 Gold).",
+			"trigger": {
+				"type": "building_at_least",
+				"building": "winery",
+				"amount": 3
+			},
+			"reward": [
+				{
+					"type": "stock_add",
+					"resource": "gold",
+					"amount": 60
+				}
+			]
+		},
+		{
+			"id": "festmahl",
+			"description": "Tischt auf: 120 Fleisch (50 Gold).",
+			"trigger": {
+				"type": "produced_at_least",
+				"resource": "meat",
+				"amount": 120,
+				"since": "chapter"
+			},
+			"reward": [
+				{
+					"type": "stock_add",
+					"resource": "gold",
+					"amount": 50
+				}
+			]
+		},
+		{
+			"id": "armbrust",
+			"description": "Erforscht den Armbrustbau (20 Waffen).",
+			"trigger": {
+				"type": "tech_researched",
+				"tech": "crossbow"
+			},
+			"reward": [
+				{
+					"type": "stock_add",
+					"resource": "weapons",
+					"amount": 20
+				}
+			]
+		},
+		{
+			"id": "kronschmuck",
+			"description": "Schenkt dem Hof 60 Schmuck (Zufriedenheit).",
+			"trigger": {
+				"type": "produced_at_least",
+				"resource": "jewelry",
+				"amount": 60,
+				"since": "chapter"
+			},
+			"reward": [
+				{
+					"type": "satisfaction_add",
+					"amount": 12
+				}
+			]
+		},
+		{
+			"id": "tuerme",
+			"description": "Sichert den Festplatz mit 5 Wachtürmen (100 Stein).",
+			"trigger": {
+				"type": "building_at_least",
+				"building": "tower",
+				"amount": 5
+			},
+			"reward": [
+				{
+					"type": "stock_add",
+					"resource": "stone",
+					"amount": 100
+				}
+			]
+		}
+	],
+	"events": [
+		{
+			"id": "traubert",
+			"trigger": {
+				"type": "tick_reached",
+				"tick": 3
+			},
+			"message": "Winzer Traubert eilt herbei, bleich wie ein Weisswein.",
+			"effects": [
+				{
+					"type": "dialogue",
+					"npc": "winzer",
+					"dialogue": "kampagne_rebe"
+				}
+			]
+		},
+		{
+			"id": "hagel",
+			"trigger": {
+				"type": "all",
+				"of": [
+					{
+						"type": "stage_reached",
+						"amount": 0
+					},
+					{
+						"type": "stage_ticks",
+						"amount": 300
+					}
+				]
+			},
+			"message": "Hagel über den Reben. Traubert hält jede einzelne Traube und spricht ihr Mut zu.",
+			"effects": [
+				{
+					"type": "stock_multiply",
+					"resource": "grapes",
+					"factor": 0.5
+				}
+			]
+		},
+		{
+			"id": "fass",
+			"trigger": {
+				"type": "all",
+				"of": [
+					{
+						"type": "stage_reached",
+						"amount": 2
+					},
+					{
+						"type": "stage_ticks",
+						"amount": 120
+					}
+				]
+			},
+			"message": "Wirtin Hildegard bittet unter vier Augen. Bei Hildegard heisst das: das ganze Wirtshaus hört zu.",
+			"effects": [
+				{
+					"type": "dialogue",
+					"npc": "wirtin",
+					"dialogue": "kap6_fass"
+				}
+			]
+		},
+		{
+			"id": "sabotage",
+			"trigger": {
+				"type": "all",
+				"of": [
+					{
+						"type": "stage_reached",
+						"amount": 2
+					},
+					{
+						"type": "stage_ticks",
+						"amount": 320
+					}
+				]
+			},
+			"message": "Verrat! Fässer angebohrt, der Keller schwimmt!",
+			"effects": [
+				{
+					"type": "stock_multiply",
+					"resource": "wine",
+					"factor": 0.6
+				},
+				{
+					"type": "satisfaction_add",
+					"amount": -8
+				},
+				{
+					"type": "dialogue",
+					"npc": "boesewicht",
+					"dialogue": "kampagne_spott"
+				}
+			]
+		},
+		{
+			"id": "attentat1",
+			"trigger": {
+				"type": "all",
+				"of": [
+					{
+						"type": "stage_reached",
+						"amount": 5
+					},
+					{
+						"type": "stage_ticks",
+						"amount": 20
+					}
+				]
+			},
+			"message": "Maskierte Festgäste ziehen Schwerter unter den Umhängen hervor!",
+			"effects": [
+				{
+					"type": "wave",
+					"size": 9,
+					"units": [
+						"swordsman",
+						"bandit_archer"
+					]
+				}
+			]
+		},
+		{
+			"id": "attentat2",
+			"trigger": {
+				"type": "all",
+				"of": [
+					{
+						"type": "stage_reached",
+						"amount": 5
+					},
+					{
+						"type": "stage_ticks",
+						"amount": 200
+					}
+				]
+			},
+			"message": "Schwarze Ritter vor dem Tor! Das stand nicht auf der Gästeliste.",
+			"effects": [
+				{
+					"type": "wave",
+					"size": 8,
+					"units": [
+						"knight",
+						"crossbowman",
+						"swordsman"
+					]
+				}
+			]
+		},
+		{
+			"id": "attentat_waffen",
+			"trigger": {
+				"type": "all",
+				"of": [
+					{
+						"type": "stage_reached",
+						"amount": 5
+					},
+					{
+						"type": "stage_ticks",
+						"amount": 210
+					},
+					{
+						"type": "flag",
+						"flag": "waffenhandel"
+					}
+				]
+			},
+			"message": "Ihre Klingen sind Nebelfurter Arbeit. Hervorragende Qualität, leider.",
+			"effects": [
+				{
+					"type": "wave",
+					"size": 4,
+					"units": [
+						"swordsman"
+					]
+				}
+			]
+		},
+		{
+			"id": "beweis",
+			"trigger": {
+				"type": "all",
+				"of": [
+					{
+						"type": "stage_reached",
+						"amount": 6
+					},
+					{
+						"type": "stage_ticks",
+						"amount": 10
+					}
+				]
+			},
+			"message": "Freifrau von Zierlitz hat einen Bohrer gefunden. Mit Wappen. Sie ist entzückt.",
+			"effects": [
+				{
+					"type": "dialogue",
+					"npc": "adlige",
+					"dialogue": "kap6_beweis"
+				}
+			]
+		}
+	],
+	"enemy": {
+		"keep_repair_ticks": 8,
+		"player_keep_hp": 220,
+		"wave_interval_ticks": 0,
+		"wave_size": 0,
+		"defenders": 6,
+		"keep_hp": 280
+	}
+}
