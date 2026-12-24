@@ -1,0 +1,27 @@
+{
+	"music": {
+		"title": "music_title",
+		"battle": "music_battle",
+		"default": "music_medieval",
+		"Bronzezeit": "music_bronze",
+		"Eisenzeit": "music_iron",
+		"Mittelalter": "music_medieval",
+		"Renaissance": "music_renaissance"
+	},
+	"ambience": {
+		"day": "amb_day",
+		"night": "amb_night",
+		"rain": "amb_rain",
+		"winter": "amb_wind"
+	},
+	"volume_db": {
+		"music": -5,
+		"ambience": -14,
+		"sfx": -4,
+		"sfx_click": -10,
+		"sfx_page": -8,
+		"sfx_swords": -12,
+		"sfx_arrow": -14,
+		"sfx_cannon": -8
+	}
+}

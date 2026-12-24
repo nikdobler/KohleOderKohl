@@ -110,6 +110,7 @@ func _show_main() -> void:
 		close()
 		EventBus.load_requested.emit())
 	load_button.disabled = not SaveManager.has_save()
+	_add_main("SoundButton", "Ton", _show_sound)
 	_add_main("FullscreenButton", "Vollbild ein/aus", func() -> void:
 		var full := get_window().mode == Window.MODE_FULLSCREEN
 		get_window().mode = Window.MODE_WINDOWED if full else Window.MODE_FULLSCREEN)
@@ -150,6 +151,22 @@ func _scenario_of(chapter_id: String) -> String:
 		if chapter.get("id", "") == chapter_id:
 			return chapter.get("scenario", "")
 	return ""
+
+func _show_sound() -> void:
+	_show_page("Ton")
+	for bus: StringName in GameAudio.BUSES:
+		_list.add_child(UiKit.label(GameAudio.BUSES[bus], 26, UiKit.INK, true))
+		var slider := HSlider.new()
+		slider.name = "Volume_%s" % bus
+		slider.max_value = 1.0
+		slider.step = 0.05
+		slider.value = GameAudio.volume(bus)
+		slider.custom_minimum_size.y = 48
+		slider.focus_mode = Control.FOCUS_NONE
+		slider.value_changed.connect(func(value: float) -> void:
+			GameAudio.set_volume(bus, value)
+			GameAudio.save_volumes())
+		_list.add_child(slider)
 
 func _show_scenarios() -> void:
 	_show_page("Freie Szenarien")

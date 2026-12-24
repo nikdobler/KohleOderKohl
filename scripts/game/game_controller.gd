@@ -360,6 +360,7 @@ func _scenario_tick() -> void:
 	if goal.is_empty():
 		return
 	EventBus.scenario_event.emit("Ziel erreicht: %s" % goal.get("description", ""))
+	EventBus.sound_requested.emit(&"sfx_victory" if _scenario.completed else &"sfx_goal")
 	_apply_effects(goal.get("reward", []))
 	if _scenario.completed and _campaign_chapter != "":
 		_complete_campaign_chapter()
@@ -377,6 +378,7 @@ func _apply_controller_effects(effects: Array) -> void:
 		match String(effect.get("type", "")):
 			"wave":
 				_combat.force_wave(int(effect.get("size", 1)), effect.get("units", []))
+				EventBus.sound_requested.emit(&"sfx_horn")
 				EventBus.combat_event.emit("Angriffswelle! %d Feinde im Anmarsch." % int(effect.get("size", 1)))
 			"flag":
 				_flags[String(effect["flag"])] = true
@@ -514,6 +516,7 @@ func _handle_combat_event(event: Dictionary) -> void:
 	match event.get("type", ""):
 		"wave":
 			EventBus.combat_event.emit("Angriffswelle! %d Feinde im Anmarsch." % int(event["size"]))
+			EventBus.sound_requested.emit(&"sfx_horn")
 		"unit_killed":
 			if event["faction"] == CombatSystem.FACTION_PLAYER:
 				EventBus.combat_event.emit("Einer Eurer Soldaten ist gefallen.")
@@ -521,8 +524,10 @@ func _handle_combat_event(event: Dictionary) -> void:
 			_on_structure_destroyed(event)
 		"victory":
 			_on_conquest()
+			EventBus.sound_requested.emit(&"sfx_victory")
 		"defeat":
 			EventBus.combat_event.emit("Niederlage! Der Bergfried ist gefallen.")
+			EventBus.sound_requested.emit(&"sfx_defeat")
 
 ## Zerstoertes Festungswerk aus der Siedlung entfernen (tot ist tot).
 func _on_structure_destroyed(event: Dictionary) -> void:
@@ -532,6 +537,7 @@ func _on_structure_destroyed(event: Dictionary) -> void:
 	_emit_workforce()
 	var name: String = Database.get_building_def(event["def_id"]).get("display_name", "Ein Bauwerk")
 	EventBus.combat_event.emit("%s wurde zerstört — Bresche!" % name)
+	EventBus.sound_requested.emit(&"sfx_demolish")
 
 ## Bedrohungslage: Feinde nahe dem Bergfried druecken die Laune (M8).
 func _sync_threat() -> void:
@@ -661,6 +667,7 @@ func _finish_research(result: Dictionary) -> void:
 	EventBus.recruit_options_changed.emit(_recruit_options())
 	var tech_name: String = Database.get_tech_def(result["completed"]).get("display_name", "")
 	EventBus.combat_event.emit("Forschung abgeschlossen: %s!" % tech_name)
+	EventBus.sound_requested.emit(&"sfx_research")
 
 ## Freischaltungen anwenden: Gebaeude werden im Baumenue verfuegbar
 ## (seit M8 nicht mehr automatisch gebaut), Ressourcen in der UI sichtbar.
@@ -708,6 +715,7 @@ func _on_build(def_id: StringName, cell: Vector2i) -> void:
 	for res in cost:
 		_economy.stock[res] = _economy.get_stock(res) - cost[res]
 		EventBus.stock_changed.emit(res, _economy.get_stock(res))
+	EventBus.sound_requested.emit(&"sfx_build")
 	var building := BuildingInstance.from_def(def)
 	building.cell = cell
 	_economy.add_building(building)
@@ -777,6 +785,7 @@ func _on_demolish(cell: Vector2i) -> void:
 	if evicted > 0:
 		message += " — %d Bewohner entlassen" % evicted
 	EventBus.combat_event.emit(message + ".")
+	EventBus.sound_requested.emit(&"sfx_demolish")
 
 ## Darf hier abgerissen werden?
 func _can_demolish(cell: Vector2i) -> Dictionary:
@@ -828,6 +837,7 @@ func _on_trade(resource_id: StringName, amount: int) -> void:
 		return
 	EventBus.stock_changed.emit(resource_id, _economy.get_stock(resource_id))
 	EventBus.stock_changed.emit(&"gold", _economy.get_stock(&"gold"))
+	EventBus.sound_requested.emit(&"sfx_coins")
 
 ## Bewegungsbefehl an eine Einheit (M13): Ziel muss begehbar und frei sein.
 func _on_unit_move(unit_id: int, cell: Vector2i) -> void:

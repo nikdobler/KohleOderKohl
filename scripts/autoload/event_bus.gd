@@ -184,3 +184,6 @@ signal load_requested()
 ## Controller -> UI: Rueckmeldung nach Speichern/Laden.
 signal game_saved()
 signal game_loaded()
+
+## Controller -> Ton: ein Geraeusch abspielen (Datei-ID aus assets/audio/).
+signal sound_requested(id: StringName)

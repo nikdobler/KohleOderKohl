@@ -55,6 +55,15 @@ static func theme() -> Theme:
 	t.set_font_size(&"font_size", &"TooltipLabel", 21)
 	for part in ["scroll", "scroll_focus"]:
 		t.set_stylebox(part, &"VScrollBar", _flat(Color(0.23, 0.15, 0.08, 0.25), 5))
+	# Schieberegler: dunkle Rille, goldene Fuellung, Holzgriff
+	t.set_stylebox(&"slider", &"HSlider", _flat(Color("#5a3c22"), 5))
+	for part in ["grabber_area", "grabber_area_highlight"]:
+		t.set_stylebox(part, &"HSlider", _flat(GOLD, 5))
+	var knob := Image.create_empty(22, 40, false, Image.FORMAT_RGBA8)
+	knob.fill(Color("#3a2614"))
+	knob.fill_rect(Rect2i(3, 3, 16, 34), CREAM)
+	for part in ["grabber", "grabber_highlight"]:
+		t.set_icon(part, &"HSlider", ImageTexture.create_from_image(knob))
 	for part in ["grabber", "grabber_highlight", "grabber_pressed"]:
 		t.set_stylebox(part, &"VScrollBar", _flat(Color("#865a32"), 5))
 	t.set_stylebox(&"background", &"ProgressBar", _flat(Color("#5a3c22"), 0))

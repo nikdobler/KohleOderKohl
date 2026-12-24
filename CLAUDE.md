@@ -220,6 +220,14 @@ objects (e.g. a real `WorldMap.generate()`) and assert against them rather than 
 - UI nodes that emit signals must never be `free()`'d directly mid-emission — use `remove_child` + `queue_free()`.
   UI tests should click real buttons rather than calling handlers directly.
 
+## Sound
+
+`GameAudio` (node `Audio` in `main.tscn`) listens to the EventBus only; which file plays when is in `data/audio.json`, files
+are `assets/audio/<id>.ogg`. A one-off sound: `EventBus.sound_requested.emit(&"sfx_...")`. Raw recordings (image/audio
+generator, no source in the repo) pass through `tools/audio/process.py` (loops, trimming, loudness). Check generated
+sounds before use: one "rain" contained a voice. Volumes: buses `Musik` and `Effekte`, saved in `user://settings.cfg`.
+Automated runs with a window: add `--audio-driver Dummy`.
+
 ## Art pipeline (`tools/art/`)
 
 All world graphics are built from code, so they share one camera, light and scale:
