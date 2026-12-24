@@ -16,6 +16,10 @@ var _saving := false  # auf etwas sparen, statt weiterzubauen
 
 func play_chapter(chapter_id: String) -> Dictionary:
 	c._on_campaign_chapter_selected(chapter_id)
+	return play()
+
+## Das laufende Szenario bis zum Ziel, zur Niederlage oder zur Zeitgrenze spielen.
+func play() -> Dictionary:
 	log_goals.clear()
 	min_keep = 1.0
 	var start: int = c._economy.tick_count
@@ -213,7 +217,7 @@ func _staff() -> void:
 	var winter: bool = Calendar.season(c._economy.season_tick()) == &"winter"
 	for id: StringName in _all_workplaces():
 		var surplus: int = c._economy.workers_of(id) - int(_want.get(id, 0))
-		if surplus > 0 and (c._economy.free_housing() <= 0 or id == &"jeweler"):
+		if surplus > 0 and (c._economy.free_housing() <= 0 or id == &"jeweler" or (_saving and id == &"smithy")):
 			c._on_worker_change(id, -1)
 	for id: StringName in _want:
 		if winter and id in [&"wheat_farm", &"vineyard"]:

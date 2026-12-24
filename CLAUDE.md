@@ -84,7 +84,7 @@ Renaissance setting, European but no real countries. Full design brief and miles
 
 - **One step after the other, each with its own commit** (approved 24.12.2026, replaces "one milestone per session"):
   1 repair, 2 style sample (user approves the look), 3 all graphics, 4 UI, 5 campaign concept, 6 audio, 7 balancing and
-  export. Don't guess at unspecified systems.
+  export. All seven are done (version 1.0, 25.12.2026); new work needs a new plan. Don't guess at unspecified systems.
 - Pushing to GitHub is allowed at own discretion. The repository is **public**: never push private data.
 - Small, incremental, testable changes — no "big bang" rewrites.
 - Identifiers/code in English, comments in German are fine (existing code is almost entirely German comments).
@@ -127,6 +127,14 @@ Play the whole campaign automatically and measure its length (about 15 s; second
 HOME=$(mktemp -d) /Applications/Godot_4.8.app/Contents/MacOS/Godot --headless --path . --script res://tools/play_campaign.gd -- "" 0
 ```
 Run it after every change to costs, production, waves or chapters. December 2026: 5.2 to 5.4 hours at speed 1x.
+
+Export (templates for 4.8 are installed; `export/` is not in git; raise version and file names in `export_presets.cfg`):
+```
+/Applications/Godot_4.8.app/Contents/MacOS/Godot --headless --path . --export-release macOS
+/Applications/Godot_4.8.app/Contents/MacOS/Godot --headless --path . --export-release Windows
+```
+The Mac app is not notarised, the Windows build has never been started on a real Windows machine.
+To check an export's contents, run a script against its pack: `Godot --main-pack <app>/Contents/Resources/*.pck --script ...`.
 
 Validate a JSON data file after editing it (fast sanity check before touching Godot):
 ```
