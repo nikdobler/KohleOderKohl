@@ -17,3 +17,6 @@ Thumbs.db
 
 # Export-Artefakte
 /export/
+
+# Python-Zwischenspeicher der Grafik-Werkzeuge
+__pycache__/

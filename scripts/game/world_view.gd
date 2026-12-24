@@ -81,7 +81,8 @@ const DAY_EASE: float = 3.0
 const SEASON_EASE: float = 1.5
 
 var _map: WorldMap
-var _ground: TileMapLayer
+var _ground: TileMapLayer  # nur Zellgeometrie (map_to_local); gezeichnet wird in _soil
+var _soil: GroundView
 var _decor: TileMapLayer  # rein dekoratives Gruenzeug (flach, unter allen Sprites)
 var _paths: TileMapLayer  # Wegenetz zwischen Gebaeuden (flach)
 var _mountain_root: Node2D  # grosse Bergkulissen
@@ -100,7 +101,8 @@ var _unit_sprites: Dictionary = {}  # Einheiten-ID -> Sprite2D
 var _dying: Array = []  # gefallene Einheiten in der Sterbe-Animation (bis Entfernen)
 var _enemy_keep_sprite: Sprite2D
 var _enemy_campfire: Sprite2D  # Lagerfeuer neben dem gegnerischen Bergfried (§8.6)
-var _plot_tiles: Dictionary = {}  # Zelle -> Boden-Asset unter Gebaeuden (Acker/Erde)
+var _path_cells: Array[Vector2i] = []  # Zellen mit Erdweg
+var _plot_tiles: Dictionary = {}  # Zelle -> Untergrund unter Gebaeuden (Acker/Erde)
 var _rendered_chunks: Dictionary = {}  # Chunk-Koordinate -> Sprite-Container (Streaming)
 var _stream_accum: float = 0.0
 var _biome_mountains: Dictionary = {}  # Biom -> Kulissen-Varianten (aus biomes.json)
@@ -139,9 +141,12 @@ func _ready() -> void:
 	_combat_root = Node2D.new()
 	_units_root = Node2D.new()
 	# Flache Boden-Layer liegen unter allen stehenden Sprites.
-	_ground.z_index = -3
 	_paths.z_index = -1
+	_ground.tile_set = _make_tile_set()
 	add_child(_ground)
+	_soil = GroundView.new(_ground.map_to_local(Vector2i.ZERO))
+	_soil.z_index = -3
+	add_child(_soil)
 	add_child(_paths)
 	# Verschachteltes y-sort: Godot sortiert die Kinder aller Roots gemeinsam nach
 	# ihrer Fusslinie (position.y). Anders als z_index (+-4096) ohne Weltgrenze.
@@ -438,7 +443,6 @@ func _on_world_changed(map: WorldMap) -> void:
 	_ground.tile_set = _make_tile_set()
 	_decor.tile_set = _ground.tile_set
 	_paths.tile_set = _ground.tile_set
-	_ground.clear()
 	_decor.clear()
 	_paths.clear()
 	for chunk in _rendered_chunks:
@@ -506,7 +510,7 @@ func _render_chunk(chunk: Vector2i) -> void:
 ## Eine Zelle zeichnen: Boden (bzw. Bauplatz-Einfaerbung), Merkmal-Sprite,
 ## Dekor und ggf. Bergkulisse — identisch fuer Start- und Ferngebiet.
 func _render_cell(cell: Vector2i, container: Node2D) -> void:
-	_set_tile(_ground, cell, _plot_tiles.get(cell, _ground_asset(cell)))
+	_soil.set_ground(cell, _plot_tiles.get(cell, _ground_id(cell)))
 	var feature := _map.get_feature(cell)
 	var feat_id := ""
 	if _map.is_waterfall(cell):
@@ -536,7 +540,6 @@ func _drop_chunk(chunk: Vector2i) -> void:
 	var origin: Vector2i = chunk * CHUNK
 	for y in CHUNK:
 		for x in CHUNK:
-			_ground.erase_cell(origin + Vector2i(x, y))
 			_decor.erase_cell(origin + Vector2i(x, y))
 	_rendered_chunks[chunk].queue_free()
 	_rendered_chunks.erase(chunk)
@@ -582,6 +585,8 @@ func _move_ambient(delta: float) -> void:
 		if sprite.position.distance_to(home) > AMBIENT_WANDER_RADIUS:
 			velocity = (home - sprite.position).normalized() * AMBIENT_SPEED
 		sprite.set_meta("velocity", velocity)
+	for sprite in _livestock_root.get_children():
+		_animate(sprite, ANIM_IDLE, Vector2.ZERO)
 
 ## Zeichnet die Siedlung: ein Sprite je Gebaeude an seiner Zelle (M8).
 func _on_buildings_changed(building_list: Array) -> void:
@@ -596,12 +601,12 @@ func _on_buildings_changed(building_list: Array) -> void:
 	var old_plots := _plot_tiles.keys()
 	_plot_tiles.clear()
 	for cell in old_plots:
-		_set_tile(_ground, cell, _ground_asset(cell))
+		_soil.set_ground(cell, _ground_id(cell))
 		_draw_decor(cell)
 	for entry in building_list:
 		# Weizenfeld = Acker, jedes andere Gebaeude = gerodete Erde (unter dem Sprite).
-		var plot := "tile_farmland" if String(entry["def_id"]) == "wheat_farm" else "tile_dirt"
-		_set_tile(_ground, entry["cell"], plot)
+		var plot := &"farmland" if String(entry["def_id"]) == "wheat_farm" else &"dirt"
+		_soil.set_ground(entry["cell"], plot)
 		_plot_tiles[entry["cell"]] = plot
 		_draw_decor(entry["cell"])
 		# Stilvariante je Gebaeude aus dem Siedlungstyp (M-Gebaeudevarianten):
@@ -622,6 +627,9 @@ func _on_buildings_changed(building_list: Array) -> void:
 ## (`tile_path_<maske>`), Wegweiser an Kreuzungen (§8.4/§8.6).
 func _spawn_paths(building_cells: Array) -> void:
 	_paths.clear()
+	for cell in _path_cells:
+		_soil.set_path(cell, -1)
+	_path_cells.clear()
 	for child in _signs_root.get_children():
 		child.queue_free()
 	var network := PathNetwork.build(building_cells, _map)
@@ -636,9 +644,12 @@ func _spawn_paths(building_cells: Array) -> void:
 		for i in 4:
 			if network.has(cell + dirs[i]):
 				mask |= 1 << i
-		# Netz-Zelle auf einem Fluss = Bruecke (Planken), sonst Erd-Weg.
-		var kind := "bridge" if _map.is_river(cell) else "path"
-		_set_tile(_paths, cell, "tile_%s_%d" % [kind, mask])
+		# Netz-Zelle auf einem Fluss = Bruecke (Planken), sonst Erd-Weg im Boden.
+		if _map.is_river(cell):
+			_set_tile(_paths, cell, "tile_bridge_%d" % mask)
+		else:
+			_soil.set_path(cell, mask)
+			_path_cells.append(cell)
 	for junction in PathNetwork.junctions(network):
 		if building_set.has(junction):
 			continue
@@ -656,7 +667,8 @@ func _spawn_livestock(building_list: Array) -> void:
 	for child in _livestock_root.get_children():
 		child.queue_free()
 	for spawn in AmbientLife.livestock_points(building_list, Database.animals):
-		_add_sprite(_livestock_root, StringName("animal_%s" % spawn["type"]), spawn["cell"])
+		var sprite := _add_sprite(_livestock_root, StringName("animal_%s" % spawn["type"]), spawn["cell"])
+		sprite.set_meta("phase", randf() * TAU)
 
 ## Belegschaft hat sich geaendert (M16): Modell abgleichen, Sprites
 ## verschwundener Bewohner entfernen.
@@ -839,19 +851,14 @@ func _add_sprite(root: Node2D, asset_id: StringName, cell: Vector2i) -> Sprite2D
 	root.add_child(sprite)
 	return sprite
 
-## Korrekte Boden-Kachel einer Zelle: Fluss/Wasser (Autotile-Maske) vor Sandufer
-## (Tiefland-Ufer) vor normalem Biom. Auch fuer das Zuruecksetzen von Bauplaetzen.
-func _ground_asset(cell: Vector2i) -> String:
-	if _map.is_lake(cell):
-		return "tile_water_%d" % _map.water_edge_mask(cell)  # See = offene Wasserflaeche
-	if _map.is_river(cell):
-		return "tile_river_%d" % _map.water_edge_mask(cell)  # Flusskanal (breite Laeufe = verdickt)
+## Untergrund einer Zelle: Gewaesser vor Sandufer (Tiefland) vor Biom.
+func _ground_id(cell: Vector2i) -> StringName:
+	if _map.is_lake(cell) or _map.is_river(cell):
+		return &"water"
 	var biome := _map.get_biome(cell)
-	if biome == &"water":
-		return "tile_water_%d" % _map.water_edge_mask(cell)
 	if _map.is_bank(cell) and (biome == &"grassland" or biome == &"valley"):
-		return "tile_sand"  # Sandbank am Tiefland-Ufer (§8.4)
-	return "tile_%s" % biome
+		return &"sand"  # Sandbank am Tiefland-Ufer (§8.4)
+	return biome
 
 ## Setzt das Basis-Standbild und merkt die Asset-ID (fuer spaetere Zustands-Sheets).
 func _set_animated_texture(sprite: Sprite2D, asset_id: StringName) -> void:

@@ -188,12 +188,28 @@ objects (e.g. a real `WorldMap.generate()`) and assert against them rather than 
 
 ## Known pitfalls
 
+- The world is endless: every search (BFS etc.) needs an upper limit, otherwise an unreachable target freezes the game
+  (`PathNetwork.MAX_SEARCH`).
 - Godot's `Object.connect` name collision: don't name a class method `connect` (bit `PathNetwork` originally did;
   renamed to `build`) — it silently shadows the signal API and fails with a confusing parse error.
 - GDScript type inference fails silently on untyped `Array`/`Dictionary` element access (`Cannot infer the type of
   'x' variable`) — type loop variables explicitly (`var e: float = ...`) when reading from an untyped container.
 - UI nodes that emit signals must never be `free()`'d directly mid-emission — use `remove_child` + `queue_free()`.
   UI tests should click real buttons rather than calling handlers directly.
+
+## Art pipeline (`tools/art/`)
+
+All world graphics are built from code, so they share one camera, light and scale:
+- `kit.py` (geometry helpers, light, orthographic 2:1 camera), `assets.py` (one build function per asset ID),
+  `render.py` (Blender in background, 4x oversampled), `pixelate.py` (downscale, tone steps, outline, trim; writes
+  `data/sprite_feet.json`), `ground.py` (seamless ground textures, needs numpy).
+- Render: `/Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup -P tools/art/render.py -- <raw_dir> [id ...]`,
+  then `python tools/art/pixelate.py <raw_dir> assets data/sprite_feet.json` (needs pillow + numpy; the system Python's
+  pillow is broken, use a venv), then `--import`. The very first GPU run compiles kernels for about 3 minutes.
+- Animation sheets: `<id>_<state>_<down|up>.png`, square frames side by side; looking right, mirrored for left.
+- The ground is drawn by one shader (`shaders/ground.gdshader`, `GroundView`), not by tiles: a new biome needs a
+  `ground_<biome>.png`, an entry in `GroundView.LAYERS` and in `GROUNDS` in `ground.py` (same order).
+- The graphics from before 24.12.2026 are in the local-only branch `archiv/alte-assets` (not pushed).
 
 ## assets
 - Code-ready, but not yet implemented assets must be listed with a detailed description in a separate .md file. 

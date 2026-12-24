@@ -17,6 +17,7 @@ func run() -> Array:
 	_test_connects_and_walkable(failures)
 	_test_deterministic(failures)
 	_test_empty(failures)
+	_test_unreachable_terminates(failures)
 	return failures
 
 ## Sucht [param count] begehbare, gegenseitig verbundene Zellen als Test-Gebaeude:
@@ -80,3 +81,19 @@ func _test_deterministic(failures: Array) -> void:
 func _test_empty(failures: Array) -> void:
 	if not PathNetwork.build([], _world).is_empty():
 		failures.append("Wege: leere Eingabe muss leeres Netz liefern")
+
+
+## Unerreichbares Ziel in der endlosen Welt: die Suche muss enden, statt das
+## Spiel einzufrieren (Gebaeude auf einer Insel).
+func _test_unreachable_terminates(failures: Array) -> void:
+	var world := _IslandWorld.new()
+	var network := PathNetwork.build([Vector2i(0, 0), Vector2i(9, 0)], world)
+	if network.size() != 1:
+		failures.append("insel: Netz sollte nur die Nabe enthalten, hat %d Zellen" % network.size())
+
+## Nabe (0,0) allein auf einer Insel, ringsum Wasser, dahinter endloses Land.
+class _IslandWorld extends WorldMap:
+	func is_walkable(cell: Vector2i) -> bool:
+		return cell == Vector2i.ZERO or maxi(absi(cell.x), absi(cell.y)) > 3
+	func is_river(_cell: Vector2i) -> bool:
+		return false

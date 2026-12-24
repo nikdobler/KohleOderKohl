@@ -31,6 +31,7 @@ func run() -> Array:
 	_test_bank(failures)
 	_test_building_slots(failures)
 	_test_roundtrip(failures)
+	_test_start_has_room(failures)
 	return failures
 
 func _make_map(map_seed: int) -> WorldMap:
@@ -302,3 +303,12 @@ func _test_roundtrip(failures: Array) -> void:
 	if restored.width != _SIZE or restored.get_biome(sample) != original.get_biome(sample) \
 			or restored.get_feature(sample) != original.get_feature(sample):
 		failures.append("Roundtrip: regenerierte Karte weicht ab")
+
+
+## Kein Start auf einer Kleininsel, egal welcher Seed.
+func _test_start_has_room(failures: Array) -> void:
+	for map_seed in range(1, 21):
+		var world := WorldMap.new()
+		world.generate(map_seed * 7919, 64, 64, Database.biomes)
+		if not world._has_room(world.building_slots(1)[0]):
+			failures.append("start: Seed %d startet auf einer Kleininsel" % (map_seed * 7919))

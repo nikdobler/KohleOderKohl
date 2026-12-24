@@ -43,6 +43,10 @@ static func junctions(network: Dictionary) -> Array:
 			result.append(cell)
 	return result
 
+## Obergrenze der Wegsuche in Zellen: Die Welt ist endlos — ein unerreichbares
+## Gebaeude (Insel) wuerde sonst ewig weitersuchen.
+const MAX_SEARCH: int = 4000
+
 ## Kuerzester begehbarer Weg von [param start] bis zur ersten Netz-Zelle (BFS,
 ## deterministisch). Leeres Array, wenn das Netz nicht erreichbar ist.
 static func _bfs_to_network(start: Vector2i, network: Dictionary, world: WorldMap) -> Array:
@@ -51,7 +55,7 @@ static func _bfs_to_network(start: Vector2i, network: Dictionary, world: WorldMa
 	var came_from: Dictionary = {start: start}
 	var queue: Array = [start]
 	var head := 0
-	while head < queue.size():
+	while head < queue.size() and head < MAX_SEARCH:
 		var current: Vector2i = queue[head]
 		head += 1
 		for dir in _DIRS:

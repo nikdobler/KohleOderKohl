@@ -322,12 +322,32 @@ func _land_start_center() -> Vector2i:
 		for cell in _ring_cells(center, radius):
 			if not is_walkable(cell) or get_feature(cell) != &"":
 				continue
-			if get_biome(cell) in preferred:
+			if get_biome(cell) in preferred and _has_room(cell):
 				return cell
 			if not found_fallback:
 				fallback = cell
 				found_fallback = true
 	return fallback
+
+## Zusammenhaengende begehbare Flaeche, die ein Startplatz mindestens braucht.
+const START_ROOM: int = 600
+
+## Ist von [param start] aus genug Land zu Fuss erreichbar (keine Kleininsel)?
+func _has_room(start: Vector2i) -> bool:
+	var seen: Dictionary = {start: true}
+	var queue: Array[Vector2i] = [start]
+	var head := 0
+	while head < queue.size():
+		if queue.size() >= START_ROOM:
+			return true
+		var current := queue[head]
+		head += 1
+		for dir: Vector2i in [Vector2i.UP, Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT]:
+			var next := current + dir
+			if not seen.has(next) and is_walkable(next):
+				seen[next] = true
+				queue.append(next)
+	return false
 
 ## Haelt die Zelle Mindestabstand zu allen bereits vergebenen Plaetzen?
 func _far_from_all(cell: Vector2i, slots: Array) -> bool:
